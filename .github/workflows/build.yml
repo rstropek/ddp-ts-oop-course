@@ -70,6 +70,10 @@ jobs:
         with:
           version: 1.6.40
           tinytex: true
+        # Quarto asks the GitHub API for the latest TinyTeX release. Without a
+        # login that request sometimes fails with a 403 on shared runners.
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       # One render produces both formats. Quarto pulls any missing LaTeX
       # packages (qrcode, koma-script, ...) into TinyTeX on demand.
