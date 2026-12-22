@@ -232,9 +232,12 @@ from research question 1.
 **Try it.** Add three items and cross out the one in the middle. Click it once
 more, and it looks like the other two again.
 
-::: {.hint title="Round 2: Where does the listener go?"}
-Into the code that builds the item, like in the experiment with the names.
-Every item gets its own listener.
+::: {.hint title="Round 2: Where do I put the click listener for an item?"}
+Put it inside the click listener of the **Add** button, right after the code
+that creates the `li`. When the page loads, the list is empty, so there is no
+item yet that could get a listener. That is why every item gets its own
+listener at the moment you create it. The experiment with the names does the
+same inside its loop.
 :::
 
 ### [3]{.mark-todo} Delete it {#sec-creating-elements-delete .unnumbered}
