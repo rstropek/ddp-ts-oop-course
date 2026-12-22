@@ -148,8 +148,9 @@ completely different things. When this chapter says class, it means the label.
 
 ::: {.research title="What else can classList do?"}
 `add` and `remove` are two of several `classList` methods, and the to-do list
-below needs two more. MDN documents all of them on one page, the reference
-page for the `classList` property of an element.
+below needs two more. `classList` gives you an object of the type
+`DOMTokenList`, and MDN describes all its methods on the page with that name.
+`append` has a page of its own.
 
 1. Which `classList` method switches a class on when it is off and off when it
    is on, in a single call?
@@ -187,12 +188,13 @@ it. You build one number per round, and the app runs after every round.
 
 {{< exercise todo-list >}}
 
-**Get connected.** Import the stylesheet in the first line of `src/index.ts`
-and look up [A]{.mark-given}, [B]{.mark-given}, and [C]{.mark-given}. Give every
+**Get connected.** Delete the starter's code in `src/index.ts`, because the
+heading it looks for is not on this page. Import the stylesheet in the first
+line and look up [A]{.mark-given}, [B]{.mark-given}, and [C]{.mark-given}. Give every
 `querySelector` the matching element type, for example
 `querySelector<HTMLButtonElement>` for the button, and throw an error if one of
-the elements is missing. You are ready when the page shows the
-input and the button and the console stays empty.
+the elements is missing. Run `npm start`. You are ready when the page shows the
+input and the button and the console shows no error from `index.ts`.
 
 ### [1]{.mark-todo} Add an item {#sec-creating-elements-add .unnumbered}
 
@@ -203,7 +205,7 @@ empties the field. If the field is empty or holds only spaces, the click does
 nothing.
 
 **Code you need.** A click listener on the button, `input.value`,
-`createElement`, `textContent`, and `append`. New: `trim()` gives you a text
+`createElement` for an `li`, `textContent`, and `append`. New: `trim()` gives you a text
 without the spaces at the start and the end, as in `input.value.trim()`.
 
 **Try it.** Add `Buy milk` and `Walk the dog`. Then click **Add** with an empty
@@ -291,7 +293,7 @@ Set `item.textContent` first and append the button after it. Setting
 
 The paragraph [D]{.mark-given} says how many items are not crossed out, for example
 `3 open`. The number is right after every add, every click on an item, and every
-delete.
+delete. Before the first add, the paragraph can stay empty.
 
 **Code you need.** Look up [D]{.mark-given} like the other three elements, with
 the same check for a missing element. You also need the `classList` method from
@@ -319,9 +321,9 @@ button.
 
 Your list works. Change one thing about it, with an idea from here or your own:
 
-* The Enter key adds the item, so nobody has to reach for the mouse. The button
-  and the key then run the same code, so move it into a function written as
-  `const addItem = () => { ... };`.
+* The Enter key in the text field adds the item, so nobody has to reach for the
+  mouse. The button and the key then run the same code, so move it into a
+  function written as `const addItem = () => { ... };`.
 * New items appear at the top.
 * It becomes a list for something you care about, such as games you want to
   finish or things to pack for a trip, with colors of your own in
