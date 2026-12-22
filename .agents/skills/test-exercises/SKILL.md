@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 AGENTS.md promises that every exercise is fully specified from the chapter and
 its `exercises/<name>/` files alone, "tested by letting a smaller LLM work
-through it". This skill is that test. A Sonnet subagent plays the student,
+through it". This skill is that test. A Haiku subagent plays the student,
 builds each project in a workspace outside the repo, checks every promise the
 chapter makes ("it reads `Clicks: 3`") in headless Chrome through
 `playwright-cli`, and writes one report per chapter. You are the coordinator
@@ -41,24 +41,28 @@ exist.
 
 ## 2. Launch the student
 
-Spawn one `Agent` with `model: "sonnet"` and wait for it (`run_in_background:
-false`; a chapter takes about ten minutes and ~100k tokens). The prompt:
+Spawn one `Agent` per chapter with `model: "haiku"` and `effort: "high"` (six to
+eight minutes, ~140k tokens). Give each its own PORT, DEMO_PORT, and SESSION and
+they can run side by side, each in a workspace of its own when their projects
+do not build on each other. The prompt:
 
 ```
-Read the file <repo>/.agents/skills/test-exercises/assets/brief.md and follow
-it exactly. WORKSPACE = <workspace path from setup.sh>
+Read the file <workspace>/brief.md and follow it exactly.
+WORKSPACE = <workspace path from setup.sh>  PORT = 5181  DEMO_PORT = 8091
 
-This run: work through `book/ch-2-4.qmd` (Types for elements) [and then
-`book/ch-2-5.qmd` (...)], in that order. Earlier chapters were done in a
-previous run; their projects are in `work/`. Write `reports/ch-2-4.md`
-[and `reports/ch-2-5.md`].
+This run: work through `book/ch-2-4.qmd` (Types for elements). Earlier chapters
+were done by the same student before; skim them first so you know what the
+student has already seen. Their projects are in `work/` [or: are not in `work/`,
+and this chapter does not need them]. Write `reports/ch-2-4.md`.
 
-Before any command, prepend the tool path: run commands as
-`export PATH=<workspace>/tooling/node_modules/.bin:$PATH && cd <project folder> && <command>`
+Before any command, set the tool path and your browser session: run commands as
+`export PATH=<workspace>/tooling/node_modules/.bin:$PATH PLAYWRIGHT_CLI_SESSION=<session> && cd <project folder> && <command>`
 (shell state does not persist between commands, so repeat the export every
-time). Kill every dev server you started before you finish.
+time). Stop every server you started before you finish, by its own process id:
+other servers and browsers on this computer belong to someone else.
 
-Do not read anything under <repo>. Your whole world is the WORKSPACE folder.
+Your whole world is the WORKSPACE folder. Do not read anything outside it,
+except MDN for the research box.
 ```
 
 The brief is the student's whole contract: persona with the year-one
@@ -94,14 +98,17 @@ is fine), it drifts into praise, and it rates a step `done` that it never
 verified. The `transfer` column is its most honest signal: `invented` rows
 mark where a real student has to think.
 
-Sonnet is the default worker because of how the two behaved on
-neighboring chapters of Part 2: Haiku (~80k tokens, six minutes) skipped the browser almost
-entirely and reported only research-box questions as gaps; Sonnet (~105k
-tokens, ten minutes) ran 80 browser commands, reproduced a compiler error in
-an isolated file before reporting it, and found the one real gap (a
-`switch` that needs a `default` branch). The 25 % extra cost buys the
-report you can act on. Haiku remains the cheaper proxy when the question is
-only "can a weak reader follow the steps", not "is the chapter complete".
+`reports/hints.log` lists every hint the student opened and when. An empty log
+means the hints were not needed, not that they are good: judge them yourself.
+The subagent also gets this repo's AGENTS.md from the harness, so a finding that
+quotes the book's own rules comes from there and not from the chapter.
+
+Haiku at high effort is the default because of a trial on 2.6 with a known gap
+(the bonus led to a type error the book had not explained). Two blind runs both
+found it, and both also found a crash that a Sonnet run on the same exercise had
+silently worked around: the text never said to delete the starter's code.
+Repeat such a trial before switching models: stage a chapter from the commit
+before a fix, and see whether the student finds what the fix was for.
 
 ## 4. Fix and record
 

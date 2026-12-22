@@ -3,7 +3,8 @@
 #
 #   stage.sh 2.4        -> book/ch-2-4.qmd, book/exercises/<name>/ for each
 #                          {{< exercise <name> >}} in the chapter, and
-#                          book/demos/<name>/ for each {{< demo <name> >}}
+#                          book/demos/<name>/ for each {{< demo <name> >}};
+#                          hint texts move to .hints/ch-2-4.json
 #
 # Chapter numbers are positional: part N is the Nth folder matching
 # NNNN-*/ in the repo root, chapter M its Mth *.qmd in sort order, which is
@@ -27,6 +28,7 @@ src="$REPO/$part_dir$chapter_file"
 dst="$WORKSPACE/book/ch-$part-$chapter.qmd"
 cp "$src" "$dst"
 echo "$dst  <- $part_dir$chapter_file"
+"$(dirname "$0")/close-hints.py" "$dst"
 
 # Images the chapter embeds (svgbob diagrams next to the chapter).
 for img in $(grep -oE '\]\([A-Za-z0-9_./-]+\.(svg|png|jpg)\)' "$src" | sed 's/^](//; s/)$//' | sort -u); do

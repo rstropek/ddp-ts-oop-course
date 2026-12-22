@@ -10,14 +10,19 @@
 #   $WORKSPACE/starter-template-tests/ vite-ts-starter-tests, no .git
 #   $WORKSPACE/book/             staged chapters and exercise files (stage.sh)
 #   $WORKSPACE/work/             the agent's projects, carried over between runs
-#   $WORKSPACE/reports/          one report per chapter
+#   $WORKSPACE/reports/          one report per chapter, shots/, and hints.log
+#   $WORKSPACE/.hints/           encoded hint texts (stage.sh), opened by
+#   $WORKSPACE/open-hint.py      which records every opening in hints.log
+#   $WORKSPACE/brief.md          the student's instructions
 set -euo pipefail
 
 WORKSPACE="${EXERCISE_TEST_WORKSPACE:-$HOME/.cache/creative-coding-2-exercise-tests}"
 mkdir -p "$WORKSPACE"/{tooling,book,work,reports}
 
+SKILL="$(cd "$(dirname "$0")/.." && pwd)"
+
 if [[ "${1:-}" == "--fresh" ]]; then
-  rm -rf "$WORKSPACE/work" "$WORKSPACE/reports" "$WORKSPACE/book"
+  rm -rf "$WORKSPACE/work" "$WORKSPACE/reports" "$WORKSPACE/book" "$WORKSPACE/.hints"
   mkdir -p "$WORKSPACE"/{book,work,reports}
 fi
 
@@ -39,6 +44,9 @@ fi
 mkdir -p "$WORKSPACE/work/.claude/skills"
 rm -rf "$WORKSPACE/work/.claude/skills/playwright-cli"
 cp -r "$WORKSPACE/tooling/node_modules/@playwright/cli/skills/playwright-cli" "$WORKSPACE/work/.claude/skills/"
+
+# The brief and the tool that opens hints: the student never needs the repo.
+cp "$SKILL/assets/brief.md" "$SKILL/scripts/open-hint.py" "$WORKSPACE/"
 
 # Headless Chromium must be present once; the install is a no-op afterwards.
 (cd "$WORKSPACE/tooling" && npx --no playwright install chromium >/dev/null 2>&1 || true)

@@ -31,7 +31,7 @@ mechanics in detail; this one only lists what is here.
 | `0010-welcome/`, `0020-dom/`, ... | Book parts. Numbered folders and files: a chapter `.qmd` next to its `<chapter>-quiz.yaml` (the chapter's one quiz, research questions first) and `<chapter>-quiz.eval.yaml` (golden-answer regression cases, teacher-only), a `<chapter>-writing.yaml` where a chapter has a writing activity, and svgbob diagrams as `.bob` plus rendered `.svg` |
 | `exercises/<name>/` | Files an exercise needs beyond the general starter (HTML, CSS, base classes, tests). `{{< exercise <name> >}}` lists them; students copy them into a fresh starter-based app |
 | `demos/<name>/index.html` | The finished app of an exercise, built into one file. `{{< demo <name> >}}` runs it in the page. It contains the compiled solution |
-| `scripts/exercise-pictures/` | One script per exercise that opens its demo in Chrome and writes the annotated and before/after pictures into the part's `images/`. Run `node scripts/exercise-pictures/todo-list.mjs` after changing the demo; it uses the browser tooling that the `test-exercises` skill's `setup.sh` installs |
+| `scripts/exercise-pictures/` | One script per exercise that opens its demo in Chrome and writes the annotated and before/after pictures into the part's `images/`. They share `tools.mjs`, and `build-demo.mjs` turns a finished app into its demo. Run `node scripts/exercise-pictures/todo-list.mjs` after changing the demo; it uses the browser tooling that the `test-exercises` skill's `setup.sh` installs |
 | `_extensions/` | Quarto extensions: the `quiz`, `tutor`, `writing`, `exercise`, and `coding` shortcodes, and the `research` filter that renders `::: {.research}` divs as "Research task" callouts, and `rounds` for exercises in rounds (badges, collapsed hints, the `demo` shortcode) |
 | `ddp-activities.yaml` | The Novedu activity registry: every quiz, writing activity, and coding activity under a stable key (the `tutors` group is empty; this book has no chapter tutors). Hand-written |
 | `ddp-activities.lock.yaml` | Generated key → activity code map. Regenerate with `npx @novedu/cli codes sync ddp-activities.yaml`; do not edit |
@@ -40,7 +40,7 @@ mechanics in detail; this one only lists what is here.
 | `ddp-coding-buddy-<part>.yaml` | One Novedu **coding activity** per part (`-dom`, `-svg`, `-classes`, `-tests`, `-generics`, `-data-structures`, `-e2e`): the endpoint students point the `pi` agent at. Each names what its part has taught and forbids what comes later. Validate with `npx @novedu/cli validate <file> --kind coding` |
 | `models.json` | The `pi` provider config students copy to `~/.pi/agent/models.json`; included verbatim in the setup chapter. It carries the base URL and the model id, never a key |
 | `emoji-pdf.lua`, `pdf-compact.tex`, `styles.css` | PDF emoji substitution, compact print layout, HTML tweaks |
-| `.agents/skills/` | Skills for AI agents: `student-technical-writing`, `writing-quizzes`, `svgbob`, `test-exercises` (a small model works through a chapter as a student in a real browser and reports gaps), `delegate-to-pi`, `writing-for-agents`, `skill-creator`. `.claude` is a symlink to it |
+| `.agents/skills/` | Skills for AI agents: `student-technical-writing`, `writing-quizzes`, `svgbob`, `exercise-rounds` (the form of every exercise, and how to convert one), `test-exercises` (a small model works through a chapter as a student in a real browser and reports gaps), `delegate-to-pi`, `writing-for-agents`, `skill-creator`. `.claude` is a symlink to it |
 | `.github/workflows/` | CI: renders the book and uploads the PDF and the zipped website |
 | `_output/`, `.quarto/` | Build output. Git-ignored |
 
@@ -87,7 +87,7 @@ PDF, and `rsvg-convert` so SVG diagrams survive the LaTeX pass.
   the shape of `auth.json`), which year one leaves to the Novedu page.
 * `.agents/skills/test-exercises/` is the "smaller LLM" test from the point above,
   packaged: `/test-exercises 4.3` stages the chapter and its exercise files into a
-  workspace outside the repo, lets a Sonnet agent build it as a student with
+  workspace outside the repo, lets a Haiku agent build it as a student with
   `playwright-cli`, and returns a report per chapter.
 
 ## The coding buddies

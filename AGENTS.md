@@ -102,6 +102,14 @@ files alone: the book is tested by letting a smaller LLM work through it, so an
 exercise that needs unstated knowledge, a file that is not there, or a teacher
 in the room is a bug.
 
+## Exercises come in rounds
+
+An exercise shows the finished app first, then lets the student build it one
+visible behavior at a time. The `exercise-rounds` skill holds the form, the
+tools for its pictures and demo, and the review steps. Load it before writing,
+rewriting, or reviewing an exercise. 2.6 is the model; exercises that still are
+one long list of steps have not been converted yet.
+
 ## No micro-management
 
 Students are sixteen and in their second year; the book trusts them with the
