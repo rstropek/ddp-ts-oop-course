@@ -116,7 +116,7 @@ later chapter takes the selector language apart properly.
 
 A **class** in HTML is a label you stick on an element so CSS can find it. An
 element can carry several of them, and every element has a `classList`
-property to manage them. Add a click handler to the loop in your experiment:
+property to manage them. Add a click listener to the loop in your experiment:
 
 ```ts
 for (const name of names) {
@@ -188,8 +188,10 @@ it. You build one number per round, and the app runs after every round.
 {{< exercise todo-list >}}
 
 **Get connected.** Import the stylesheet in the first line of `src/index.ts`
-and look up [A]{.mark-given}, [B]{.mark-given}, and [C]{.mark-given} with `querySelector<T>`.
-Throw an error if one of them is missing. You are ready when the page shows the
+and look up [A]{.mark-given}, [B]{.mark-given}, and [C]{.mark-given}. Give every
+`querySelector` the matching element type, for example
+`querySelector<HTMLButtonElement>` for the button, and throw an error if one of
+the elements is missing. You are ready when the page shows the
 input and the button and the console stays empty.
 
 ### [1]{.mark-todo} Add an item {#sec-creating-elements-add .unnumbered}
@@ -291,20 +293,35 @@ The paragraph [D]{.mark-given} says how many items are not crossed out, for exam
 `3 open`. The number is right after every add, every click on an item, and every
 delete.
 
-**Code you need.** The `classList` method from research question 2. New:
-`list.children` holds all elements that are inside the list right now, and you
-can walk over it with `for...of`.
+**Code you need.** Look up [D]{.mark-given} like the other three elements, with
+the same check for a missing element. You also need the `classList` method from
+research question 2. New: `list.children` holds all elements that are inside the
+list right now, and you can walk over it with `for...of`.
+
+New: put the counting into an arrow function with a name, written below your
+checks as `const showOpenCount = () => { ... };`. Inside it, TypeScript
+remembers that you checked the elements for `null`. Inside a
+`function showOpenCount() { ... }` it does not, and reports that your list is
+`possibly 'null'`.
+
+**Try it.** Add three items and cross out one, and the page says `2 open`.
+Delete the crossed-out item, and it still says `2 open`.
 
 ::: {.hint title="Bonus: How do I count?"}
 Start at 0, look at every item in the list, and add 1 for each one without the
-class `done`. You need the count in three places, so put it into a function.
+class `done`. Then write the result into the paragraph. Three click listeners
+change the number, so each of them calls your function in its last line: the
+listener of the **Add** button, the one of the item, and the one of the `x`
+button.
 :::
 
 ### Make it yours {#sec-creating-elements-yours .unnumbered}
 
 Your list works. Change one thing about it, with an idea from here or your own:
 
-* The Enter key adds the item, so nobody has to reach for the mouse.
+* The Enter key adds the item, so nobody has to reach for the mouse. The button
+  and the key then run the same code, so move it into a function written as
+  `const addItem = () => { ... };`.
 * New items appear at the top.
 * It becomes a list for something you care about, such as games you want to
   finish or things to pack for a trip, with colors of your own in

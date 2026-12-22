@@ -107,7 +107,7 @@ await pair('round3', await state('a', done, { sel: '#todos li:nth-child(2) butto
 const x = await browser.newPage({ viewport: { width: 760, height: 178 }, deviceScaleFactor: 2 });
 await x.setContent(`<style>*{box-sizing:border-box}body{margin:0;padding:14px 4px;font:16px system-ui;color:#222}
 .li{position:relative;width:470px;height:100px;border:2px dashed #c2410c;border-radius:8px;padding:34px 18px 0;display:flex;gap:14px;align-items:flex-start;margin-top:8px}
-.tag{position:absolute;top:6px;left:12px;font:600 15px monospace;color:#c2410c}.t{border:1px solid #999;border-radius:5px;padding:9px 14px;background:#f6f6f6}
+.tag{position:absolute;top:6px;left:12px;font:600 15px monospace;color:#c2410c}.t{padding:9px 14px 9px 0}
 .b{border:2px dashed #c2410c;border-radius:6px;padding:7px 16px}.b code{font:600 15px monospace;color:#c2410c;margin-right:10px}
 .n{position:absolute;left:530px;font-size:15px;width:226px;line-height:1.3}.n b{color:#c2410c}svg{position:absolute;inset:0;width:100%;height:100%}</style>
 <div class="li"><span class="tag">li</span><span class="t">Buy milk</span><span class="b"><code>button</code>x</span></div>
