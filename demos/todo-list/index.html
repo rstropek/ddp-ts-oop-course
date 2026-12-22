@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-do list</title>
+  <style>body{max-width:30rem;margin:2rem auto;font-family:system-ui,sans-serif}#todos{padding:0;list-style:none}#todos li{cursor:pointer;padding:.25rem}#todos li:hover{background-color:#eee}#todos li.done{color:gray;text-decoration:line-through}#todos li button{margin-left:.5rem}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>To-do list</h1>
+    <label for="todoText">New item</label>
+    <input id="todoText" type="text">
+    <button id="addTodo" type="button">Add</button>
+    <ul id="todos"></ul>
+    <p id="openCount"></p>
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=document.querySelector(`#todoText`),t=document.querySelector(`#addTodo`),n=document.querySelector(`#todos`),r=document.querySelector(`#openCount`);if(!e||!t||!n||!r)throw Error(`An element of the to-do page is missing`);var i=()=>{let e=0;for(let t of n.children)t.classList.contains(`done`)||e++;r.textContent=`${e} open`};t.addEventListener(`click`,()=>{let t=e.value.trim();if(t===``)return;let r=document.createElement(`li`);r.textContent=t,r.addEventListener(`click`,()=>{r.classList.toggle(`done`),i()});let a=document.createElement(`button`);a.textContent=`x`,a.addEventListener(`click`,()=>{r.remove(),i()}),r.append(a),n.append(r),e.value=``,i()});</script></body>
+</html>

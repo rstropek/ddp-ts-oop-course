@@ -13,6 +13,8 @@
 project:
   type: book
   output-dir: _output    # rendered book + PDF land here (git-ignored)
+  resources:
+    - demos/*/index.html   # finished exercise apps, embedded by `{{< demo >}}`
 
 book:
   title: "Creative Coding 2"
@@ -118,6 +120,7 @@ metadata-files:
 filters:
   - emoji-pdf.lua
   - research          # `::: {.research}` divs -> "Research task" callouts
+  - rounds            # badges and `::: {.hint}` divs in exercises with rounds
 
 # --- Output formats --------------------------------------------------------
 format:

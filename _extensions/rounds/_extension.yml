@@ -1,0 +1,13 @@
+title: Rounds
+author: Creative Coding 2
+version: 1.0.0
+quarto-required: ">=1.4.0"
+# The building blocks of an exercise that is worked through in rounds: badges
+# that repeat the marks of the annotated picture, hints that open on demand,
+# and the finished app running in the page. rounds.lua is listed under
+# `filters:` in _quarto.yml.
+contributes:
+  filters:
+    - rounds.lua
+  shortcodes:
+    - demo.lua

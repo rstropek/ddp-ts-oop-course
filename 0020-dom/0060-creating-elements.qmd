@@ -164,43 +164,151 @@ without looking either up.
 
 ## Exercise: a to-do list {#sec-creating-elements-exercise}
 
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Add a few items, click on one, and
+delete another before you read on.
+
+{{< demo todo-list title="The finished to-do list, running" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version
+you can click.
+:::
+
+![The finished to-do list. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/todo-list-map.png){fig-alt="The finished to-do list with badges. A is the text input, B the Add button, C the list, D the line that reads 3 open. 1 marks an item, 2 a crossed-out item, 3 the x button inside an item, 4 the open count."}
+
+**Letters are already there.** The `index.html` you copy brings the input
+[A]{.mark-given} `#todoText`, the button [B]{.mark-given} `#addTodo`, the empty list
+[C]{.mark-given} `#todos`, and the empty paragraph [D]{.mark-given} `#openCount`.
+
+**Numbers are your job.** Nothing with a number exists until your code builds
+it. You build one number per round, and the app runs after every round.
+
 {{< exercise todo-list >}}
 
-The `index.html` you copied has a text input with the id `todoText`, a button
-with the id `addTodo`, an empty `<ul id="todos">`, and an empty paragraph
-`<p id="openCount">` under the list. The stylesheet already styles
-`#todos li.done` and highlights an item on hover.
+**Get connected.** Import the stylesheet in the first line of `src/index.ts`
+and look up [A]{.mark-given}, [B]{.mark-given}, and [C]{.mark-given} with `querySelector<T>`.
+Throw an error if one of them is missing. You are ready when the page shows the
+input and the button and the console stays empty.
 
-1. Add `import './styles.css';` as the first line of `src/index.ts`, then look
-   up the input, the button, the list, and the paragraph with
-   `querySelector<T>`. Throw an error if one of them is missing. Run
-   `npm start`. The page shows the heading, the input, and the button, and
-   nothing happens yet.
-2. Listen for a click on the button. Read `input.value`, build an `li` with
-   that text, and append it to the list. Empty text is ignored, so check for it
-   and stop early. After adding, set `input.value` back to an empty string so
-   the field is ready for the next item. Type something, click **Add**, and the
-   item appears in the list.
-   *Tip:* `input.value.trim()` gives you the text without spaces at the start
-   and the end, so a field with only spaces counts as empty.
-3. Give every new `li` a click handler that flips the class `done` on it. One
-   click crosses the item out, the next click brings it back. The research task
-   above tells you which `classList` method does both directions in one call.
-4. Inside every new `li`, add a small button with the text `x` and give that
-   button its own click handler. When it is clicked, remove the whole item with
-   `remove()`. Watch out for one thing: the handler must remove the `li`, not
-   the button, so create the `li` first, keep it in a variable, and use that
-   variable inside the button's handler.
-5. Test all three actions together: add four items, cross two of them out, and
-   delete one of the crossed-out ones. The rest of the list stays as it was.
+### [1]{.mark-todo} Add an item {#sec-creating-elements-add .unnumbered}
 
-**Bonus.** Fill the paragraph `#openCount` with a line like `3 open` and update
-it after every add, every toggle, and every delete. To count, walk over
-`list.children`, which is the collection of the elements currently inside the
-list, and count the ones that do *not* carry the class `done`. The research
-task above tells you which `classList` method answers that. Writing the
-counting code in its own function pays off here, because you call it from three
-places.
+![](images/todo-list-round1.png){fig-alt="Before: two items, Call Grandma typed into the field, the mouse on Add. After: Call Grandma is the third item and the field is empty."}
+
+A click on **Add** puts the text from the field at the end of the list and
+empties the field. If the field is empty or holds only spaces, the click does
+nothing.
+
+**Code you need.** A click listener on the button, `input.value`,
+`createElement`, `textContent`, and `append`. New: `trim()` gives you a text
+without the spaces at the start and the end, as in `input.value.trim()`.
+
+**Try it.** Add `Buy milk` and `Walk the dog`. Then click **Add** with an empty
+field, and again with three spaces in it. The list still holds two items.
+
+::: {.hint title="Round 1: I don't know where to start"}
+The three steps from @sec-creating-elements-pattern build one item. In the
+experiment they ran once per name. Here they run once per click, so they belong inside the
+click listener of the button, and the text comes from `input.value`.
+:::
+
+::: {.hint title="Round 1: Spaces give me an empty item"}
+Call `trim()` before you check the text, so three spaces turn into an empty
+text. If the text is empty, `return` before you build anything.
+:::
+
+### [2]{.mark-todo} Cross it out {#sec-creating-elements-cross-out .unnumbered}
+
+![](images/todo-list-round2.png){fig-alt="Before: three items, the mouse on Walk the dog. After: Walk the dog is gray and crossed out, the other two are unchanged."}
+
+A click on an item crosses it out, and the next click brings it back. The rule
+`#todos li.done` in your stylesheet already describes the crossed-out look, so
+your code only switches the class `done` on and off.
+
+**Code you need.** A click listener on every `li`, and the `classList` method
+from research question 1.
+
+**Try it.** Add three items and cross out the one in the middle. Click it once
+more, and it looks like the other two again.
+
+::: {.hint title="Round 2: Where does the listener go?"}
+Into the code that builds the item, like in the experiment with the names.
+Every item gets its own listener.
+:::
+
+### [3]{.mark-todo} Delete it {#sec-creating-elements-delete .unnumbered}
+
+![](images/todo-list-round3.png){fig-alt="Before: three items with x buttons, the mouse on the x of the crossed-out Walk the dog. After: Buy milk and Call Grandma are left."}
+
+Every item gets a small button with the text `x`. A click on it takes the whole
+item off the page. This is what one item looks like on the inside:
+
+![](images/todo-list-item.png){fig-alt="A box labeled li holds the text Buy milk and a box labeled button with the text x. A click on the item switches done on and off. A click on the button removes the whole li."}
+
+**Code you need.** `createElement` a second time, now for the button, `append`
+to put the button into the `li`, a click listener on the button, and
+`remove()`.
+
+**Try it.** Add four items, cross out two, and delete one of the crossed-out
+ones. The other three stay exactly as they were.
+
+::: {.hint title="Round 3: Show me a similar example"}
+This code builds a message with its own **Close** button. A click on the button
+removes the whole message:
+
+```ts
+const message = document.createElement('div');
+message.textContent = 'You have mail';
+
+const closeButton = document.createElement('button');
+closeButton.textContent = 'Close';
+closeButton.addEventListener('click', () => {
+  message.remove();
+});
+
+message.append(closeButton);
+document.body.append(message);
+```
+:::
+
+::: {.hint title="Round 3: The x disappears, but the item stays"}
+You called `remove()` on the button. Call it on the variable that holds the
+`li`.
+:::
+
+::: {.hint title="Round 3: The x never shows up"}
+Set `item.textContent` first and append the button after it. Setting
+`textContent` throws out everything that was inside the element before.
+:::
+
+### [4]{.mark-todo} Bonus: count what is open {#sec-creating-elements-count .unnumbered}
+
+The paragraph [D]{.mark-given} says how many items are not crossed out, for example
+`3 open`. The number is right after every add, every click on an item, and every
+delete.
+
+**Code you need.** The `classList` method from research question 2. New:
+`list.children` holds all elements that are inside the list right now, and you
+can walk over it with `for...of`.
+
+::: {.hint title="Bonus: How do I count?"}
+Start at 0, look at every item in the list, and add 1 for each one without the
+class `done`. You need the count in three places, so put it into a function.
+:::
+
+### Make it yours {#sec-creating-elements-yours .unnumbered}
+
+Your list works. Change one thing about it, with an idea from here or your own:
+
+* The Enter key adds the item, so nobody has to reach for the mouse.
+* New items appear at the top.
+* It becomes a list for something you care about, such as games you want to
+  finish or things to pack for a trip, with colors of your own in
+  `src/styles.css`.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-creating-elements-quiz}
 
