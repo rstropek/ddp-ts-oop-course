@@ -2,7 +2,8 @@
 # Copy one chapter and the exercise folders it references into the workspace.
 #
 #   stage.sh 2.4        -> book/ch-2-4.qmd, book/exercises/<name>/ for each
-#                          {{< exercise <name> >}} in the chapter
+#                          {{< exercise <name> >}} in the chapter, and
+#                          book/demos/<name>/ for each {{< demo <name> >}}
 #
 # Chapter numbers are positional: part N is the Nth folder matching
 # NNNN-*/ in the repo root, chapter M its Mth *.qmd in sort order, which is
@@ -38,4 +39,13 @@ for name in $(grep -oE '\{\{< exercise [A-Za-z0-9_-]+' "$src" | awk '{print $3}'
   mkdir -p "$WORKSPACE/book/exercises"
   cp -r "$REPO/exercises/$name" "$WORKSPACE/book/exercises/$name"
   echo "$WORKSPACE/book/exercises/$name/"
+done
+
+# Finished apps the chapter embeds with {{< demo <name> >}}.
+for name in $(grep -oE '\{\{< demo [A-Za-z0-9_-]+' "$src" | awk '{print $3}' | sort -u); do
+  [[ -d "$REPO/demos/$name" ]] || { echo "chapter references demos/$name, which does not exist" >&2; exit 1; }
+  rm -rf "$WORKSPACE/book/demos/$name"
+  mkdir -p "$WORKSPACE/book/demos"
+  cp -r "$REPO/demos/$name" "$WORKSPACE/book/demos/$name"
+  echo "$WORKSPACE/book/demos/$name/"
 done

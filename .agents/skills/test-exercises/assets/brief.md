@@ -34,6 +34,23 @@ Workspace root: `WORKSPACE` (absolute path given below). Inside:
   to the same relative path inside the new app (`index.html` over the
   starter's `index.html`, `src/styles.css` into `src/`). With `tests=true`
   the template is `starter-template-tests/` instead.
+* Some exercises are written in **rounds**. Four more pieces of markup appear
+  there:
+  * `{{< demo <name> >}}` is the finished app, running inside the page. Its
+    built file is `book/demos/<name>/index.html`. Serve that folder
+    (`python3 -m http.server 8099 --directory <folder>`) and click through it
+    in the browser as the chapter asks. The file contains the finished code,
+    so the browser is the only way you look at it.
+  * `![...](images/<file>.png)` are pictures the student sees: open each one
+    with the Read tool when you reach it, and judge it as a picture. Is the
+    text readable, do the badges point at the right thing, does it match the
+    step?
+  * `[A]{.mark-given}` and `[1]{.mark-todo}` are the blue letter badges and
+    orange number badges from the picture.
+  * `::: {.hint title="..."}` is a closed box: the student sees only its title
+    until they click it. Work from the visible text first. Open a hint when
+    you are stuck, choosing it by its title. After the round works, read the
+    hints you left closed and judge whether they would help a weaker student.
 * `starter-template/` (and `starter-template-tests/`): local copies of the
   course starters. Where the book says to download the ZIP from GitHub or
   "create a new app from our template", copy this folder instead (`cp -r`),
@@ -113,7 +130,11 @@ Write one `reports/ch-<n>-<m>.md` per chapter. Each report has:
    worked. Every `invented` step is a finding: say what the chapter would have
    needed to show. Findings contain problems only, never praise; the "what
    went well" section is the only place for that.
-4. "What went well": two or three sentences, honest.
+4. For an exercise in rounds, "Hints": a table, one row per hint: title, the
+   problem you expect behind that title, whether you opened it while working
+   (and what you were stuck on), and whether its text says precisely enough
+   what to do, where, and why. A hint that fails one of these is a finding.
+5. "What went well": two or three sentences, honest.
 
 Your final message to the coordinator is just the verdict lines and the
 paths of the reports.
