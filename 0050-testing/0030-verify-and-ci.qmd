@@ -12,13 +12,13 @@ marks the commit green or red.
 Open `homework/bracelet-tests` and find the `verify` line in `package.json`.
 You have added it to every project since the chapter on scripts and assets:
 
-```json
+```js
 "verify": "tsc --noEmit && biome check ."
 ```
 
 Put the test run at the end of it:
 
-```json
+```js
 "verify": "tsc --noEmit && biome check . && vitest run"
 ```
 
@@ -79,7 +79,8 @@ once more:
 src/bracelet.test.ts(17,24): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
 ```
 
-That is the whole output. Biome and Vitest never ran, so the wrong number in
+That is the whole output. Only the line number can be different for you. Biome and Vitest
+never ran, so the wrong number in
 the test is still waiting for you: `&&` starts the next command only when the
 one before it succeeded. Undo both changes and run `npm run verify` until it is
 green again.
@@ -171,8 +172,8 @@ with the same packages.
 
 `npm run verify` is your own command, the one you just extended. Everything
 above exists to get to this line, and two of those lines name your project
-folder. Yours probably starts with the lesson date, the way the git chapter
-set up your repository, so write your own folder name in both places.
+folder. Both times, write the path from the root of your repository to your own project
+folder. A date at the start of the folder name belongs to the path.
 
 ::: {.research title="What is actually running your tests?"}
 The exercise below pushes this file and reads a red run, and three pieces of
@@ -212,54 +213,106 @@ run, name the rule, and it runs the command.
 
 ## Exercise: CI for the bracelet project {#sec-verify-ci-exercise}
 
-Your repository gets its first workflow, and you make it go red on purpose,
-because a check you have never seen fail is a check you do not trust yet.
+You add the first workflow to your repository and make it fail on purpose.
+Trust a check only after you have seen it fail.
 
-1. In the root of your `creative-coding-2` repository, put the workflow file
-   from this chapter into `.github/workflows/verify.yml`, creating both folders
-   on the way. Check that the two paths inside the file match your bracelet
-   project's folder.
+![Your commits on GitHub at the end. GitHub's page looks a little different, and your messages are your own.](images/ci-commits.png){fig-alt="A list of five commits, the newest first. Each commit has a mark, and an orange number says which round made it. 5, Bonus, check a second project: 'Verify the travel tests too', green check mark. 4, Let your buddy add a test: 'Test removing two items', green check mark. 3, Find the cause and fix the test: 'Repair the test', green check mark. 2, Get a red cross: 'Break a test on purpose', red cross. 1, Get a green check mark: 'Run verify on GitHub', green check mark. Below the list: a yellow dot means still running, a green check mark means every command succeeded, a red cross means a command failed."}
 
-2. Make sure `homework/bracelet-tests/package.json` carries the extended
-   `verify` line and that `npm run verify` is green in your terminal.
+**Numbers are your job.** Each orange number in the picture is one round, and every round
+ends with a new mark on GitHub.
 
-3. Commit both files and push. Expected result: a yellow dot next to your
-   commit message on the repository page, and a green check mark a minute or
-   two later.
+### [1]{.mark-todo} Get a green check mark {#sec-verify-ci-green .unnumbered}
 
-4. Open the **Actions** tab, click the run, then the job, and find the output
-   of `npm run verify`. Expected result: the same lines your own terminal
-   printed, tests included. If the run stops at `npm ci` instead, your second
-   research answer names the file that is missing from the repository, so add
-   it and push again.
+1. In the root of your `creative-coding-2` repository, create the folders and the file
+   `.github/workflows/verify.yml`. Copy the workflow from @sec-verify-ci-workflow into it.
+   Its two paths have to match the folder of your bracelet project.
+2. Check that `package.json` in `homework/bracelet-tests` has the longer `verify` line
+   from @sec-verify-ci-experiment. Run `npm run verify` until it is green.
+3. Open a terminal in the root of the repository, because `git add .` does not add files
+   outside the current folder. Commit both files and push.
 
-5. Break a test on purpose, exactly as you did in the experiment, then commit
-   and push. Expected result: a red cross next to the commit. GitHub also sends
-   you an email about a failed run of your own, unless you switched those
-   emails off.
+**Try it.** Reload the repository page. Your commit has a yellow dot. After a minute
+or two, a green check mark replaces the dot. Then open the **Actions** tab and find
+the output of `npm run verify`, the same way as in research question 3. The output
+contains `Tests  8 passed (8)`, as in your own terminal.
 
-6. Open the red run and find the name of the failing test in the log, the way
-   your third research answer describes. Then fix the test, push, and watch the
-   commit turn green.
+If the workflow fails before GitHub runs `npm run verify`, look for the file from
+research question 2 in your project folder on GitHub. If the file is missing, commit
+it and push again.
 
-7. Add the `verify` rule to `AGENTS.md` if it is not there yet, then start `pi`
-   in the project and ask it: *Add a test that removeLast twice on a bracelet
-   with two items leaves it empty.* Read the test the agent wrote and
-   decide whether it checks what you asked for. Expected result: the agent runs
-   `npm run verify` on its own and reports what it printed. If it does not,
-   tell it to.
+::: {.hint title="Round 1: There is no yellow dot and no run in the Actions tab"}
+GitHub did not find the workflow. Look at the files on the repository page: the folder
+`.github` has to be next to `coursework` and `homework`, not inside a project. If
+`.github` is missing there, `git status` in the root of the repository shows that it is
+not committed yet.
+:::
 
-8. Commit the new test together with `AGENTS.md`, and push. Expected result:
-   green again, with one test more in the log than in step 4.
+::: {.hint title="Round 1: The log says Some specified paths were not resolved"}
+GitHub did not find the file that `cache-dependency-path` names. Either the file is not in
+the repository, or the path in `verify.yml` is wrong. Compare both paths in `verify.yml`
+with the folder names on GitHub, letter by letter. A date at the start of the folder name
+belongs to the path.
+:::
 
-::: {.callout-tip}
-## When you finish early: a second project
+### [2]{.mark-todo} Get a red cross {#sec-verify-ci-red .unnumbered}
 
-One job checks one project. Copy the whole `bracelet-tests:` block, name the
-copy `travel-tests:`, and point its two paths at your travel costs project. The
-two jobs run side by side on two machines, and the Actions tab shows two lines
-per push. Push a broken travel project and watch one line go red while the
-other stays green.
+Break a test on purpose, as in @sec-verify-ci-experiment: in a test that counts items,
+change the expected number to a wrong one. Commit and push, although `verify` is red this
+time.
+
+**Try it.** The new commit gets a red cross. GitHub also sends you an email about the
+failed run, unless you have switched off these emails.
+
+### [3]{.mark-todo} Find the cause and fix the test {#sec-verify-ci-repair .unnumbered}
+
+Use your answer to research question 3 to find the log with the failed step's output.
+
+![A red run. The drawing is simplified, and the log is shortened.](images/ci-log.png){fig-alt="The page of a red run with badges. A, the job: bracelet-tests, with a red cross. Below it are the steps. Set up job, Run actions/checkout@v7, Run actions/setup-node@v7, and Run npm ci have a green check mark. B, the failed step: Run npm run verify, with a red cross and its log. The log says: FAIL src/bracelet.test.ts > Bracelet > holds two items after a letter and a spacer. C, which test, marks the last part, the name of the test. The next line says: AssertionError: expected [ LetterCube{ letter: 'A' }, …(1) ] to have a length of 3 but got 2. D, how many, marks the line: Tests 1 failed, 7 passed (8)."}
+
+[A]{.mark-given} marks the job from your workflow file. [B]{.mark-given} marks the
+failed step. [C]{.mark-given} shows which test failed. [D]{.mark-given} shows the test
+counts.
+
+Write the correct number into the test again, run `npm run verify`, commit, and push.
+
+**Try it.** The new commit gets a green check mark. The commit from round 2 keeps its red
+cross.
+
+### [4]{.mark-todo} Let your buddy add a test {#sec-verify-ci-buddy .unnumbered}
+
+1. Add the `verify` rule from @sec-verify-ci-agents to `AGENTS.md` in
+   `homework/bracelet-tests`, if the rule is not there yet. If the project has no
+   `AGENTS.md`, create the file.
+2. If `pi` is already running, close it first. Start `pi` in the project folder.
+   `pi` reads `AGENTS.md` when it starts. Ask it:
+
+   > Add a test that checks that calling removeLast twice on a bracelet with two items leaves the bracelet empty.
+
+3. The agent has to run `npm run verify` on its own and report the result. If the agent
+   does not do this, ask it to run `npm run verify`.
+4. Read the new test and decide whether it checks what you asked for.
+5. Commit the test and `AGENTS.md`. Push.
+
+**Try it.** The commit gets a green check mark, and the log shows one test more:
+`Tests  9 passed (9)`.
+
+### [5]{.mark-todo} Bonus: check a second project {#sec-verify-ci-second .unnumbered}
+
+One job checks one project. Add a job for the tests from @sec-vitest-exercise-travel.
+
+1. In `coursework/travel-tests`, add the test run to the `verify` line of `package.json`,
+   as in @sec-verify-ci-experiment.
+2. In `verify.yml`, copy the whole `bracelet-tests:` block to the end of the file, and
+   keep the spaces at the start of every line. Name the copy `travel-tests:`. In its two
+   paths, replace
+   the folder of the bracelet project with `coursework/travel-tests`.
+3. From the root of the repository, commit both files and push.
+
+**Try it.** The new run has two jobs, which run at the same time on two machines. Break a
+travel test and push: the job `travel-tests` is red, and `bracelet-tests` is green. Repair
+the test and push again.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-verify-ci-quiz}

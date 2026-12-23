@@ -64,9 +64,10 @@ questions:
     answers:
       - expect: correct
         answer: |
-          it.todo just writes down the name, no code runs. in the summary it
-          is counted extra as todo, so the run stays green.
-      # Placeholder idea right, the counting wrong.
+          it.todo just writes down the name, no code runs. but i see it in the
+          output every time i run the tests, a comment i only see when i open
+          the file. from the vitest docs
+      # Placeholder idea right, the counting wrong and nothing about comments.
       - expect: partial
         answer: |
           it is a reminder for later, and it counts as one of the passed tests

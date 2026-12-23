@@ -120,16 +120,18 @@ questions:
     question: |
       You want a test that a negative distance is refused, but the classes
       cannot do that yet. What does `it.todo('refuses a negative distance')`
-      do when the tests run, and how does the summary line count it?
+      do when the tests run, and why is it better than a comment in the test
+      file?
     evaluation: |
-      Expected: `it.todo` registers the name as a reminder without running
-      any code, and Vitest lists it separately in the summary as `todo`, for
-      example `Tests  10 passed | 1 todo (11)`. It never turns the run red.
+      Expected: `it.todo` registers the name of a planned test and runs no
+      code. The test report shows the entry, so you see on every run how many
+      tests are still missing. Nobody sees a comment unless they open the file.
+      Source is the test API page of the Vitest documentation (vitest.dev).
       Required: (1) it marks a planned test and runs nothing; (2) it appears
-      as `todo` in the summary and does not count as passed or failed.
-      Partial: says it is a placeholder or reminder but claims it counts as
-      one of the passed tests, or says it shows up as skipped without naming
-      todo. "Counts as passed" is always at most partial, never correct.
+      in the output or report of the test run, and a comment does not.
+      Partial: says it is a placeholder or reminder without saying where you
+      see it, or claims it counts as one of the passed tests. "Counts as
+      passed" is always at most partial, never correct.
       Incorrect: says the test runs, or that it fails, or that a red run is
       how you see it; any answer in which code runs or the run turns red is
       incorrect, never partial, even when it also calls it a reminder.

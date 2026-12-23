@@ -159,7 +159,7 @@ drawing, and only then is there something a test can reach.
 `package.json` gains two development dependencies, `vitest` and
 `@playwright/test`, plus three scripts:
 
-```json
+```js
 "test": "vitest run",
 "test:watch": "vitest",
 "test:e2e": "playwright test"
@@ -196,20 +196,43 @@ anyway. Everything else is the starter you toured in Part 2.
 
 ## Exercise: split the bracelet {#sec-why-test-exercise}
 
-The bracelet editor keeps every rule it has and gains a `Bracelet` class you can
-test.
+You change the `Bracelet` class so that you can test it. The editor keeps all its
+rules, and nothing changes on the page.
+
+![The files in `src` before and after the exercise.](images/bracelet-split-files.png){fig-alt="Two columns with the files of the two projects. Code that uses the page is yellow and does not run in Vitest. Before, in the project bracelet, the classes use the page: in bracelet.ts, the private container and the private render method are yellow, in letter-cube.ts and spacer-bead.ts the render methods. In index.ts, the buttons and the message are yellow. After, in the project bracelet-tests, which round 1 creates, the classes never use the page. bracelet.ts has the private itemList and the getter items from round 2, and still has addLetter, addSpacer, removeLast, the two rules, and the warning. bracelet-item.ts has the type BraceletItem from round 2, letter-cube.ts the readonly letter from round 2, spacer-bead.ts the readonly color. Only index.ts is yellow, with the buttons, the message, and the render function from round 3. The new file bracelet.test.ts from round 4 has two tests."}
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app works the same after every round.
 
 {{< exercise bracelet tests=true >}}
 
-1. Create a new app from our tests template inside `homework/`, in a folder
-   called `bracelet-tests`.
+### [1]{.mark-todo} Copy the project {#sec-why-test-copy .unnumbered}
 
-2. Copy six files from your `homework/bracelet` project into the new `src/`:
-   `bracelet-item.ts`, `letter-cube.ts`, `spacer-bead.ts`, `rule-error.ts`,
-   `bracelet.ts`, and `index.ts`. Leave `rule-error.ts` exactly as it is; every
-   other file changes in the steps below.
+1. Create the app inside `homework/`, in a folder called `bracelet-tests`.
+2. Copy six files from `homework/bracelet/src/` into the new `src/`: `bracelet-item.ts`,
+   `letter-cube.ts`, `spacer-bead.ts`, `rule-error.ts`, `bracelet.ts`, and `index.ts`.
+   `rule-error.ts` stays exactly as it is. The next two rounds change the other files.
+3. Delete `src/math.ts` and `src/math.test.ts`. The `index.html` you copied has
+   already replaced the template's page, so nothing uses `add` any more.
 
-3. Open `src/bracelet-item.ts` and replace the abstract class with a type:
+**Try it.** Run `npm start` and click these buttons. This is your **page check** for
+the next rounds too:
+
+| Click | What the page shows |
+|---|-----|
+| first color | `You need to add a letter cube next!` |
+| `A` | the cube A, no message |
+| `B` | the same bracelet, `You need to add a spacer bead next!` |
+| first color, `B`, third color | three more items, `You are mixing spacer colors!` |
+| `C`, fourth color | two more items, no message |
+| **Remove last**, twice | two items fewer |
+
+### [2]{.mark-todo} Let other files read the items {#sec-why-test-items .unnumbered}
+
+In round 3, `index.ts` draws the bracelet. For this, it has to read the items, their
+letters, and their colors.
+
+1. In `src/bracelet-item.ts`, replace the abstract class with a type:
 
    ```ts
    import type { LetterCube } from './letter-cube';
@@ -218,31 +241,15 @@ test.
    export type BraceletItem = LetterCube | SpacerBead;
    ```
 
-   The abstract class existed to promise one thing, `render()`, and that promise
-   is moving out of the model. With no shared behavior left, a base class has
-   nothing to hold, and a union type says "a letter cube or a spacer bead"
-   just as well. `instanceof` still narrows it, which the next steps need.
-
-4. Shrink `src/letter-cube.ts` to a class that only holds data:
-
-   ```ts
-   export class LetterCube {
-     readonly letter: string;
-
-     constructor(letter: string) {
-       this.letter = letter;
-     }
-   }
-   ```
-
-   The `extends` clause and the whole `render()` method are gone, and the field
-   is `readonly` and public, because `index.ts` has to read it to draw the cube.
-   Do the same to `src/spacer-bead.ts` with `readonly color: string`.
-
-5. Open `src/bracelet.ts`. Delete the container field, the constructor, and the
-   private `render()` method, and delete every `this.render()` call inside
-   `addLetter`, `addSpacer`, and `removeLast`. Rename the private array field to
-   `itemList`, so that the name `items` is free for this getter:
+   The abstract class required only `render()`. In round 3, you remove `render()` from
+   both classes. Then the two classes share nothing, so a union type is enough: an
+   item is a letter cube or a spacer bead. `instanceof` still works with this type.
+2. In `src/letter-cube.ts` and `src/spacer-bead.ts`, delete the import of `BraceletItem`,
+   `extends BraceletItem`, and `super();`.
+3. In `LetterCube`, change `private` to `readonly`, so that `index.ts` can read the letter.
+   In `SpacerBead`, `color` is already `readonly`.
+4. In `src/bracelet.ts`, rename the field `items` to `itemList` in every line that uses it.
+   Now the name `items` is free for this getter. Write it after the constructor:
 
    ```ts
    get items(): BraceletItem[] {
@@ -250,13 +257,17 @@ test.
    }
    ```
 
-   Called without arguments, `slice()` gives you a copy of the array, so
-   whoever reads `bracelet.items` cannot push into the bracelet behind its
-   back. Everything else in the class stays: both adding methods with their
-   `RuleError`, `removeLast`, and the two private helpers.
+   Without arguments, `slice()` returns a copy of the array. Other code can read
+   `bracelet.items`, but a `push` into this copy does not change the bracelet.
 
-6. Open `src/index.ts`. The bracelet no longer takes an argument, so create it
-   with `new Bracelet()`, and add a drawing helper next to `showMessage`:
+**Try it.** `npx tsc --noEmit` prints no error, and the page check gives the same results.
+
+### [3]{.mark-todo} Move the drawing {#sec-why-test-drawing .unnumbered}
+
+VS Code reports errors during this round, until the last step is done.
+
+1. In `src/index.ts`, import `LetterCube` from `./letter-cube`, and add this helper after
+   `showMessage`:
 
    ```ts
    const render = (): void => {
@@ -275,49 +286,73 @@ test.
    };
    ```
 
-   That needs `import { LetterCube } from './letter-cube';` at the top. Now call
-   `render()` in every listener right after the model call, and once at the very
-   end of the file so the empty bracelet is drawn when the page loads.
-
-7. Delete `src/math.ts` and `src/math.test.ts`. The `index.html` you copied in
-   has already replaced the template's page, so nothing looks for `add` any
-   more.
-
-8. Run `npm start` and try the editor. Expected results, the same as in the last
-   chapter: a letter cube appears; a second letter right after it changes
-   nothing and shows "You need to add a spacer bead next!"; a spacer bead on the
-   empty bracelet shows "You need to add a letter cube next!"; a bead in a
-   second color is added and shows "You are mixing spacer colors!" once and
-   never again; "Remove last" takes items off one at a time.
-
-9. Write your first test file, `src/bracelet.test.ts`, in the shape you read at
-   the start of this chapter:
+2. Call `render()` in every click listener, directly after the call of `addLetter`,
+   `addSpacer`, or `removeLast`. Also write `render();` as the last line of the file,
+   so that the page draws the bracelet when it loads.
+3. In `src/bracelet.ts`, delete the field `container`, the constructor, the method `render`,
+   and every line `this.render();`. Everything else stays.
+4. Delete the method `render` from `LetterCube` and `SpacerBead`. This is all that is left
+   of `src/letter-cube.ts`, and `src/spacer-bead.ts` looks the same with `color`:
 
    ```ts
-   import { describe, expect, it } from 'vitest';
-   import { Bracelet } from './bracelet';
+   export class LetterCube {
+     readonly letter: string;
 
-   describe('Bracelet', () => {
-     it('starts with no items', () => {
-       const bracelet = new Bracelet();
-       expect(bracelet.items.length).toBe(0);
-     });
-   });
+     constructor(letter: string) {
+       this.letter = letter;
+     }
+   }
    ```
 
-   Add a second `it` below the first one, named
-   `'holds one item after the first letter'`. It creates a bracelet, calls
-   `bracelet.addLetter('A')`, and expects `bracelet.items.length` to be `1`.
+5. In `src/index.ts`, create the bracelet with `new Bracelet()`, without an argument.
 
-10. Run `npm test`. Expected output:
+**Try it.** `npx tsc --noEmit` prints no error, and the page check gives the same results.
+Search for `document` in all files of `src`: only `index.ts` contains it.
 
-    ```text
-     Test Files  1 passed (1)
-          Tests  2 passed (2)
-    ```
+::: {.hint title="Round 3: A click changes the message, but not the bracelet"}
+The class adds the item, but it does not draw any more. Check that the click listener
+calls `render()`, and that this call comes after the call of `addLetter`, `addSpacer`,
+or `removeLast`.
+:::
 
-11. Add `"verify": "tsc --noEmit && biome check ."` to the `scripts` list in
-    `package.json`, run `npm run verify`, fix what it reports, and commit.
+### [4]{.mark-todo} Write your first two tests {#sec-why-test-first-tests .unnumbered}
+
+Create `src/bracelet.test.ts`, with the same structure as the test file in
+@sec-why-test-experiment:
+
+```ts
+import { describe, expect, it } from 'vitest';
+import { Bracelet } from './bracelet';
+
+describe('Bracelet', () => {
+  it('starts with no items', () => {
+    const bracelet = new Bracelet();
+    expect(bracelet.items.length).toBe(0);
+  });
+});
+```
+
+After the first `it` block, add a second `it` block named
+`'holds one item after the first letter'`. In this test, create a bracelet, call
+`bracelet.addLetter('A')`, and expect `bracelet.items.length` to be `1`.
+
+**Try it.** Run `npm test`:
+
+```text
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+```
+
+::: {.hint title="Round 4: ReferenceError: document is not defined"}
+Your test runs code that uses the page. Check that the test file imports `./bracelet`
+and not `./index`. Then search for `document` in `src` again, as in round 3.
+:::
+
+**Finish.** Add `"verify": "tsc --noEmit && biome check ."` to the `scripts` list in
+`package.json`, run `npm run verify`, fix what it reports, and commit.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-why-test-quiz}
 

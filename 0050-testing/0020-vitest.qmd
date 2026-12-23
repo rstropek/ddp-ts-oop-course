@@ -165,7 +165,7 @@ second color. Assert names the exact text that comes back. Keep one behavior per
 test with three unrelated checks in it tells you that something is wrong and
 makes you guess which of the three.
 
-The name after `it` is a sentence that starts with the word "it", written in
+Read `it` and the name of the test together. They form one sentence, written in
 lowercase. `it('rejects a second letter in a row', ...)` reads as "it rejects a
 second letter in a row", and that sentence is what Vitest prints when the test
 fails.
@@ -235,8 +235,8 @@ here, not MDN.
    `1.1400000000000001` for that, so `toBe(1.14)` fails. Which matcher compares
    two numbers that are close enough, and what does its second argument decide?
 4. You know a behavior you want to test but you have not written the test yet.
-   What does `it.todo('refuses a negative distance')` do when the tests run, and
-   how does the summary line count it?
+   What does `it.todo('refuses a negative distance')` do when the tests run, and why
+   is it better than a comment in the test file?
 
 For the exam, the matcher for `undefined` and the matcher for a length have to
 be in your head. Almost every test file you write by hand needs both.
@@ -244,108 +244,229 @@ be in your head. Almost every test file you write by hand needs both.
 
 ## Exercise A: every rule of the bracelet {#sec-vitest-exercise-bracelet}
 
-1. In `homework/bracelet-tests`, rewrite `src/bracelet.test.ts`. It holds one
-   `describe('Bracelet', ...)`, a `let bracelet: Bracelet;` with a `beforeEach`
-   that gives it a new bracelet, and eight `it` blocks written as arrange, act,
-   assert. Use two different color strings where you need them, for example
-   `'#f4a0a0'` and `'#a0d4a0'`.
+You write one test for every rule of the bracelet.
 
-2. Write one test for each of these behaviors:
+![The terminal at the end. The blue frame marks the test from this chapter, the orange frames mark the tests you write.](images/bracelet-tests-map.png){fig-alt="A terminal with the output of Vitest and badges. The file src/bracelet.test.ts has a group Bracelet with eight tests, and each test has a green check mark. A, from this chapter: starts with no items. 1, Count the items: holds two items after a letter and a spacer, stays empty when there is nothing to remove, removes only the last item. 2, Refuse the wrong item: rejects a second letter in a row, rejects a spacer on an empty bracelet. 3, Warn only once: warns when a spacer of another color joins, gives the color warning only once. 4, Break a rule, marks the last line: Tests 8 passed (8)."}
 
-   * a new bracelet has no items
-   * a letter cube and then a spacer bead leave two items on the bracelet
-   * a second letter right after the first throws a `RuleError`
-   * a spacer bead on an empty bracelet throws a `RuleError`
-   * a spacer bead in a second color gives back
-     `'You are mixing spacer colors!'`
-   * one more spacer bead in another color after that gives back nothing,
-     because the warning comes only once
-   * `removeLast()` on an empty bracelet leaves it empty
-   * `removeLast()` after a letter cube and a spacer bead leaves one item
+**Letters are already there.** [A]{.mark-given} is the test
+from @sec-vitest-beforeeach.
 
-3. Where a test counts items, use the matcher from the research task instead of
-   reading `.length` yourself. Its message prints the array and both lengths
-   when the test goes red, which `toBe` on a number cannot do.
+**Numbers are your job.** Each orange number in the picture is one round, and you
+run the tests after every round.
 
-4. Write the tests one at a time with the watcher running, and know why each one
-   is red or green before you start the next.
+**Get ready.** Open `src/bracelet.test.ts` in `homework/bracelet-tests`. Keep all
+imports, including `beforeEach` and `RuleError`. Inside the `describe`, keep only
+`let bracelet: Bracelet;`, the `beforeEach`, and the test [A]{.mark-given}, as
+in @sec-vitest-beforeeach. Delete all other tests, because you write your own versions
+now. Run `npm run test:watch`. You are ready when it shows `Tests  1 passed (1)`.
+VS Code reports `RuleError` as unused until round 2.
 
-5. Run `npm test`. Expected result:
+In the tables of the next rounds, every row is one test. The row gives you the name of
+the test, the calls on `bracelet` from first to last, and the expected result. Put a
+blank line between the arrange block, the act block, and the assert block. Write one
+test, save, and find out why it is green or red before you write the next one.
 
-   ```
-    Test Files  1 passed (1)
-         Tests  8 passed (8)
-   ```
+### [1]{.mark-todo} Count the items {#sec-vitest-bracelet-count .unnumbered}
 
-6. Break one rule in `src/bracelet.ts` on purpose, for example by letting
-   `addLetter` push without asking, and run `npm test` again. Read which test
-   names turn up under `Failed Tests`, then put the rule back.
+| Name | Calls | Expected result |
+|------------------------|--------------------------|--------------------|
+| `holds two items after a letter and a spacer` | `addLetter('A')`, `addSpacer('#f4a0a0')` | 2 items |
+| `stays empty when there is nothing to remove` | `removeLast()` | 0 items |
+| `removes only the last item` | `addLetter('A')`, `addSpacer('#f4a0a0')`, `removeLast()` | 1 item |
 
-7. Run `npm run verify`, fix what it reports, and commit.
+**Code you need.** `expect(bracelet.items)` and the matcher for a length from research
+question 2. When a test fails, this matcher prints the array and both lengths, while
+`toBe` prints only two numbers.
+
+**Try it.** The watcher shows `Tests  4 passed (4)`.
+
+::: {.hint title="Round 1: My test has no arrange block"}
+This is correct for `stays empty when there is nothing to remove`. This test needs an
+empty bracelet, and `beforeEach` has already created one. Start with the act block.
+:::
+
+### [2]{.mark-todo} Refuse the wrong item {#sec-vitest-bracelet-refuse .unnumbered}
+
+| Name | Calls | Expected result |
+|------------------------|--------------------------|--------------------|
+| `rejects a second letter in a row` | `addLetter('A')`, `addLetter('B')` | the last call throws a `RuleError` |
+| `rejects a spacer on an empty bracelet` | `addSpacer('#f4a0a0')` | the call throws a `RuleError` |
+
+**Code you need.** `toThrow(RuleError)` and an arrow function, as
+in @sec-vitest-tothrow. Only the call that throws goes into the arrow function. The act
+and assert blocks share one line here.
+
+**Try it.** The watcher shows `Tests  6 passed (6)`.
+
+::: {.hint title="Round 2: The bracelet throws the right error, but my test is red"}
+Look inside the parentheses after `expect`. If `() =>` is missing, the call runs too
+early, and `expect` never runs. Put `() =>` before the call.
+:::
+
+### [3]{.mark-todo} Warn only once {#sec-vitest-bracelet-warn .unnumbered}
+
+| Name | Calls | Expected result |
+|------------------------|--------------------------|--------------------|
+| `warns when a spacer of another color joins` | `addLetter('A')`, `addSpacer('#f4a0a0')`, `addLetter('B')`, `addSpacer('#a0d4a0')` | the last call returns `'You are mixing spacer colors!'` |
+| `gives the color warning only once` | the same four calls, then `addLetter('C')`, `addSpacer('#f4a0a0')` | the last call returns `undefined` |
+
+**Code you need.** A `const` for the value that the last call returns, `toBe` for the
+text, and the matcher for `undefined` from research question 1.
+
+**Try it.** Press `q` to stop the watcher, and run `npm test`:
+
+```
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+```
+
+::: {.hint title="Round 3: My test stops with a RuleError"}
+Read the text of the error. It names the item that is missing. The bracelet needs a letter
+cube between two spacer beads. Compare every call in your test
+with the calls in the table.
+:::
+
+### [4]{.mark-todo} Break a rule {#sec-vitest-bracelet-break .unnumbered}
+
+A useful test fails when its rule is broken. In `src/bracelet.ts`, turn this line of
+`addLetter` into a comment:
+
+```ts
+throw new RuleError('You need to add a spacer bead next!');
+```
+
+Now `addLetter` throws no error for a second letter in a row. Save and run `npm test`:
+
+![](images/bracelet-tests-red.png){fig-alt="A terminal with the output of Vitest and badges. Seven tests have a green check mark. The test 'rejects a second letter in a row' is red and has a cross. Below the line Failed Tests 1: B, which test: FAIL src/bracelet.test.ts > Bracelet > rejects a second letter in a row. C, what went wrong: AssertionError: expected function to throw an error, but it didn't. D, where: src/bracelet.test.ts:42:43, followed by the lines 40 to 44 of the test file with a caret under toThrow. E, how many: Tests 1 failed | 7 passed (8)."}
+
+```
+ FAIL  src/bracelet.test.ts > Bracelet > rejects a second letter in a row
+AssertionError: expected function to throw an error, but it didn't
+ ❯ src/bracelet.test.ts:42:43
+
+      Tests  1 failed | 7 passed (8)
+```
+
+At [B]{.mark-given}, the name of the test tells you which rule is broken. The message at
+[C]{.mark-given} says what went wrong. [D]{.mark-given} is the line in your test file.
+Your line number can be different. [E]{.mark-given} shows that only one test is red: no
+other test adds two letters in a row.
+
+**Try it.** Remove the comment characters, save, and run `npm test`. It shows
+`Tests  8 passed (8)` again.
+
+**Finish.** Run `npm run verify`, fix what it reports, and commit.
+
+::: {.print-hints}
+:::
 
 ## Exercise B: what the trip is worth {#sec-vitest-exercise-travel}
 
-The travel classes from the polymorphism chapter do arithmetic on a distance and
-hand back numbers and strings, and not one of them touches the page, which makes
-them easy to test.
+You test the travel classes from @sec-polymorphism-exercise-travel. They return numbers
+and strings, and none of them uses the page, so they are easy to test.
+
+![The terminal at the end of round 4. The names of your tests can be different.](images/travel-tests-map.png){fig-alt="A terminal with the output of Vitest and badges. The file src/travel.test.ts has four groups. 1, Test the car: three tests in the group Car. 4, Test the summary: a fourth test in the group Car. 2, Test the motorcycle and the bicycle: one test in the group Motorcycle and two tests in the group Bicycle. 3, Test the walk: three tests in the group Walk. 4, Leave a reminder: the line 'refuses a negative distance' in the group Walk, with an empty square in place of the check mark. 5, Bonus: no todo left, marks the last line: Tests 10 passed, 1 todo (11)."}
+
+**Numbers are your job.** Each orange number in the picture is one round, and you
+run the tests after every round.
 
 {{< exercise travel-costs tests=true >}}
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `travel-tests`.
+**Get ready.** Create the app inside `coursework/`, in a folder called `travel-tests`.
+Copy `travel.ts`, `car.ts`, `motorcycle.ts`, `bicycle.ts`, `walk.ts`, and `index.ts`
+from your travel project of the polymorphism chapter into the new `src/`. Delete
+`src/math.ts` and `src/math.test.ts`. Run `npm start`, enter 10 as the distance, and
+click **Car**. You are ready when the page shows `Car, 10.00 km: 5.00 €`.
 
-2. Copy `travel.ts`, `car.ts`, `motorcycle.ts`, `bicycle.ts`, `walk.ts`, and
-   `index.ts` from your travel project of the polymorphism chapter into `src/`.
-   Delete `src/math.ts` and `src/math.test.ts`.
+In the next tables, every row is one test. The test creates the object with the values
+from the table and checks what `reimbursement()` returns. Write the name of each test
+yourself: `it` and the name form one sentence.
 
-3. Run `npm start`, type a distance, and click Car once. The line and the total
-   appear as before, which tells you the copy is complete.
+### [1]{.mark-todo} Test the car {#sec-vitest-travel-car .unnumbered}
 
-4. Create `src/travel.test.ts` with one `describe` per class: `Car`,
-   `Motorcycle`, `Bicycle`, and `Walk`. Each class gets its objects built inside
-   the tests, so no `beforeEach` is needed here.
+Create `src/travel.test.ts` with a `describe` called `Car`:
 
-5. Write one test per row of this table. Each one builds the travel with that
-   distance and checks what `reimbursement()` gives back.
+| Distance (km) | Passengers | Reimbursement (euro) |
+| ---: | ---: | ---: |
+| 10 | 0 | 5 |
+| 10 | 1 | 5.15 |
+| 10 | 2 | 5.3 |
 
-   | Travel | Distance in km | Reimbursement in euro |
-   | --- | ---: | ---: |
-   | Car, nobody along | 10 | 5 |
-   | Car, 1 passenger | 10 | 5.15 |
-   | Car, 2 passengers | 10 | 5.3 |
-   | Motorcycle | 10 | 2.5 |
-   | Bicycle | 10 | 2.5 |
-   | Walk | 10 | 3.8 |
-   | Bicycle | 1 | 0 |
-   | Walk | 1 | 0 |
-   | Walk | 3 | 1.14 |
+**Code you need.** `describe`, `it`, `expect`, `toBe`, and the class `Car`. There is no
+`beforeEach`, because every test creates its own object.
 
-6. One row of that table refuses to pass with `toBe`, and the research task
-   names the matcher that gets it green. Two decimal places are enough.
+**Try it.** Run `npm run test:watch`. It shows `Tests  3 passed (3)`.
 
-7. Add one more test for `summary()`: a car over 10 km with nobody along gives
-   back the string `'Car, 10.00 km: 5.00 €'`.
+### [2]{.mark-todo} Test the motorcycle and the bicycle {#sec-vitest-travel-two-wheels .unnumbered}
 
-8. Add `it.todo('refuses a negative distance')` at the end of the `Walk` block.
-   Nobody has written that rule yet, and the reminder belongs next to the tests
-   rather than in your head.
+Add two `describe` blocks, `Motorcycle` and `Bicycle`:
 
-9. Run `npm test`. Expected result:
+| Travel | Distance (km) | Reimbursement (euro) |
+| --- | ---: | ---: |
+| Motorcycle | 10 | 2.5 |
+| Bicycle | 10 | 2.5 |
+| Bicycle | 1 | 0 |
 
-   ```
-    Test Files  1 passed (1)
-         Tests  10 passed | 1 todo (11)
-   ```
+**Try it.** The watcher shows `Tests  6 passed (6)`.
 
-10. Add the `verify` script to `package.json` as in every new app, run
-    `npm run verify`, fix what it reports, and commit.
+### [3]{.mark-todo} Test the walk {#sec-vitest-travel-walk .unnumbered}
 
-::: {.callout-tip}
-## When you finish early
+First write all three tests with `toBe`, in a `describe` called `Walk`:
 
-Give `Travel` a check that refuses a distance below zero, throwing an error of
-its own the way the bracelet does. Then turn your `it.todo` into a real test
-with `toThrow`, and watch the count in the summary move from todo to passed.
+| Distance (km) | Reimbursement (euro) |
+| ---: | ---: |
+| 10 | 3.8 |
+| 1 | 0 |
+| 3 | 1.14 |
+
+One test is red. Compare the two numbers in its `AssertionError`. The class is
+correct, but this test needs the matcher from research question 3. Two decimal places
+are enough.
+
+**Try it.** First the watcher shows `Tests  1 failed | 8 passed (9)`. After the change,
+it shows `Tests  9 passed (9)`.
+
+### [4]{.mark-todo} Test the summary and leave a reminder {#sec-vitest-travel-summary .unnumbered}
+
+1. Add a test for `summary()` to the `describe` of `Car`. With 0 passengers and 10 km,
+   `summary()`
+   returns `'Car, 10.00 km: 5.00 €'`.
+2. Write `it.todo('refuses a negative distance');` as the last line in the `describe` of
+   `Walk`. No class has this rule yet, and the reminder is now next to the tests.
+
+**Try it.** Press `q` to stop the watcher, and run `npm test`:
+
+```
+ Test Files  1 passed (1)
+      Tests  10 passed | 1 todo (11)
+```
+
+### [5]{.mark-todo} Bonus: refuse a negative distance {#sec-vitest-travel-refuse .unnumbered}
+
+One check in `Travel` is enough, because all four classes use its constructor.
+
+**Code you need.**
+
+* An error class `DistanceError` in `src/distance-error.ts`, with the same structure as
+  `RuleError` in the bracelet project.
+* An `if` between the braces of the constructor in `src/travel.ts`. It throws a
+  `DistanceError` when `distance` is less than 0.
+* Replace the `it.todo` with a test of the same name. The test creates a `Walk` with
+  a distance of -1 and uses `toThrow` with an arrow function.
+
+**Try it.** `npm test` shows `Tests  11 passed (11)`. On the page, enter -5 as the
+distance and click **Car**. No trip is added. The browser console shows the
+`DistanceError`, unless your `index.ts` already refuses bad distances.
+
+::: {.hint title="Round 5: The test is red, but the message is the text of my DistanceError"}
+The error is thrown before `toThrow` can catch it. `new Walk(-1)` belongs inside the arrow
+function, not on a line before `expect`.
+:::
+
+**Finish.** Add the script `verify` to `package.json`, run `npm run verify`, fix what it
+reports, and commit.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-vitest-quiz}
