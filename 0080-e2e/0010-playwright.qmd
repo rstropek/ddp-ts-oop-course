@@ -369,103 +369,162 @@ in your head. Almost every list you ever test needs both.
 
 ## Exercise: your to-do list under test {#sec-playwright-exercise}
 
-Your to-do list from @sec-creating-elements-exercise was the first app in this
-book that built its own elements, and it has never been tested. It is also the
-right app to start with, because all of its behavior lives in the page. There is
-no class to unit test here, only clicks and what they leave on the screen.
+You write three end-to-end tests for an app that you already have, your to-do list
+from @sec-creating-elements-exercise. All of its behavior is on the page, so there is
+no class to unit test.
+
+![The page in test 3, before the click on `x`. Your tests use the marked elements.](images/todo-e2e-page.png){fig-alt="The to-do list with two items and badges. A is the field with the label 'New item'. B is the button 'Add'. C marks each of the two list items, 'Buy milk' and 'Walk the dog'. D marks the button 'x' inside each list item, so there are two buttons with the same text."}
+
+**Letters are already there.** Your app has the field [A]{.mark-given} and the button
+[B]{.mark-given}. Each list item [C]{.mark-given} has its own `x` button [D]{.mark-given}.
+
+![The terminal at the end. The orange frames mark the rounds.](images/todo-e2e-map.png){fig-alt="A terminal with the output of Playwright and badges. The first line is 'Running 3 tests using 1 worker'. Three tests from e2e/todo.e2e.ts have a green check mark. 1, Add an item: shows a new item in the list. 2, Cross it out: crosses an item out when it is clicked. 3, Delete it: removes an item when its x button is clicked. 4, Break the app, marks the last line: 3 passed."}
+
+**Numbers are your job.** Each orange number in the picture is one round, and you
+run the tests after every round.
 
 {{< exercise todo-list tests=true >}}
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `todo-e2e`.
+**Get ready.** Follow these steps:
 
+1. Create the app inside `coursework/`, in a folder called `todo-e2e`, and copy the two
+   files into it. Your to-do list project started from the same two files, so your code
+   will find every element.
 2. Delete `src/math.ts`, `src/math.test.ts`, and `e2e/add.e2e.ts`.
+3. Copy your own `src/index.ts` from your to-do list project into `src/`.
+4. Create `e2e/todo.e2e.ts` with this line:
 
-3. Copy your own `src/index.ts` from your to-do list project into `src/`. The
-   `index.html` and `src/styles.css` you copied in above are the files that
-   project started from, so your code will find every element it looks for. This
-   step is the point of the exercise: you are testing an app you already wrote,
-   not writing a new one.
-
-4. Run `npm start`. Add two items, click one of them to cross it out, and delete
-   the other. If that works, the copy is complete. If your project had the open
-   count bonus in it, that line keeps working too, and the tests below do not
-   care either way.
-
-5. Create `e2e/todo.e2e.ts` and write three tests in it. Every one of them starts
-   with `await page.goto('/');` on a fresh, empty list, and every one of them
-   uses the New item field and the Add button through their label and their
-   text.
-
-   * **shows a new item in the list.** Fill the field with `Buy milk`, click Add,
-     and check that `Buy milk` is visible on the page.
-   * **crosses an item out when it is clicked.** Add `Buy milk`, then click the
-     item itself, and check that the list item now carries the class `done`.
-     Your second research answer names the assertion for that.
-   * **removes an item when its x button is clicked.** Add `Buy milk` and then
-     `Walk the dog`, click the `x` button that belongs to `Buy milk`, and check
-     that exactly one list item is left and that it is `Walk the dog`. There are
-     two `x` buttons on that page, so read your third research answer before you
-     write this one. One more catch waits in the assertion: the `x` button
-     lives inside the list item, so `toHaveText('Walk the dog')` fails with
-     `Received: "Walk the dogx"`. `toContainText` is the forgiving cousin that
-     checks the text is in there without demanding the whole element match.
-
-6. Run `npm run test:e2e`. Expected result:
-
-   ```text
-   Running 3 tests using 1 worker
-
-     ✓  1 e2e/todo.e2e.ts:3:1 › shows a new item in the list (210ms)
-     ✓  2 e2e/todo.e2e.ts:12:1 › crosses an item out when it is clicked (166ms)
-     ✓  3 e2e/todo.e2e.ts:22:1 › removes an item when its x button is clicked (198ms)
-
-     3 passed (1.6s)
+   ```ts
+   import { expect, test } from '@playwright/test';
    ```
 
-   Your times will differ. The line numbers will too, unless you wrote the tests
-   in the same order and with the same blank lines.
+5. Run `npm start`. Add two items, click one of them to cross it out, and delete the
+   other one. You are ready when all of this works. You can keep the bonus that counts
+   open items. The tests do not check that count.
 
-7. Prove that the tests really watch the app. Comment out the line in
-   `src/index.ts` that appends the new `li` to the list, run the tests again, and
-   read what the three failures say. That run takes about a minute, because a
-   click on an element that never appears waits 30 seconds before it gives up.
-   Put the line back.
+Every test has the same form as the greeter test in @sec-playwright-locators and
+starts with `await page.goto('/');`. Every test gets a new page with an empty list, so
+it adds its own items. Write `await` before every action and every assertion.
 
-8. Add the `verify` script to `package.json`, with one change:
+### [1]{.mark-todo} Add an item {#sec-playwright-todo-add .unnumbered}
 
-   ```json
-   "verify": "tsc --noEmit && biome check . && vitest run --passWithNoTests"
-   ```
+| Name | What the user does | What the page shows afterwards |
+|--------------------|------------------------|------------------------|
+| `shows a new item in the list` | fills [A]{.mark-given} with `Buy milk`, clicks [B]{.mark-given} | the text `Buy milk` is visible |
 
-   This app has no unit tests, because it has no logic outside the page, and
-   `vitest run` treats a project with no test files as a failure:
+**Code you need.** `getByLabel` and `fill` for the field, `getByRole` and `click` for
+the button, and `getByText` and `toBeVisible` for the new item. Use `getByText`
+without `{ exact: true }` here, because the whole text of the list item is
+`Buy milkx`: the text of the `x` button is part of it.
 
-   ```text
-   No test files found, exiting with code 1
-   ```
+**Try it.** Run `npm run test:e2e`. The last line shows `1 passed`.
 
-   `--passWithNoTests` turns that into an exit code of 0. Use it here and nowhere
-   else: in a project that should have unit tests, the red run is the right
-   answer.
+::: {.hint title="Round 1: The error says that the session is closed"}
+A line with `session closed` means that the test ended before the browser finished its
+work. Look for a line that starts with `page` or `expect`, and put `await` before it.
+:::
 
-9. Run `npm run verify`, fix what it reports, and commit.
+### [2]{.mark-todo} Cross it out {#sec-playwright-todo-cross-out .unnumbered}
 
-Notice what `verify` did not do: it ran TypeScript, Biome, and Vitest, and it
-never touched your end-to-end tests. `vitest run` only picks up files ending in
-`.test.ts`, so `npm run test:e2e` stays a command of its own. The next chapter
-puts both of them into the workflow that runs on every push.
+| Name | What the user does | What the page shows afterwards |
+|--------------------|------------------------|------------------------|
+| `crosses an item out when it is clicked` | adds `Buy milk`, clicks the item [C]{.mark-given} | the list item has the class `done` |
 
-::: {.callout-tip}
-## When you finish early
+**Code you need.** `getByText` for the click on the item, and the assertion for a
+class from research question 2. New: `getByRole('listitem')` finds every `li` on the
+page. Use it without a `name`, because the text inside an `li` does not count as its
+name.
 
-**Test the empty case.** Click Add with an empty field and check that no list
-item appears at all. Your Part 2 code already refuses empty text, and this is the
-test that says so.
+**Try it.** Run the tests again. The last line shows `2 passed`.
 
-**Test the way back.** Click an item twice and check that the class is gone
-again. `classList.toggle` promised both directions; nobody has ever checked the
-second one.
+::: {.hint title="Round 2: Playwright does not find the item"}
+The item from the first test is not on the page of the second test. Fill the field and
+click **Add** in the second test too, before you click the item.
+:::
+
+### [3]{.mark-todo} Delete it {#sec-playwright-todo-delete .unnumbered}
+
+| Name | What the user does | What the page shows afterwards |
+|--------------------|------------------------|------------------------|
+| `removes an item when its x button is clicked` | adds `Buy milk`, adds `Walk the dog`, clicks the button [D]{.mark-given} that belongs to `Buy milk` | exactly one list item, and it contains `Walk the dog` |
+
+**Code you need.** The page has two `x` buttons. Read your answer to research question
+3 before you write the line that clicks one of them. Then you need two assertions: the
+one from research question 1 for the number of list items, and a new one for the text.
+New: `toContainText(text)` checks that the text is somewhere in the element.
+`toHaveText('Walk the dog')` fails here with `Received: "Walk the dogx"`, because the
+`x` button is inside the list item.
+
+**Try it.** All three tests pass:
+
+```text
+Running 3 tests using 1 worker
+
+  ✓  1 e2e/todo.e2e.ts:3:1 › shows a new item in the list (232ms)
+  ✓  2 e2e/todo.e2e.ts:12:1 › crosses an item out when it is clicked (166ms)
+  ✓  3 e2e/todo.e2e.ts:22:1 › removes an item when its x button is clicked (184ms)
+
+  3 passed (1.5s)
+```
+
+Your times and line numbers can be different.
+
+::: {.hint title="Round 3: How do I choose one of two buttons with the same text?"}
+The two buttons look the same, but each is inside a list item with different text.
+Use that text to choose the button. If your answer to research question 3 does not
+tell you how, open the "Locators" page again and look for a way to do this.
+:::
+
+### [4]{.mark-todo} Break the app {#sec-playwright-todo-break .unnumbered}
+
+Useful tests fail when the app is broken. In `src/index.ts`, find the line that puts
+the new `li` into the list, and turn this line into a comment. Keep the line that puts
+the `x` button into the `li`. Now a click on **Add** creates an item, but the page
+never shows it. Run `npm run test:e2e`. The run takes about a minute.
+
+![](images/todo-e2e-red.png){fig-alt="A terminal with the output of Playwright and badges. E, how long: all three tests are red and have a cross, the first took 5.2 seconds, the second and the third 30.0 seconds. Below, failure 1, shows a new item in the list: Error: expect(locator).toBeVisible() failed. Expected: visible. Timeout: 5000ms. F, what is missing: Error: element(s) not found. Failure 2, crosses an item out when it is clicked: Test timeout of 30000ms exceeded. G, the click waits: waiting for getByText('Buy milk'). H, how many: 3 failed."}
+
+The picture leaves out some lines, for example the code of the tests. [E]{.mark-given}
+shows why the run takes a minute. The first test fails at an assertion, which waits 5
+seconds. At [F]{.mark-given}, `element(s) not found` says that `Buy milk` is not on
+the page. The other two tests fail because the element Playwright tries to click never
+appears. Playwright waits until each test reaches its 30-second limit.
+[G]{.mark-given} shows which element Playwright waited for. [H]{.mark-given} shows
+`3 failed`, because every test needs an item in the list.
+
+**Try it.** Remove the comment characters, and run the tests again. The last line shows
+`3 passed`.
+
+**Finish.** Add the `verify` script to `package.json`, with a new option at the end:
+
+```js
+"verify": "tsc --noEmit && biome check . && vitest run --passWithNoTests"
+```
+
+This app has no unit tests, because it has no logic outside the page. Without the
+option, `vitest run` prints `No test files found, exiting with code 1`, and `verify`
+fails. With `--passWithNoTests`, the exit code is 0. Use the option only here. In a
+project that should have unit tests, `verify` has to fail when Vitest finds none.
+
+Run `npm run verify`, fix what it reports, and commit. `verify` does not run your
+end-to-end tests, because `vitest run` only looks for files with names like
+`todo.test.ts`. Run them with `npm run test:e2e`. The next chapter puts both commands
+into the workflow that runs on every push.
+
+### Make it yours {#sec-playwright-todo-yours .unnumbered}
+
+Add one more test, with an idea from here or your own:
+
+* **Test the empty field.** Click **Add** with an empty field, and check that the page has
+  no list item. Your app already refuses an empty text.
+* **Test a second click.** Click an item twice, and check that the class `done` is
+  gone. New: `not` before an assertion checks the opposite, as in
+  `expect(...).not.toBeVisible()`.
+* **Test your own change** from the end of @sec-creating-elements-exercise. New:
+  `press('Enter')` on the
+  locator of the field presses the Enter key in this field.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-playwright-quiz}

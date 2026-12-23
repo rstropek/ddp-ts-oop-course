@@ -271,13 +271,14 @@ wrapper looks like one element too many. In `index.html`, give the button an
 <button id="addHumanButton" type="button">Add human</button>
 ```
 
-In `src/index.ts`, look the button up instead of the form:
+In `src/index.ts`, replace the line that looks up `humanForm` with this one:
 
 ```ts
 const addHumanButton = document.querySelector<HTMLButtonElement>('#addHumanButton');
 ```
 
-Swap the name in the null check as well, and listen for the click:
+Change the name in the null check too. Then change the first line of the listener, and
+delete the line with `event.preventDefault()`:
 
 ```ts
 addHumanButton.addEventListener('click', () => {
@@ -349,8 +350,9 @@ GitHub has no such worry. The workflow already runs after every push, nobody
 waits for it, and a run that takes two minutes instead of one costs you
 nothing. So the end-to-end tests go there.
 
-Open `.github/workflows/verify.yml` in the root of your `creative-coding-2`
-repository and add two steps at the end of the `bracelet-tests` job:
+Open `.github/workflows/verify.yml` in the root of your `creative-coding-2` repository
+and add two steps at the end of the `bracelet-tests` job. Only the last two lines of
+this block are new:
 
 ```yaml
   bracelet-tests:
@@ -415,98 +417,145 @@ has no browser, and the log line that says so is easy to miss.
 
 ## Exercise: the salon under test {#sec-testing-apps-exercise}
 
-Your `coursework/hairdresser` project has two end-to-end tests, one that clicks
-and one that presses a key. This exercise finishes the suite and puts it on
-GitHub.
+Your `coursework/hairdresser` project has two end-to-end tests: one clicks, and one
+presses a key. You write two more tests, let Playwright save a picture when a test
+fails, and let GitHub run the tests after every push.
 
-1. Open `coursework/hairdresser` and add a third test to `e2e/salon.e2e.ts`,
-   called `'starts with an empty line and a dead Serve next button'`. It goes
-   to `/` and touches nothing, then checks three things about the fresh page:
-   `The line is empty.` is visible, so is `Customers in line: 0`, and the Serve
-   next button is disabled.
+![The result of every round.](images/salon-tests-map.png){fig-alt="Three places with results and badges. In the terminal, npm run test:e2e shows four green tests from e2e/salon.e2e.ts. A, your two tests, marks 'serves the customers in the order they arrived' and 'adds a human when you press Enter in the form'. 1, The fresh page, marks 'starts with an empty line and a dead Serve next button'. 2, Refuse an empty name, marks 'refuses a human without a name'. In your project, after a test fails: 3, Save a picture, marks the file test-failed-1.png. On GitHub, after a push: 4, A job for the salon, marks 'hairdresser' with a green check mark, and 5, A red run, marks 'hairdresser' with a red cross."}
 
-2. Add a fourth test, `'refuses a human without a name'`. It clicks Add human
-   with both name fields empty, then checks that
-   `Please enter a first name and a last name.` is visible and that the line is
-   still showing `The line is empty.`. The second assertion is the important
-   one: a message that appears while the customer joins anyway is worse than no
-   message.
+**Letters are already there.** [A]{.mark-given} marks the two tests from this chapter.
 
-3. Run `npm run test:e2e`:
+**Numbers are your job.** Each orange number in the picture is one round, and you
+run the tests after every round.
 
-   ```text
-   Running 4 tests using 1 worker
+**Get ready.** Follow these steps in `coursework/hairdresser`:
 
-     ✓  1 e2e/salon.e2e.ts:3:1 › serves the customers in the order they arrived (371ms)
-     ✓  2 e2e/salon.e2e.ts:23:1 › adds a human when you press Enter in the form (113ms)
-     ✓  3 e2e/salon.e2e.ts:33:1 › starts with an empty line and a dead Serve next button (116ms)
-     ✓  4 e2e/salon.e2e.ts:41:1 › refuses a human without a name (134ms)
+1. Run `npm run test:e2e`. The last line shows `2 passed`. If the second test is red, undo
+   all four edits from @sec-testing-apps-keyboard.
+2. Open `package.json`. The `verify` script needs three checks: the type check, Biome, and
+   `vitest run`. If the project has no such script, copy the line
+   from @sec-verify-ci-experiment.
+3. Run `npm run verify`, and fix what it reports. All Vitest tests are green, including the
+   16 tests from the queues chapter.
 
-     4 passed (1.7s)
-   ```
+### [1]{.mark-todo} The fresh page {#sec-testing-apps-fresh .unnumbered}
 
-   Your line numbers and times differ. The four names and the green ticks do
-   not.
+Add a third test to `e2e/salon.e2e.ts`. The test opens the page, and the user does
+nothing.
 
-4. Add the `verify` script with its three checks to `package.json` if the
-   project has none yet, and run `npm run verify`. The 16 Vitest tests from the
-   queues chapter have to be green as well.
+| Name | What the user does | What the page shows |
+|--------------------|------------------------|------------------------|
+| `starts with an empty line and a dead Serve next button` | nothing | `The line is empty.` is visible, `Customers in line: 0` is visible, the button **Serve next** is disabled |
 
-5. Switch on the failure pictures your second research answer describes. It is
-   one line in `playwright.config.ts`, inside the `use` block next to
-   `baseURL`.
+**Code you need.** `page.goto('/')`, `getByText` with `toBeVisible` for the two texts,
+and `getByRole` with `toBeDisabled` for the button. Write `await` before every action
+and every assertion.
 
-6. Break the app on purpose. In `src/index.ts`, change the message
-   `'Please enter a first name and a last name.'` to anything else and run
-   `npm run test:e2e`. Expected result: three green ticks, one cross on
-   `refuses a human without a name`, and a line in the failure report naming
-   the file Playwright saved:
+**Try it.** Run `npm run test:e2e`. The last line shows `3 passed`.
 
-   ```text
-       attachment #1: screenshot (image/png) ──────────────────────────────
-       test-results/salon.e2e.ts-refuses-a-human-without-a-name/test-failed-1.png
-   ```
+### [2]{.mark-todo} Refuse an empty name {#sec-testing-apps-refuse .unnumbered}
 
-7. Open that PNG. Expected result: your salon page with the wrong message in
-   it, exactly as the browser had it when the assertion gave up. Put the
-   original message back and run the tests until they are green again.
+| Name | What the user does | What the page shows afterwards |
+|--------------------|------------------------|------------------------|
+| `refuses a human without a name` | clicks **Add human**, with both name fields empty | `Please enter a first name and a last name.` is visible, `The line is empty.` is visible |
 
-8. Give the salon its own job in `.github/workflows/verify.yml`. Copy the whole
-   `bracelet-tests:` block, name the copy `hairdresser:`, and point both of its
-   paths at `coursework/hairdresser`. Keep the two Playwright steps.
+The app could show the message and still add the customer to the waiting line.
+Only the check for `The line is empty.` finds this mistake.
 
-9. Commit and push. Expected result: two lines in the Actions tab, one per job,
-   both green after a minute or two. Open the `hairdresser` job and read the
-   Playwright step. It prints the same four test names your terminal printed.
+**Code you need.** The tools from round 1, and `click`.
 
-10. Break the same message once more, commit, and push. Expected result: a red
-    cross next to the commit, and the log of the failing step naming
-    `refuses a human without a name`. Put the message back, run
-    `npm run verify` and `npm run test:e2e` until both are green, then commit
-    and push, and leave the workflow file in your repository.
+**Try it.** Run the tests again. The last line shows `4 passed`. Compare the four
+names with the picture above. Your times and line numbers can be different.
 
-::: {.callout-tip}
-## When you finish early
+### [3]{.mark-todo} Save a picture {#sec-testing-apps-picture .unnumbered}
 
-**Put a guard on the dog form.** The Add a dog section is a `<form>` as well,
-so Enter in the Breed field already sends Rex to the back of the line, and no
-test in your suite would notice if that stopped. Write the fifth one: fill Name
-and Breed, `press('Enter')` on Breed, and expect `Now serving: 🐕 Rex (Beagle)`.
+![](images/salon-tests-failure.png){fig-alt="A part of the red run, and below it the saved picture. The terminal shows that the test 'refuses a human without a name' failed after 5.2 seconds. The error is: expect(locator).toBeVisible() failed. B, expected text: Locator: getByText('Please enter a first name and a last name.'). The next line is: Error: element(s) not found. Then comes: attachment #1: screenshot (image/png). C, saved picture: a path that ends in salon.e2e.ts-refuses-a-human-without-a-name/test-failed-1.png. The first folder of the path is covered. The file test-failed-1.png shows the salon page with empty fields. D, shown text: 'Please type something.' in red, below the two forms."}
 
-**Test the beehive.** Your beehive game from the SVG part sits on the plain
-starter, which has no Playwright in it. Create a new app from the tests
-template, copy your `src/` and `index.html` into it, and write one test that
-presses `ArrowRight` twice and then expects `Bee at column 2, row 0.` on the
-status line. `page.keyboard.press('ArrowRight')` sends the key to the page, and
-your `keydown` listener sits on `document`, so it hears it without anything
-being clicked first. Add a second test that walks the bee into the left wall
-and proves it stays at column 0.
+1. In `playwright.config.ts`, add the setting from research question 2. It is one line in
+   the `use` block, directly after `baseURL`.
+2. Now break the app on purpose. In `src/index.ts`, change the message
+   `'Please enter a first name and a last name.'` to any other text.
+3. Run `npm run test:e2e`. Three tests are green, and `refuses a human without a name` is
+   red.
+4. Read the error report. [B]{.mark-given} marks the text that the test expected.
+   [C]{.mark-given} marks the path of the saved picture. Your terminal shows the whole
+   path. In the picture of this round, a gray bar hides the name of the folder, because
+   this name belongs to the answer to research question 2.
+5. Open this PNG file in VS Code. It shows your salon page at the moment when the test
+   failed, with your wrong message at [D]{.mark-given}.
 
-**Count what is on the page.** The salon shows Now serving and Next up and
-nothing about the customers behind them. Render the rest of the line into an
-`<ol>`, then assert how many list items stand there after four customers
-joined. `getByRole('listitem')` finds them all at once, and Playwright's page
-about assertions has the matcher for a number of elements.
+**Try it.** Put the original message back, and run the tests again: `4 passed`. This run
+also deletes the picture of the failed test.
+
+::: {.hint title="Round 3: The error report does not name a picture"}
+Look at the place of your new line in `playwright.config.ts`. The line belongs between
+the curly braces of `use`. If it is outside of these braces, the tests still run, but
+Playwright ignores the setting. VS Code marks such a line as an error.
+:::
+
+### [4]{.mark-todo} A job for the salon {#sec-testing-apps-job .unnumbered}
+
+1. Open `.github/workflows/verify.yml` in the root of your `creative-coding-2` repository.
+2. Copy the whole `bracelet-tests:` block, from its name to its last step, and paste the
+   copy at the end of the file. Both names need the same number of spaces before them.
+3. Change the name of the copy to `hairdresser:`. In the copy, change the folder
+   `homework/bracelet-tests` to `coursework/hairdresser` in both paths. The second path
+   still ends with `/package-lock.json`. Keep the two Playwright steps.
+4. Open a terminal in the root of the repository. Run `git add .` there, so that the commit
+   contains both projects and the workflow file. Commit and push.
+
+**Try it.** Open the newest run in the **Actions** tab. It shows one line per job:
+`bracelet-tests` and `hairdresser`. After a minute or two, both are green. Open the
+`hairdresser` job and read the output of `npm run test:e2e`. On GitHub, Playwright prints
+one dot for each green test and no names: `····`, and then `4 passed`.
+
+::: {.hint title="Round 4: GitHub reports an invalid workflow file"}
+YAML reads the spaces at the start of each line. Compare the two blocks line by line:
+except for the name and the two paths, they have to be the same, including the spaces.
+:::
+
+::: {.hint title="Round 4: Only the bracelet-tests job is red"}
+Open the red step. If `npm run test:e2e` failed, check in `homework/bracelet-tests` that
+`e2e/add.e2e.ts` is deleted and that `e2e/bracelet.e2e.ts` is in your commit. Then run the
+tests of this project on your computer.
+:::
+
+### [5]{.mark-todo} A red run {#sec-testing-apps-red .unnumbered}
+
+![](images/salon-tests-github.png){fig-alt="A drawing of the jobs of two pushes. Before, the push in round 4: the jobs 'bracelet-tests' and 'hairdresser' are green. Each job has the green steps npm ci, npm run verify, npx playwright install, and npm run test:e2e. After, the first push in round 5 with the mistake: 'bracelet-tests' is still green, and 'hairdresser' is red. In the red job, npm ci, npm run verify, and npx playwright install are green, and npm run test:e2e has a red cross."}
+
+1. Change the error message from round 3 again. Commit and push.
+2. Wait for the run. A red cross appears next to the commit. Open the red job. The step
+   `npm run verify` is green, because no unit test reads the message. The log of the step
+   `npm run test:e2e` names the test `refuses a human without a name`.
+3. Put the original message back. Run `npm run verify` and `npm run test:e2e` until both
+   are green. Commit and push.
+
+**Try it.** The new commit has a green check mark. Leave the workflow file in your
+repository.
+
+### Make it yours {#sec-testing-apps-yours .unnumbered}
+
+Pick one, or test an idea of your own:
+
+* **Test the dog form.** The Enter key in the **Breed** field already adds a dog, but no
+  test checks this. Fill **Name** with `Rex` and **Breed** with `Beagle`, use
+  `press('Enter')` on **Breed**, and expect `Now serving: 🐕 Rex (Beagle)`.
+* **Test the beehive.** Your game from @sec-beehive-exercise uses the starter without
+  Playwright. Create a new app from the tests template. In the new app, delete
+  `e2e/add.e2e.ts`, `src/math.ts`, and `src/math.test.ts`. Copy `src/` and
+  `index.html` from your game into the new app. One test presses `ArrowRight` twice
+  and expects `Bee at column 2, row 0.` New: `page.keyboard.press('ArrowRight')` sends
+  the key to the page. No click is necessary before it, because your `keydown`
+  listener is on `document`. A second test presses `ArrowLeft` at the left wall and
+  checks that the bee stays at column 0.
+* **Count the other customers.** The end of @sec-queues-exercise suggests an `<ol>`
+  below the label `Next up` for all remaining customers. If your salon has this
+  list, add four customers and check that the list has two items. Find them with
+  `getByRole('listitem')`, and count them with the assertion from round 3
+  of @sec-playwright-exercise.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-testing-apps-quiz}

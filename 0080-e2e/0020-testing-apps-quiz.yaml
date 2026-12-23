@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/htl-leo-novedu/novedu-app/refs/heads/main/activities/quizzes/quiz-yaml.schema.json
-# Quiz for the book chapter "Let the browser do the clicking"
+# Quiz for the book chapter "Testing the apps you already built"
 # (0080-e2e/0020-testing-apps.qmd).
 # One quiz per chapter, at the end. The two research questions of the chapter's
 # research box come first (ids prefixed `research-`) and get the research
@@ -16,7 +16,7 @@ name: "Quiz: Testing the apps you already built"
 
 title: "Check your understanding: testing the apps you already built"
 description: |
-  Six short questions about the chapter *Let the browser do the clicking*, two
+  Six short questions about the chapter *Testing the apps you already built*, two
   of them the research task. Answer in your own words; if you cannot answer a
   research question yet, look it up and come back. One or two sentences are
   enough. This quiz is anonymous and is here for you. Answering in German is

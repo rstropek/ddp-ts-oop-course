@@ -130,8 +130,8 @@ single time.
 Yours has grown line by line since the SVG part: the rule that a changed script
 in `package.json` also changes `README.md` (@sec-toolchain-assets-agents), the
 course style, and the sentence from the testing part that says to run
-`npm run verify` before reporting success and to quote what it printed
-(@sec-verify-ci-agents). A good `AGENTS.md` for the salon holds four kinds of
+`npm run verify` before reporting success and to quote what it
+printed (@sec-verify-ci-agents). A good `AGENTS.md` for the salon holds four kinds of
 thing, and it is shorter than you expect:
 
 ```markdown
@@ -184,9 +184,10 @@ buddy for one and you get a class that runs. What you get around it is a coin
 flip, because nothing in the task says which file it goes in, whether a test
 comes with it, or where the job ends.
 
-A recipe has three parts, and the file below has them in order. When to use it,
-the steps in the order they happen, and the checks that say whether the job is
-done. Create `.agents/skills/tested-class/SKILL.md` in the salon project:
+A recipe has three parts, and the file below has them in order. When to use it, the
+steps in the order they happen, and the checks that say whether the job is done. This
+is the file `.agents/skills/tested-class/SKILL.md` for the salon. Read it for now. You
+write your own in the exercise:
 
 ```markdown
 ---
@@ -294,96 +295,139 @@ moment to start searching.
 
 ## Exercise: two attempts at the same cat {#sec-skills-exercise}
 
-The salon takes cats now. You ask the buddy for the class twice, from the same
-starting point, and let the two attempts argue for themselves.
+The salon takes cats now. You ask the buddy for the class twice, once without a recipe and
+once with your recipe. Then you compare the two attempts and keep the better one.
 
-1. Open `coursework/hairdresser`, run `npm run verify`, and commit whatever is
-   still open. `git status` has to print "nothing to commit, working tree clean"
-   before you go on, because everything below compares your project against that
-   commit.
+![Both attempts start from the same salon. Blue dots are your commits.](images/two-attempts-map.png){fig-alt="A diagram with your commits on the left and the two attempts on the right. 1, The start: a commit with humans and dogs, no recipe. An arrow leads to 2, Attempt one, without a recipe: the agent adds a class for cats. From there, one arrow leads to a copy outside of your repository, and one arrow leads back to the last commit. 3, The recipe: a commit with tested-class/SKILL.md. An arrow leads to 4, Attempt two, with the recipe: the agent gets the same prompt again. Attempt two and the copy of attempt one both lead to 5, Compare and choose, with three questions: Which files did the agent change? Is a new test file among them? How many tests pass? An arrow leads to 6, The better attempt: a commit with the attempt you keep and one new rule in AGENTS.md."}
 
-2. **Attempt one, without a recipe.** Start the buddy with its skills switched
-   off:
+Each orange number in the picture is one part of the exercise. Run all commands in
+`coursework/hairdresser`.
+
+### [1]{.mark-todo} Make a clean start {#sec-skills-start .unnumbered}
+
+1. Check that the project has the `AGENTS.md` from @sec-skills-agents-md.
+2. Run `npm run verify`, fix what it reports, and remember the number of passed tests.
+3. Commit all remaining changes and new files.
+
+**Try it.** `git status` prints `nothing to commit, working tree clean`. This matters,
+because you compare everything the agent does with this commit.
+
+::: {.hint title="Part 1: git status still lists files"}
+Names that start with `../` belong to your other projects, because all projects share one
+repository. Commit these files too, in the folder of their project.
+:::
+
+### [2]{.mark-todo} Attempt one, without a recipe {#sec-skills-attempt-one .unnumbered}
+
+1. Start the buddy with its skills switched off:
 
    ```bash
    pi --no-skills
    ```
 
-   Ask for the new customer type in one sentence:
+2. Ask for the new customer type:
 
    > Add a Cat customer type. A cat has a name and a breed, and describes itself
    > as 🐈 Mimi (Siamese).
 
-3. Look at what came back, with `git status` for the file names and your first
-   research answer for the lines inside them. Two questions, and neither of them
-   is "does it look nice": which files did the agent touch, and is a new test
-   file among them? Then run `npm run verify` yourself and read the last two
-   lines, because the test count answers a third question the file names
-   cannot.
+   Watch the lines that show which tools the agent uses. They tell you whether the
+   agent writes a test, and whether it writes the test before the class.
 
-4. Put the project back on the last commit with the two commands from your
-   second research answer, then check with `git status` that nothing is left
-   over. A forgotten file from attempt one lands in the middle of attempt two
-   and ruins the comparison.
+3. When the agent is done, answer three questions:
 
-5. **Write the recipe.** Create `.agents/skills/tested-class/SKILL.md` with the
-   three parts from @sec-skills-recipe: when to use it, the steps, the checks.
-   Type it yourself rather than pasting the chapter's version, and change the
-   steps where your salon works differently from the one in the text. The
-   description is the part to spend real time on, because it decides whether the
-   file is ever read.
+   * **Which files did the agent change?** `git status` lists them.
+   * **Is a new test file among them?** `git status` lists new files under
+     `Untracked files`.
+   * **How many tests pass?** Run `npm run verify` yourself, and read the line that starts
+     with `Tests`.
 
-6. **Attempt two, with the recipe.** Start `pi` normally and send exactly the
-   same sentence as in step 2. Watch the first tool line: an agent that picked
-   the recipe up reads `SKILL.md` before it touches any of your files. If it
-   does not, `/skill:tested-class` loads the recipe by hand, and a description
-   that needed forcing is a description worth rewriting.
+4. Read the changed lines with the command from research question 1. This command does not
+   show untracked files, so open those in VS Code.
+5. The next step deletes attempt one, so save a copy first. Create a folder `attempt-one`
+   outside of your repository, for example on your desktop. Copy every file from the list
+   of `git status` into this folder.
+6. Use the two commands from research question 2 to bring the project back to the last commit.
 
-7. Compare the two attempts against the three questions from step 3, then decide
-   which one you would commit. Both attempts can be good. Judge them on whether
-   the rules you wrote held: a test file written before the class, a test count
-   that went up, and files outside `src/` that stayed untouched while the task
-   never mentioned the page.
+**Try it.** `git status` prints `nothing to commit, working tree clean` again. A
+forgotten file from attempt one would become a part of attempt two, and then the
+comparison is wrong.
 
-8. Keep the better attempt and throw the other away. Then go through every line
-   you kept and say out loud what it does, to the person next to you or to the
-   buddy itself. A line you cannot explain does not get committed.
+### [3]{.mark-todo} Write the recipe {#sec-skills-write .unnumbered}
 
-9. **Teach the project what you learned.** Somewhere in those two runs the
-   agent did something you had to correct. Put it into `AGENTS.md` as one
-   sentence in your own words, next to the rules that are already in there. If
-   both attempts really were clean, write the rule for the thing you fixed by
-   hand instead.
+1. Create `.agents/skills/tested-class/SKILL.md` with the three parts from
+   @sec-skills-recipe: when to use it, the steps, and the checks. Type the text
+   yourself instead of copying it.
+2. Change every step that does not fit your salon.
+3. Spend the most time on the `description`. The agent uses it to decide whether
+   to read the file.
+4. Commit the recipe now. After this commit, `git status` lists only the work of the agent,
+   and the commands from research question 2 cannot delete your recipe.
 
-10. Run `npm run verify`, then commit the kept change together with
-    `SKILL.md` and `AGENTS.md`. Expected result: green, and more tests than
-    the verify run in step 1 printed. How many more is the agent's choice; two
-    tests for one small class is thoroughness, not a mistake.
+### [4]{.mark-todo} Attempt two, with the recipe {#sec-skills-attempt-two .unnumbered}
+
+1. Close `pi` if it is still open. Run `pi` again without `--no-skills`.
+2. Send exactly the same prompt as in part 2.
+3. Watch the first tool lines. An agent that uses the recipe reads `SKILL.md` before it
+   changes any of your files.
+
+If the agent does not read the file, use `/skill:tested-class` to load the recipe.
+In this case, your `description` does not match the prompt yet. Improve it in part 6.
+
+**Try it.** Answer the three questions from part 2 again, and read the changed lines.
+
+### [5]{.mark-todo} Compare and choose {#sec-skills-compare .unnumbered}
+
+1. Compare your answers for both attempts. Both attempts can be good, so check them against
+   the rules in your recipe:
+
+   * The agent wrote the test file before the class.
+   * The number of passed tests is higher than in part 1.
+   * Files outside `src/` did not change, because the prompt never mentions the page.
+
+2. Decide which attempt you want to commit. If you choose attempt two, delete the folder
+   `attempt-one`. If you choose attempt one, bring the project back to the last commit as
+   in part 2, and copy the saved files to their old places in the project.
+3. Go through every line you kept, and say aloud what it does, to the person next to you or
+   to the buddy. A line you cannot explain does not get committed.
+
+### [6]{.mark-todo} Teach the project what you learned {#sec-skills-teach .unnumbered}
+
+1. Choose one mistake that you had to correct in one of the two attempts. Add a rule about
+   it to `AGENTS.md`, next to the other rules. Use one sentence in your own words. If
+   neither attempt needed a correction, write a rule about something you changed by hand.
+2. If the recipe needs a better `description` or a better step, change `SKILL.md` now.
+3. Run `npm run verify`, and fix what it reports. If the number of passed tests is the same
+   as in part 1, the attempt you kept has no test. Write one now.
+4. Commit the class, its test, `AGENTS.md`, and `SKILL.md`.
+
+**Try it.** `npm run verify` is green, and more tests pass than in part 1. How many more
+depends on the agent: two tests for one small class are fine.
 
 ::: {.callout-tip}
 ## The same prompt twice
 
-The same model with the same prompt does not answer the same way twice, so
-attempt one might write a beautiful test file without any recipe at all, and
-attempt two might still wander into `index.html`. Neither result makes your
-recipe pointless or magic. A rule you wrote down is a rule you can point at when
-the agent skips it, and "you did not follow step 3 of tested-class" is a
-sentence that fixes a session in five seconds.
+A model does not give the same answer to the same prompt every time. Attempt one can
+contain a good test file without any recipe, and attempt two can still change
+`index.html`. This does not mean that your recipe is useless. When the agent skips a
+rule that you wrote down, you can name the rule: "You did not follow step 3 of
+tested-class."
 :::
 
-::: {.callout-tip}
-## When you finish early
+### Make it yours {#sec-skills-yours .unnumbered}
 
-**Take the recipe with you.** Copy `.agents/skills/tested-class/` into
-`coursework/train-builder` or into whichever project from Part 7 you kept, edit
-the file-layout step to match that project, and ask for a small class there.
-Nothing else has to change, and nothing gets added to `skills-lock.json`,
-because the recipe never came from anywhere but you.
+Pick one:
 
-**A second recipe.** The salon has one more job with steps worth writing down:
-adding a control to the page. Write `page-control` with the steps
-you actually follow, from the `<label for>` in `index.html` to the null check in
-`src/index.ts`, and let the buddy add a Serve all button with it.
+* **Use the recipe in a second project.** Copy the folder
+  `.agents/skills/tested-class/` into `coursework/train-builder` or another project
+  from Part 7. Update the step about file locations. Ask the buddy to add a small
+  class to the second project. `skills-lock.json` stays as it is, because you wrote
+  this recipe yourself.
+* **Write a second recipe.** The salon has one more task with fixed steps: adding a
+  control to the page. Write a skill `page-control` with the steps you follow, from
+  the `<label for>` in `index.html` to the `null` check in `src/index.ts`. Then ask
+  the buddy for a **Serve all** button.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-skills-quiz}

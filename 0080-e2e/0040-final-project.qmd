@@ -48,8 +48,8 @@ pitch, because the first two decide what your classes look like.
 
 1. **A class hierarchy with at least one abstract class.** A base class nobody
    can create on its own, with at least two classes extending it. At least one
-   of its members is abstract, and every subclass fills that one in differently
-   (@sec-inheritance-abstract). Somewhere in your code a variable typed as the
+   of its members is abstract, and every subclass fills that one in
+   differently (@sec-inheritance-abstract). Somewhere in your code a variable typed as the
    base class calls that member without asking which kind it is holding. One
    class per file, the way it has been since @sec-polymorphism-modules.
 
@@ -71,15 +71,15 @@ pitch, because the first two decide what your classes look like.
 
 5. **An `AGENTS.md` and one skill of your own.** The house rules for this
    project (@sec-skills-agents-md), plus at least one
-   `.agents/skills/<name>/SKILL.md` that you wrote and actually used
-   (@sec-skills-exercise). Anything your buddy got wrong along the way belongs
+   `.agents/skills/<name>/SKILL.md` that you wrote and actually
+   used (@sec-skills-exercise). Anything your buddy got wrong along the way belongs
    in `AGENTS.md` by the time you hand in.
 
 6. **A clean repository with a green check mark.** The app sits in
    `projects/final-project` (@sec-git-course-repo), it has the `verify` script
    in `package.json`, and `.github/workflows/verify.yml` has a job for it that
-   runs the unit tests and the end-to-end tests (@sec-verify-ci-workflow,
-   @sec-testing-apps-ci). A `README.md` says what the app does and how to start
+   runs the unit tests and the end-to-end tests
+   (@sec-verify-ci-workflow, @sec-testing-apps-ci). A `README.md` says what the app does and how to start
    it.
 
 ## What happens in which week {#sec-final-project-weeks}
@@ -150,10 +150,10 @@ second type would otherwise mean a second copy of the class.
 
 ## Shipping the project {#sec-final-project-ship}
 
-Handing in is its own short procedure, and you ran most of it once already in
-@sec-toolchain-assets-exercise.
+Handing in is its own short procedure, and you ran most of it once already
+in @sec-toolchain-assets-exercise.
 
-1. Run `npm run verify` until it is quiet.
+1. Run `npm run verify` until it reports no problems.
 2. Run `npm run test:e2e` until every test passes.
 3. Run `npm run build`, then `npm run preview`, and click through the built app
    at `http://localhost:4173/`. Fix the last thing you find there.
