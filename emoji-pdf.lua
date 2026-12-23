@@ -18,6 +18,10 @@
 -- When a new chapter introduces a new emoji, add it to the table below —
 -- longer sequences (emoji + variation selector U+FE0F) must come first so
 -- they match before their shorter prefix does.
+--
+-- An emoji that is part of a text the student compares (the salon app in 7.4)
+-- is printed as a small picture instead: see \pdfemoji in pdf-compact.tex and
+-- the pictures in pdf-emoji/. It must not be in the table below.
 -- ---------------------------------------------------------------------------
 
 if not quarto.doc.is_format("pdf") then

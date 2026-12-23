@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shapes calculator</title>
+  <style>body{max-width:32rem;margin:2rem auto;font-family:system-ui,sans-serif}#buttons{flex-wrap:wrap;gap:.5rem;display:flex}button{cursor:pointer;padding:.5rem .75rem;font-size:1rem}#shapesList{padding-left:1.25rem}#shapesList li{margin:.25rem 0}#total{border-top:1px solid #d3d3d3;padding-top:.75rem;font-size:1.25rem;font-weight:700}.error{color:#b22222}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Shapes calculator</h1>
+
+    <p>
+      <label for="sideLength">Side length</label>
+      <input id="sideLength" type="number" value="10">
+    </p>
+
+    <p id="buttons">
+      <button id="addRectangleButton" type="button">Rectangle</button>
+      <button id="addSquareButton" type="button">Square</button>
+      <button id="addEllipseButton" type="button">Ellipse</button>
+      <button id="addCircleButton" type="button">Circle</button>
+      <button id="addLineButton" type="button">Line</button>
+      <button id="breakButton" type="button">Break it</button>
+    </p>
+
+    <ul id="shapesList"></ul>
+
+    <p id="total">Total area: <span id="totalArea">0.00</span></p>
+
+    <p id="error" class="error"></p>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=class{area(){return 0}},t=class extends Error{constructor(e){super(e),this.name=`ValidationError`}},n=class extends e{radiusX;radiusY;constructor(e,n){if(super(),this.radiusX=e,this.radiusY=n,e<=0||n<=0)throw new t(`An ellipse needs two radii above 0.`)}get description(){return`Ellipse with radii ${this.radiusX} and ${this.radiusY}`}area(){return Math.PI*this.radiusX*this.radiusY}},r=class extends n{radius;constructor(e){super(e,e),this.radius=e}get description(){return`Circle with radius ${this.radius}`}},i=class extends e{length;constructor(e){if(super(),this.length=e,e<=0)throw new t(`A line needs a length above 0.`)}get description(){return`Line of length ${this.length}`}},a=class extends e{width;height;constructor(e,n){if(super(),this.width=e,this.height=n,e<=0||n<=0)throw new t(`A rectangle needs a width and a height above 0.`)}get description(){return`Rectangle ${this.width} by ${this.height}`}area(){return this.width*this.height}},o=class extends a{side;constructor(e){super(e,e),this.side=e}get description(){return`Square with side ${this.side}`}},s=document.querySelector(`#addRectangleButton`),c=document.querySelector(`#addSquareButton`),l=document.querySelector(`#addEllipseButton`),u=document.querySelector(`#addCircleButton`),d=document.querySelector(`#addLineButton`),f=document.querySelector(`#breakButton`),p=document.querySelector(`#sideLength`),m=document.querySelector(`#error`),h=document.querySelector(`#shapesList`),g=document.querySelector(`#totalArea`);if(!s||!c||!l||!u||!d||!f||!p||!m||!h||!g)throw Error(`An element is missing in index.html`);var _=[],v=()=>Math.floor(Math.random()*100)+1,y=()=>{h.replaceChildren();let e=0;for(let t of _){let n=document.createElement(`li`);n.textContent=`${t.description}: area ${t.area().toFixed(2)}`,h.append(n),e+=t.area()}g.textContent=e.toFixed(2)},b=e=>{e instanceof t?m.textContent=e.message:e instanceof Error&&(m.textContent=`Something went wrong. Look in the console.`,console.error(e.name,e))};s.addEventListener(`click`,()=>{_.push(new a(v(),v())),y()}),c.addEventListener(`click`,()=>{try{_.push(new o(p.valueAsNumber)),m.textContent=``,y()}catch(e){b(e)}}),l.addEventListener(`click`,()=>{_.push(new n(v(),v())),y()}),u.addEventListener(`click`,()=>{_.push(new r(v())),y()}),d.addEventListener(`click`,()=>{try{_.push(new i(Math.floor(Math.random()*21)-10)),m.textContent=``,y()}catch(e){b(e)}}),f.addEventListener(`click`,()=>{try{if(!document.querySelector(`#thisIdDoesNotExist`))throw Error(`Element #thisIdDoesNotExist not found`);new a(30,20)}catch(e){b(e)}});</script></body>
+</html>

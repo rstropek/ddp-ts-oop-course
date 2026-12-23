@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bouncing balls</title>
+  <style>body{color:#222;flex-direction:column;align-items:center;gap:.75rem;font-family:system-ui,sans-serif;display:flex}h1{font-size:1.5rem}#stage{background-color:#f2f5f9;border:3px solid #4a4a6a;border-radius:6px}#controls{flex-wrap:wrap;gap:.5rem;display:flex}button{font:inherit;cursor:pointer;background-color:#fff;border:1px solid #4a4a6a;border-radius:5px;padding:.4rem .9rem}button:hover{background-color:#dfe6f0}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Bouncing balls</h1>
+
+    <svg id="stage" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="A box with bouncing balls"></svg>
+
+    <div id="controls">
+      <button type="button" id="addGummy">Gummy ball</button>
+      <button type="button" id="addSteel">Steel ball</button>
+      <button type="button" id="addSuper">Super ball</button>
+      <button type="button" id="addFragile">Fragile ball</button>
+      <button type="button" id="addPaint">Paint ball</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=`http://www.w3.org/2000/svg`,t=400,n=900,r=30,i=document.querySelector(`#stage`),a=document.querySelector(`#addGummy`),o=document.querySelector(`#addSteel`),s=document.querySelector(`#addSuper`),c=document.querySelector(`#addFragile`),l=document.querySelector(`#addPaint`),u=document.querySelector(`#clear`);if(!i||!a||!o||!s||!c||!l||!u)throw Error(`An element of the page is missing`);var d=class{stage;y;velocityY;radius;circle;resting;constructor(t,n,r,i){this.stage=t,this.y=r,this.velocityY=0,this.radius=r,this.resting=!1,this.circle=document.createElementNS(e,`circle`),this.circle.setAttribute(`cx`,String(n)),this.circle.setAttribute(`cy`,String(this.y)),this.circle.setAttribute(`r`,String(r)),this.circle.setAttribute(`fill`,i),t.append(this.circle)}remove(){this.circle.remove()}update(e){if(this.resting)return!0;if(this.velocityY+=n*e,this.y+=this.velocityY*e,this.y>t-this.radius){if(this.y=t-this.radius,this.velocityY=-this.velocityY*this.bounciness,Math.abs(this.velocityY)<r)this.velocityY=0,this.resting=!0;else if(!this.onReachedBottom())return this.remove(),!1}return this.y<this.radius&&(this.y=this.radius,this.velocityY=-this.velocityY*this.bounciness),this.circle.setAttribute(`cy`,String(this.y)),!0}},f=class extends d{constructor(e,t){super(e,t,16,`#8d99ae`)}get bounciness(){return .85}onReachedBottom(){return!0}},p=class extends d{bounces;constructor(e,t){super(e,t,22,`hsl(0 80% 60%)`),this.bounces=0}get bounciness(){return .6}onReachedBottom(){return this.bounces++,this.circle.setAttribute(`fill`,`hsl(${this.bounces*50%360} 80% 60%)`),!0}},m=class extends d{constructor(e,t){super(e,t,14,`#2ecc71`)}get bounciness(){return .9}onReachedBottom(){return this.velocityY-=150,this.radius+=2,this.circle.setAttribute(`r`,String(this.radius)),this.radius<=40}},h=class extends d{hits;constructor(e,t){super(e,t,26,`#c4a77d`),this.hits=0}get bounciness(){return .4}onReachedBottom(){return this.hits++,this.circle.setAttribute(`fill-opacity`,String(1-this.hits*.3)),this.hits<3}},g=class extends d{x;constructor(e,t){super(e,t,18,`#9b5de5`),this.x=t}get bounciness(){return .8}onReachedBottom(){let t=document.createElementNS(e,`circle`);return t.setAttribute(`cx`,String(this.x-40+Math.random()*80)),t.setAttribute(`cy`,`392`),t.setAttribute(`r`,`8`),t.setAttribute(`fill`,`#9b5de5`),this.stage.append(t),!0}},_=[],v=0,y=()=>50+Math.random()*500,b=e=>{v===0&&(v=e);let t=(e-v)/1e3;v=e,_=_.filter(e=>e.update(t)),requestAnimationFrame(b)};a.addEventListener(`click`,()=>{_.push(new p(i,y()))}),o.addEventListener(`click`,()=>{_.push(new f(i,y()))}),s.addEventListener(`click`,()=>{_.push(new m(i,y()))}),c.addEventListener(`click`,()=>{_.push(new h(i,y()))}),l.addEventListener(`click`,()=>{_.push(new g(i,y()))}),u.addEventListener(`click`,()=>{for(let e of _)e.remove();_=[]}),requestAnimationFrame(b);</script></body>
+</html>

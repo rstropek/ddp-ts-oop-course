@@ -126,9 +126,9 @@ The four lines after the `catch` all ran, though. Once an exception is caught,
 the program is healthy again: `report` finishes, the module runs to its last
 line, and nothing red shows up anywhere.
 
-The third block, `finally`, ran after the `catch`. Both exercises below lean
-on the precise rule for when `finally` runs, which is the first question in
-the research box further down.
+The third block, `finally`, ran after the `catch`. Exercise A needs the precise rule
+for when `finally` runs. This rule is the first question in the research box of this
+chapter.
 
 ## The compiler will not let you read the message {#sec-exceptions-unknown}
 
@@ -240,11 +240,11 @@ it, or hand it on with another `throw`.
 :::
 
 ::: {.research title="`finally`, and what an `Error` carries"}
-Both exercises below need three details this chapter stops at.
+The two exercises need three details that this chapter does not explain.
 
-1. Your calculator disables a button at the start of a `try` block and gives it
-   back in `finally`. Name every way out of a `try` block that still runs the
-   `finally` block, and say where you read it.
+1. Your calculator disables its button before the `try` block and enables it again in
+   `finally`. Name every way out of a `try` block that still runs the `finally` block,
+   and say where you read it.
 2. Next to `message`, an `Error` object carries `name` and `stack`. What does
    each of the two hold for a plain `new Error('Something broke')`?
 3. `Number('')` and `Number('abc')` do not give you the same thing. What does
@@ -254,128 +254,276 @@ Question 3 decides whether your calculator's check works, and the exam runs
 without internet, so that one has to stick.
 :::
 
-## Exercise A: the calculator, with a model {#sec-exceptions-exercise-calculator}
+## Exercise A: the calculator gets a class {#sec-exceptions-exercise-calculator}
 
-Your calculator from the chapter on types for elements does its arithmetic
-inside the click listener. Now that arithmetic moves into a class of its own
-that refuses bad input by throwing, and `index.ts` catches what it throws.
+In your calculator from @sec-types-for-elements-exercise, a class now does the arithmetic.
+It throws errors, and the click listener catches them.
 
-Open your calculator project from `homework/`. If it is not there any more,
-build it again: the files below are the ones that chapter shipped, and its
-exercise says what `src/index.ts` has to do.
+::: {.content-visible when-format="html"}
+This is the calculator you are going to build. Divide by 0, then calculate with the
+operator `^`. The gray box is only in this demo and repeats the errors
+from the console.
 
-{{< exercise calculator >}}
+{{< demo calculator-errors title="The finished calculator, running" height="28rem" >}}
+:::
 
-1. Create `src/validation-error.ts` with the `ValidationError` class from this
-   chapter.
-2. Create `src/calculator.ts` with an exported class `Calculator`. Give it one
-   method, `calculate(left: number, right: number, operator: string): number`,
-   and move the `switch` over the operator into it. The method returns the
-   result and touches no element on the page.
-3. Guard the method. When `left` or `right` is `NaN`, throw a
-   `ValidationError` with the message `Please type a number into both fields.`.
-   When the operator is `/` or `%` and `right` is `0`, throw a
-   `ValidationError` with the message `You cannot divide by zero.`, the same
-   rule the calculator had before. In the `default` branch of the
-   `switch`, throw a plain `Error` that names the operator it does not know.
-4. In `src/index.ts`, import both classes and create one `Calculator` above the
-   click listener.
-5. Rewrite the click listener. Disable the button as its first line. Then open
-   a `try` block that reads both fields, converts them with `Number`, calls
-   `calculator.calculate(...)`, writes the full line such as `3.5 + 2 = 5.5`
-   into the result paragraph, and clears the error paragraph.
-6. Put the empty-field check first inside that `try`. When either input
-   `value` is the empty string, write `Please fill in both fields.` into the
-   error paragraph, clear the result paragraph, and leave the listener with
-   `return`.
-7. Write the `catch` block with the two branches from this chapter: a
-   `ValidationError` puts its own `message` into the error paragraph, any other
-   `Error` puts `Something went wrong. Look in the console.` there and goes to
-   the console. Clear the result paragraph in both cases.
-8. Add the `finally` block that enables the button again.
-9. Run `npm start` and try four inputs in a row: `3.5 + 2` gives the result and
-   no red text, `10 / 0` gives the divide message, `12abc * 2` gives the number
-   message, and an empty first field gives the fill-in message. The button must
-   be clickable after every one of them.
-10. Break it from the HTML. Add `<option value="^">^</option>` to the
-    `<select>` in `index.html`, an operator the calculator never learned,
-    pick it, and click Calculate. The page shows
-    `Something went wrong. Look in the console.`, and your `default` branch
-    is in the console. Remove the option again.
-11. Run `npm run verify` and fix what it reports.
+::: {.content-visible when-format="pdf"}
+This is the calculator you are going to build. The online book has a running version.
+:::
 
-## Exercise B: shapes that refuse to be wrong {#sec-exceptions-exercise-shapes}
+![The finished code. Each red arrow shows where an error goes.](images/calculator-errors-map.png){fig-alt="Two boxes with the parts of the code and the round of each part. Left, the click listener in index.ts, from top to bottom: disable the button, round 5. In try: check for an empty field, round 3, and call calculate and show the result, round 1. In catch: for a ValidationError, the page shows the message of the error, round 2. For any other Error, the page shows a neutral sentence and the console shows the error, round 4. In finally: enable the button, round 5. Right, the method calculate in calculator.ts: not a number, throw a ValidationError, round 3. Division by zero, throw a ValidationError, round 2. Calculate, return the result, round 1. Unknown operator, throw an Error, round 4. A black arrow connects the call with the method. Red arrows lead from the two ValidationErrors to the first branch of catch, and from the Error to the second branch."}
 
-Open your shapes calculator from the chapter on polymorphism, the project with
-`Shape`, `Rectangle`, `Square`, `Ellipse`, `Circle`, and `Line` in six files.
-Its five buttons build shapes from random numbers between 1 and 100, so no bad
-shape can reach a constructor yet. You change that.
+**Numbers are your job.** Each orange number in the picture is one round, and the app
+runs after every round.
 
-1. Copy `src/validation-error.ts` from your calculator into this project.
-2. Guard three constructors. In `Rectangle`, `Ellipse`, and `Line`, right after
-   the `super()` call, throw a `ValidationError` when a width, a height, a
-   radius, or a length is `0` or below. Write a message that names the shape,
-   for example `A rectangle needs a width and a height above 0.`.
-3. `Square` and `Circle` get no check of their own. Follow what `new Square(-3)`
-   does, step by step, until you see why they do not need one.
-4. Give the page a field that can hold a bad number. Above the buttons in
-   `index.html`:
+**Get connected.** Open your calculator, or build it again from these files and the
+text in @sec-types-for-elements-exercise.
 
-   ```html
-   <p>
-     <label for="sideLength">Side length</label>
-     <input id="sideLength" type="number" value="10">
-   </p>
-   ```
+{{< exercise calculator title="Only for a new start: the files of the calculator" >}}
 
-   And under the total line, a place for the message:
+Create `src/validation-error.ts` with the class from @sec-exceptions-custom, and
+`src/calculator.ts` with these lines:
 
-   ```html
-   <p id="error" class="error"></p>
-   ```
+```ts
+export class Calculator {
+  calculate(left: number, right: number, operator: string): number {
+    // The switch moves here in round 1.
+  }
+}
+```
 
-   Add `.error { color: firebrick; }` to `src/styles.css`.
-5. In `src/index.ts`, fetch `#sideLength` and `#error` the usual way, and add
-   both to the `if` that throws when an element is missing.
-6. Write a helper next to `render`:
+VS Code reports problems in this file until round 1. Run `npm start`. The calculator still
+works as before.
 
-   ```ts
-   const showError = (error: unknown): void => {
-     // the two branches from this chapter go here
-   };
-   ```
+### [1]{.mark-todo} Move the arithmetic {#sec-exceptions-calculator-move .unnumbered}
 
-   In the branch for anything that is not a `ValidationError`, log `error.name`
-   next to the error itself, so the console names the kind and shows where it
-   came from.
-7. Rewrite the listener of `addSquareButton`. Instead of a random number, it
-   builds the `Square` from `sideLengthInput.valueAsNumber` inside a `try`
-   block that then clears the error paragraph and calls `render`. Catch with
-   `showError`.
-8. Test it. `12` adds `Square with side 12` and the total grows by 144. `-3`
-   puts a red line on the page and leaves the list untouched.
-9. Now break a caller on purpose, the way a typo in an id would. Add
-   `<button id="breakButton" type="button">Break it</button>` after the five
-   shape buttons and fetch it. Its listener opens a `try` block that looks up
-   `#thisIdDoesNotExist`, throws
-   `new Error('Element #thisIdDoesNotExist not found')` when the lookup gives
-   `null`, and builds a `Rectangle` with any two numbers below the check.
-   That last line never runs, because the lookup always fails; it is there so
-   the listener looks like a real one. Catch with `showError`.
-10. Click both buttons and compare. The bad side length puts your own sentence
-    on the page. The broken button puts the neutral sentence there and writes
-    the name and the stack into the console. That difference is the whole point
-    of writing an error class of your own.
-11. Run `npm run verify` and fix what it reports.
+**New in the class.** `calculate(left: number, right: number, operator: string): number`
+returns the result. It never reads or changes elements on the page.
 
-::: {.callout-tip}
-## When you finish early
+**Code you need.**
 
-The other four buttons still pick numbers between 1 and 100 and can never go
-wrong. Change one of them to `Math.floor(Math.random() * 21) - 10`, wrap its
-listener in the same `try`/`catch`, and click it 20 times. The model refuses
-the sizes below 1 even though no user typed them, which is what the safety net
-behind a form is for.
+* Move `let result: number;` and the `switch` from the listener into `calculate`, and
+  return `result` after the `switch`.
+* In `index.ts`, import `Calculator`, and create one object, `calculator`, before the
+  listener.
+* In the listener, delete the two `if` blocks for bad input and for zero. The listener
+  gets the result from `calculator.calculate(...)`. The other lines stay.
+
+**Try it.** `3.5 + 2` still shows `3.5 + 2 = 5.5`. `10 / 0` now shows `10 / 0 = Infinity`.
+
+### [2]{.mark-todo} Refuse a division by zero {#sec-exceptions-calculator-zero .unnumbered}
+
+![](images/calculator-errors-round2.png){fig-alt="Before: the page shows 10 / 0 = Infinity, and the mouse pointer is on the button 'Calculate'. After: the result is gone, and the page shows the red message 'You cannot divide by zero.'"}
+
+**Code you need.** Import `ValidationError` in `calculator.ts` and `index.ts`.
+
+* In `calculate`, write an `if` before the `switch`. When `right` is `0` and the
+  operator is either `/` or `%`, throw a `ValidationError` with the message
+  `You cannot divide by zero.`
+* In the listener, put all lines into a `try` block. The following `catch` block
+  clears the result paragraph. Its first branch (@sec-exceptions-custom) then writes
+  the `message` of a `ValidationError` into the error paragraph.
+
+**Try it.** `10 / 0` shows only the message. `3.5 + 2` shows only the result.
+
+::: {.hint title="Round 2: The console says Uncaught ValidationError, and the page shows no message"}
+No `catch` block gets the error. The call of `calculate` has to be inside the `try` block,
+and the `try` block has to be inside the click listener. A `try` block around
+`addEventListener` does not help, because the listener runs later, when the user clicks.
+:::
+
+### [3]{.mark-todo} Refuse bad input {#sec-exceptions-calculator-input .unnumbered}
+
+![](images/calculator-errors-round3.png){fig-alt="Before: the page shows 3.5 + 2 = 5.5, the first field is empty now, and the mouse pointer is on the button 'Calculate'. After: the result is gone, and the page shows the red message 'Please fill in both fields.'"}
+
+**Code you need.** Research question 3 explains why you need both checks.
+
+* `calculate` starts with a check that throws a `ValidationError` when `left` or `right`
+  is `NaN`. The message is `Please type a number into both fields.`
+* The `try` block starts with a check for empty fields. When the `value` of an input
+  is the empty string, write `Please fill in both fields.` into the error paragraph,
+  clear the result paragraph, and leave the listener with `return`.
+
+**Try it.** `12abc * 2` shows the message from the class. Try leaving only the first
+field empty, then only the second.
+
+### [4]{.mark-todo} Show an unexpected error {#sec-exceptions-calculator-unexpected .unnumbered}
+
+![](images/calculator-errors-round4.png){fig-alt="Before: the page shows 3.5 + 2 = 5.5, the operation is now ^, the console is empty, and the mouse pointer is on the button 'Calculate'. After: the page shows the red message 'Something went wrong. Look in the console.', and the console shows 'Error: Unknown operator: ^'."}
+
+An operator that the class does not know is a mistake in the code, not in the input.
+
+**Code you need.**
+
+* The `default` branch of the `switch` throws a plain `Error`. Its message names the
+  operator, for example `Unknown operator: ^`.
+* The second branch in `catch` is for any other `Error`. It writes
+  `Something went wrong. Look in the console.` into the error paragraph and passes the
+  error to `console.error`.
+
+**Try it.** Add `<option value="^">^</option>` to the `<select>` in `index.html`, and
+calculate `3.5 ^ 2`. The message from your `default` branch is in the console. Then remove
+the option again.
+
+### [5]{.mark-todo} Disable the button {#sec-exceptions-calculator-button .unnumbered}
+
+**Code you need.** The first line of the listener, before `try`, sets `disabled` of
+the button to `true`. Click **Calculate** now, and the button stays gray. Then add a
+`finally` block that sets `disabled` to `false`. Your listener now has all parts from
+the picture, in the same order.
+
+**Try it.** Try `3.5 + 2`, `10 / 0`, `12abc * 2`, and an empty first field. The button
+works again after each of the four.
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify to `package.json`,
+run `npm run verify`, and fix what it reports.
+
+::: {.print-hints}
+:::
+
+## Exercise B: shapes that refuse bad sizes {#sec-exceptions-exercise-shapes}
+
+The buttons of your shapes calculator from @sec-polymorphism-exercise-shapes use sizes
+from 1 to 100, so no constructor gets a bad size yet. Now the user types a size.
+
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Try to add a square with side length -3, then
+click **Break it**.
+
+{{< demo shapes-errors title="The finished shapes calculator, running" height="26rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version.
+:::
+
+![The finished app after you try to add a square with side length -3. You copy the blue parts, and your code builds the orange parts.](images/shapes-errors-map.png){fig-alt="The finished shapes calculator with badges. A marks the input field with the label 'Side length', #sideLength, which contains -3. B marks the red line 'A rectangle needs a width and a height above 0.' below the total, #error. 1 marks the entry 'Square with side 12: area 144.00', labeled A square of any size. 2 marks the red line, labeled Refuse bad sizes. 3 marks the button 'Break it', labeled Break the app. 4 marks the button 'Line', labeled Bonus: bad random sizes."}
+
+**Letters are ready to copy.** In `index.html` of your shapes calculator, add the
+field [A]{.mark-given} before the paragraph with the buttons:
+
+```html
+<p>
+  <label for="sideLength">Side length</label>
+  <input id="sideLength" type="number" value="10">
+</p>
+```
+
+Add the paragraph [B]{.mark-given} after the line with the total:
+
+```html
+<p id="error" class="error"></p>
+```
+
+Add `.error { color: firebrick; }` to `src/styles.css`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the app
+runs after every round.
+
+**Get connected.** Copy `src/validation-error.ts` from your calculator into `src`. In
+`index.ts`, look up [A]{.mark-given} as `sideLengthInput` (`HTMLInputElement`) and
+[B]{.mark-given} as `errorParagraph` (`HTMLParagraphElement`), and add both to the `if`
+that throws. You are ready when the console shows no error from `index.ts`.
+
+### [1]{.mark-todo} Add a square of any size {#sec-exceptions-shapes-side .unnumbered}
+
+![](images/shapes-errors-round1.png){fig-alt="Before: the field contains 12, the list is empty, the total is 0.00, and the mouse pointer is on the button 'Square'. After: the list shows 'Square with side 12: area 144.00', and the total is 144.00."}
+
+**Code you need.** In the listener of `addSquareButton`, use
+`sideLengthInput.valueAsNumber` in place of the random number.
+
+**Try it.** `12` adds `Square with side 12: area 144.00`, and the total grows by 144. `-3`
+adds `Square with side -3: area 9.00`. Such a square does not exist.
+
+### [2]{.mark-todo} Refuse bad sizes {#sec-exceptions-shapes-refuse .unnumbered}
+
+![](images/shapes-errors-round2.png){fig-alt="Before: the list shows 'Square with side 12: area 144.00', the field contains -3, and the mouse pointer is on the button 'Square'. After: the list and the total are the same, and the page shows the red line 'A rectangle needs a width and a height above 0.'"}
+
+**New in the classes.** Three constructors refuse a size of `0` or below. In
+`Rectangle`, `Ellipse`, and `Line`, write an `if` that throws a `ValidationError`.
+Place the `if` directly after `super()`. The message names the shape, for example
+`A rectangle needs a width and a height above 0.` or `A line needs a length above 0.`
+All three files import `ValidationError`. `Square` and `Circle` get no check of their
+own.
+
+**Code you need.** All of this goes into `index.ts`, which also imports `ValidationError`:
+
+* Write this helper after `render`:
+
+  ```ts
+  const showError = (error: unknown): void => {
+    // The two branches from this chapter go here.
+  };
+  ```
+
+  The first branch writes the `message` of a `ValidationError` into [B]{.mark-given}. The
+  second branch comes in round 3.
+* In the listener of `addSquareButton`, a `try` block adds the new square to `shapes`,
+  then clears [B]{.mark-given}, then calls `render`. The `catch` block calls
+  `showError(error)`.
+
+**Try it.** With `-3`, the red error message appears and the list stays the same.
+With `12`, the app adds a square and clears the message.
+
+Why does the message name a rectangle? Follow `new Square(-3)` step by step through your
+classes. Then you know why `Square` and `Circle` need no check of their own.
+
+::: {.hint title="Round 2: I do not see why the message names a rectangle"}
+The constructor of `Square` passes the side length to `super` as both arguments. Open
+the class that `Square` extends, and read what its constructor does with these two
+values.
+:::
+
+### [3]{.mark-todo} Break the app on purpose {#sec-exceptions-shapes-break .unnumbered}
+
+A wrong id is a typical mistake in code. The listener of a new button makes this
+mistake on purpose. Add the button after the five shape buttons:
+
+```html
+<button id="breakButton" type="button">Break it</button>
+```
+
+**Code you need.**
+
+* In `showError`, the second branch is for any other `Error`. It writes
+  `Something went wrong. Look in the console.` into [B]{.mark-given} and calls
+  `console.error` with two values: `error.name` and `error`.
+* Look up `#breakButton`, add it to the `if` that throws, and write its click
+  listener. In a `try` block, the listener looks up `#thisIdDoesNotExist`. When the
+  result is `null`, it throws `new Error('Element #thisIdDoesNotExist not found')`.
+  After this check, write `shapes.push(new Rectangle(1, 2));`. This line never
+  runs, because the element is missing. In a real app, code that needs the element would
+  replace this line. The `catch` block calls `showError(error)`.
+
+**Try it.** Try to add a square with side length -3, then click **Break it**. Compare
+the two results:
+
+![](images/shapes-errors-round3.png){fig-alt="Two states of the page, each with the console below it. Left, a bad side length: the field contains -3, the mouse pointer is on the button 'Square', the page shows 'A rectangle needs a width and a height above 0.', and the console is empty. Right, a mistake in the code: the mouse pointer is on the button 'Break it', the page shows 'Something went wrong. Look in the console.', and the console shows the name, the message 'Element #thisIdDoesNotExist not found', and the stack."}
+
+The user can correct a bad side length, so the page shows your own sentence. Only a
+programmer can correct a wrong id, so the name, the message, and the stack are in the
+console. Your own error class makes this difference possible.
+
+### [4]{.mark-todo} Bonus: bad random sizes {#sec-exceptions-shapes-random .unnumbered}
+
+**Code you need.** In the listener of `addLineButton`, use
+`Math.floor(Math.random() * 21) - 10`, a whole number from -10 to 10. Add `try` and
+`catch` as in the listener for squares.
+
+**Try it.** Click the **Line** button 20 times. Some clicks add a line, and the others
+show `A line needs a length above 0.` The class refuses bad sizes, even when your own
+code creates them.
+
+**Finish.** Run `npm run verify` and fix what it reports.
+
+### Make it yours {#sec-exceptions-shapes-yours .unnumbered}
+
+Pick one or invent your own:
+
+* Empty the field and click **Square**. Refuse an empty field too.
+* Write the messages the way a character from your favorite game or series speaks.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-exceptions-quiz}

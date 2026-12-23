@@ -110,9 +110,9 @@ this line above the class:
 export type ToolChangeCallback = (tool: ToolType) => void;
 ```
 
-Add the field next to `currentToolValue` and the two methods to the class.
-Both click listeners now call `this.selectTool('circle')` and
-`this.selectTool('rect')` instead of assigning the field directly:
+Add the field next to `currentToolValue` and the two methods to the class. The Circle
+listener now calls `this.selectTool('circle')`, and the Rectangle listener calls
+`this.selectTool('rect')`. These calls replace the direct assignments to the field.
 
 ```ts
 private toolChangeCallback: ToolChangeCallback | undefined = undefined;
@@ -337,154 +337,343 @@ the right event family, and the exam has no internet and no AI.
 
 ## Exercise: Paint {#sec-callbacks-maps-exercise}
 
-A toolbar picks a tool, dragging on the canvas draws a circle or a rectangle,
-the pointer tool selects a shape, and a button deletes it. This is the biggest
-app of the part, so it comes in three rounds that each end with something you
-can run.
+::: {.content-visible when-format="html"}
+Draw two shapes, then select one with **Pointer** and delete it.
+
+{{< demo paint title="The finished Paint app, running" height="37rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+The online book has a running version that you can click.
+:::
+
+![The finished Paint app while the user draws a second circle. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/paint-map.png){fig-alt="The finished app with badges. A marks the group with the three tool buttons. B marks the button 'Delete selected' below them. C marks the canvas on the right. D marks the status line below, which says '2 shapes on the canvas, 2 of 3 tools tried'. 1 marks the button 'Pointer', labeled Show the tools, 2 the highlighted button 'Circle', labeled Announce the tool, 3 a blue circle, labeled Two kinds of shapes, 4 the canvas, labeled Draw by dragging, 5 a transparent circle with a dashed outline, labeled Show a preview, 6 the status line, labeled Count the shapes, 7 a red rectangle with a yellow outline, labeled Select a shape, 8 the button 'Delete selected', labeled Delete a shape, 9 the status line, labeled Count the tools."}
+
+**Letters are already there.** The `index.html` you copy contains the empty container
+[A]{.mark-given} `#toolButtons`, the disabled button [B]{.mark-given} `#deleteButton`,
+the canvas [C]{.mark-given} `#canvas`, and the empty paragraph [D]{.mark-given}
+`#statusLine`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round. You create six files next to `src/index.ts`:
+
+![](images/paint-files.png){fig-alt="Boxes for the seven files, connected by arrows. src/index.ts looks up the elements, creates two objects, and gives a function to each of them. It creates ToolSelection in src/tool-selection.ts, round 1, which owns the tool buttons, and ShapeManager in src/shape-manager.ts, round 4, which reacts to the mouse and owns the shapes. Two dashed arrows go back to src/index.ts: ToolSelection calls back when the tool has changed, round 2, and ShapeManager calls back when the shapes have changed, round 6. ShapeManager has many objects of the abstract class Shape in src/shape.ts, and it creates Circle in src/circle.ts and Rect in src/rect.ts. Circle and Rect extend Shape. src/point.ts holds Point, a type for a position on the canvas, used by shape.ts, circle.ts, rect.ts, and shape-manager.ts. Point, Shape, Circle, and Rect belong to round 3."}
+
+`ToolSelection` and `ShapeManager` never call each other. Each of them calls a function
+that it gets from `src/index.ts`. These are the members with their rounds:
+
+![](images/paint-members.png){fig-alt="The classes as boxes with their members. ToolSelection: private buttons, the constructor, and private selectTool from round 1, private currentToolValue, private toolChangeCallback, and onToolChange from round 2. Shape, abstract: protected element, the constructor, and abstract resize from round 3, abstract getter isTooSmall, setter preview, and remove from round 5, abstract containsPoint, select, and deselect from round 7. ShapeManager: private canvas, currentTool, and drawing, the constructor, setTool, and private positionOf, press, move, and release from round 4, private shapes, selected, shapesChangedCallback, and reportChange, and onShapesChanged from round 6, private selectAt from round 7, deleteSelected from round 8. Circle and Rect: the constructor from round 3 and their own version of each abstract member of Shape. The text of every round lists the types."}
 
 {{< exercise paint >}}
 
-### Round 1: the toolbar and its callback {#sec-callbacks-maps-round1}
+**Get connected.** Replace everything in `src/index.ts` with this line:
 
-1. Open `index.html` and read it. The `<div id="toolButtons">` is empty
-   because your code fills it, the **Delete selected** button starts out
-   `disabled`, the `<svg id="canvas">` has a `viewBox` of `0 0 600 400`, and a
-   `<p id="statusLine">` sits under everything.
-2. Create `src/tool-selection.ts`. Export
-   `type ToolType = 'pointer' | 'circle' | 'rect';` and the
-   `ToolChangeCallback` type from this chapter.
-3. In the same file, add the `ToolInfo` type with `kind`, `label`, and an
-   optional `hint`, and a `const toolInfos: ToolInfo[]` holding the three
-   tools. Give Pointer and Rectangle a hint and leave Circle without one.
-4. Write and export `class ToolSelection` with three fields: a
-   `Map<ToolType, HTMLButtonElement>`, the current tool starting at
-   `'pointer'`, and the callback field.
-5. The constructor takes a `container: HTMLElement`. Loop over `toolInfos`
-   and for each one create a `button`, set its `type` to `'button'` and its
-   `textContent` to the label, set `button.title` only when the hint is there,
-   add a click listener that calls `this.selectTool(info.kind)`, put the
-   button into the map under `info.kind`, and append it to the container. End
-   the constructor with `this.selectTool('pointer')`.
-6. Write the private method `selectTool(tool: ToolType)`. It stores the tool,
-   removes the class `active` from every button in the map, adds `active` to
-   the button the map has for this tool, and calls the callback if one is
-   registered.
-7. Write `onToolChange(callback: ToolChangeCallback)`. It stores the callback
-   and calls it once with the current tool.
-8. Create `src/index.ts`. Import `./styles.css`, look up `#toolButtons` with
-   `querySelector<HTMLDivElement>` and throw when it is missing, then build a
-   `ToolSelection` around it and register a callback that logs the tool with
-   `console.log`.
-9. Run `npm start`. Expected result: three buttons, Pointer highlighted, and
-   the console shows the tool name once on load and once per click. Hover a
-   button and the hint appears; hover Circle and nothing appears.
+```ts
+import './styles.css';
+```
 
-### Round 2: drawing circles and rectangles {#sec-callbacks-maps-round2}
+Below it, look up [A]{.mark-given} (`HTMLDivElement`), [B]{.mark-given}
+(`HTMLButtonElement`), [C]{.mark-given} (`SVGSVGElement`), and [D]{.mark-given}
+(`HTMLParagraphElement`). One `if` throws an error when any of them is missing.
 
-1. Create `src/point.ts` with
-   `export type Point = { x: number; y: number; };`. Every other file imports
-   it with `import type { Point } from './point';`, the type-only import from
-   the polymorphism chapter, because `Point` is a type and not a class.
-2. Create `src/shape.ts`. Put `const SVG_NS = 'http://www.w3.org/2000/svg';`
-   at the top and export an `abstract class Shape` with a
-   `protected element: SVGElement`. Its constructor takes
-   `(canvas: SVGSVGElement, tagName: string)`, creates the element with
-   `createElementNS`, and appends it to the canvas.
-3. Give `Shape` three abstract members: `resize(start: Point, end: Point)`,
-   `containsPoint(point: Point): boolean`, and a getter
-   `isTooSmall: boolean`.
-4. Give `Shape` four normal members: a setter `preview` that adds or removes
-   the class `preview`, `select()` and `deselect()` that add and remove the
-   class `selected`, and `remove()` that calls `remove()` on the element.
-5. Create `src/circle.ts` with `class Circle extends Shape`, whose
-   constructor passes `'circle'` to `super`. It stores a center and a radius.
-   `resize` puts the center at `start`, takes the distance from `start` to
-   `end` as the radius, and writes `cx`, `cy`, and `r` with `setAttribute`.
-   `containsPoint` compares the distance to the radius, and `isTooSmall` is
-   true below radius 3.
-6. Create `src/rect.ts` the same way with `'rect'`. `resize` uses the smaller
-   `x` and the smaller `y` as the corner and the absolute differences as
-   `width` and `height`, `containsPoint` checks both ranges, and `isTooSmall`
-   is true when either side is under 3.
-7. Create `src/shape-manager.ts` and export `class ShapeManager`. It needs
-   four fields: the canvas, `shapes: Set<Shape>`, the current tool starting at
-   `'pointer'`, and `drawing: DrawingState | undefined` with this type in the
-   same file:
+Run `npm start`. You are ready when you see a gray button and an empty canvas, and the
+console shows no error from `index.ts`.
 
-    ```ts
-    type DrawingState = {
-      shape: Shape;
-      start: Point;
-    };
-    ```
+### [1]{.mark-todo} Show the tools {#sec-callbacks-maps-toolbar .unnumbered}
 
-    Add a public `setTool(tool: ToolType)` that stores the tool.
-8. In the constructor, listen on the canvas for the three pointer events from
-   the research box, each handler a private method.
-9. Write a private `positionOf(event: PointerEvent): Point` that turns
-   `event.clientX` and `event.clientY` into canvas coordinates with the
-   `getBoundingClientRect` subtraction you used for SVG drawings. The `<svg>`
-   is 600 pixels wide and 600 viewBox units wide, so the numbers match one to
-   one.
-10. On press, work out the position with `positionOf` first, then leave at
-    once while the tool is `'pointer'`. Otherwise capture the pointer with the
-    method from the research box, build a `Circle` or a `Rect`, set its
-    `preview` to `true`, call `resize(point, point)`, and store the drawing
-    state.
-11. On move: leave when nothing is being drawn, otherwise call `resize` with
-    the stored start point and the current position.
-12. On release: leave when nothing is being drawn. Otherwise clear the drawing
-    state, take the shape off the canvas again when it `isTooSmall`, and
-    otherwise set `preview` to `false` and add it to the set.
-13. Add a rule for `#canvas .preview` to `src/styles.css` that gives the
-    outline the dashed pattern from the research box, plus a
-    `fill-opacity: 0.3;` so you can see through the shape while you drag.
-14. In `src/index.ts`, look up `#canvas` as an `SVGSVGElement` in the same
-    `if` as the toolbar, build a `ShapeManager` around it, and change the tool
-    callback so it calls `shapeManager.setTool(tool)`.
-15. Run the app. Expected result: with Circle picked, dragging draws a dashed
-    circle that grows with the mouse and turns solid blue when you let go.
-    Rectangle does the same in red. Drag past the edge of the canvas and the
-    shape keeps following the mouse. A single click with no drag leaves
-    nothing behind. Pointer draws nothing yet.
+![](images/paint-round1.png){fig-alt="Before: only the gray button 'Delete selected' and the empty canvas. After: three buttons above it, 'Pointer', 'Circle', and 'Rectangle'. 'Pointer' is blue."}
 
-### Round 3: selecting and deleting {#sec-callbacks-maps-round3}
+One tool button is always highlighted. Create `src/tool-selection.ts` with this type:
 
-1. In `src/shape-manager.ts`, add a field `selected: Shape | undefined`, a
-   second callback type, and a field that holds one of them:
+```ts
+export type ToolType = 'pointer' | 'circle' | 'rect';
+```
 
-   ```ts
-   export type ShapesChangedCallback = (shapeCount: number, hasSelection: boolean) => void;
-   ```
-2. Add `onShapesChanged(callback: ShapesChangedCallback)`. Like
-   `onToolChange`, it stores the callback and calls it once, with
-   `this.shapes.size` and whether something is selected.
-3. Add a private `reportChange()` that calls the stored callback with those
-   same two values when one is registered, and call it at the end of the
-   release handler.
-4. Add a private `selectAt(point: Point)`. It deselects every shape in the
-   set and clears `selected`, then walks the set and remembers the last shape
-   whose `containsPoint(point)` is true. Select that shape when there is one,
-   and call `reportChange()` either way. The last match wins because a `Set`
-   keeps insertion order, so the shape drawn last sits on top.
-5. In the press handler, replace the early return for the pointer tool with a
-   call to `selectAt(point)`.
-6. Add a public `deleteSelected()`. It does nothing when nothing is selected.
-   Otherwise it calls `remove()` on the shape, deletes it from the set, clears
-   the selection, and calls `reportChange()`.
-7. In `src/index.ts`, add `#deleteButton` and `#statusLine` to the lookup and
-   to the `if`. Register a callback on the shape manager that sets
-   `deleteButton.disabled` from `hasSelection` and writes
-   `` `${shapeCount} shapes on the canvas` `` into the status line. Give the
-   button a click listener that calls `shapeManager.deleteSelected()`.
-8. Run `npm run verify`, fix what it reports, then run the app. Expected
-   result: the page starts with `0 shapes on the canvas` and a grayed-out
-   Delete button, and drawing raises the count. With Pointer picked, clicking
-   a shape gives it a yellow outline and enables Delete, while clicking empty
-   space clears the selection and disables Delete again. Delete takes the
-   shape away and the count drops.
-9. Bonus: keep a `Set<ToolType>` of the tools that were used and show
-   `2 of 3 tools tried` in the status line next to the shape count.
+Add the type `ToolInfo` from @sec-callbacks-maps-optional and a
+`const toolInfos: ToolInfo[]` with one object per tool. The labels are `Pointer`,
+`Circle`, and `Rectangle`. Choose a hint for **Pointer** and a hint for **Rectangle**.
+**Circle** gets no hint.
+
+**New in the class.** Write and export `class ToolSelection`. All fields in this exercise
+are `private`, except one in round 3.
+
+* `buttons: Map<ToolType, HTMLButtonElement>` holds the button of each tool.
+* `constructor(container: HTMLElement)` builds the buttons in `container`.
+* `private selectTool(tool: ToolType): void` highlights one button.
+
+**Code you need.**
+
+* In the constructor, loop over `toolInfos`. Create a button with the `type`
+  `'button'` and the label as its text. Set `title` only when there is a hint. A click
+  calls `this.selectTool(info.kind)`. Put the button into the map under `info.kind`,
+  and append it to `container`. After the loop, call `this.selectTool('pointer')`.
+* In `selectTool`, remove the class `active` from every button in the map. Then `get` the
+  button of this tool, check it for `undefined`, and add the class `active`.
+* In `src/index.ts`, write `new ToolSelection(toolButtons);`, where `toolButtons` is
+  [A]{.mark-given}.
+
+**Try it.** **Pointer** is blue. Click **Rectangle**, and only this button is blue.
+Your hint appears under the mouse pointer. **Circle** shows no hint.
+
+### [2]{.mark-todo} Announce the tool {#sec-callbacks-maps-announce .unnumbered}
+
+The console shows the tool after every click. Copy the type `ToolChangeCallback` from
+@sec-callbacks-maps-callback into `src/tool-selection.ts`.
+
+**New in the class.**
+
+* `currentToolValue: ToolType` starts at `'pointer'`.
+* `toolChangeCallback: ToolChangeCallback | undefined` starts at `undefined`.
+* `onToolChange(callback: ToolChangeCallback): void` stores the callback and calls it once
+  with the current tool.
+
+**Code you need.**
+
+* `selectTool` now also stores the tool. If there is a callback, the last step of
+  `selectTool` calls it with the tool.
+* In `src/index.ts`, store the object in a `const`. Call its `onToolChange` with an arrow
+  function that logs the tool with `console.log`.
+
+**Try it.** Reload the page, and the console shows `pointer`. After a click on
+**Circle**, it also shows `circle`.
+
+### [3]{.mark-todo} Two kinds of shapes {#sec-callbacks-maps-shapes .unnumbered}
+
+![](images/paint-shapes.png){width=640 fig-alt="The canvas with two shapes. The circle has its center at start (150, 200), and its radius is the distance to end (210, 280). The rectangle was dragged from the bottom right corner, start (500, 300), to the top left corner, end (350, 150). Arrows show its width and its height."}
+
+Create `src/point.ts` with a type that other files import with `import type`:
+
+```ts
+export type Point = { x: number; y: number };
+```
+
+**New in the classes.** Export every class from its own file.
+
+* `src/shape.ts`: the abstract class `Shape` has the field
+  `protected element: SVGElement`. Its
+  `constructor(canvas: SVGSVGElement, tagName: string)` creates this element and
+  appends it to `canvas`.
+* `abstract resize(start: Point, end: Point): void` in `Shape` sets the place and the
+  size.
+* `src/circle.ts` and `src/rect.ts`: `Circle` and `Rect` extend `Shape`. Each has a
+  `constructor(canvas: SVGSVGElement)`, which passes `canvas` and `'circle'` or
+  `'rect'` to `super`.
+
+**Code you need.**
+
+* `src/shape.ts` starts with the line `const SVG_NS = 'http://www.w3.org/2000/svg';`.
+  Create the element with `createElementNS`.
+* In `Circle`, `resize` stores `start` as the center, and the distance from `start` to
+  `end` as the radius. New: `Math.hypot(a, b)` returns this distance if `a` is the
+  difference of the `x` values and `b` the difference of the `y` values.
+* In `Rect`, `resize` stores the top left corner, the width, and the height. The user
+  can drag in any direction, so use `Math.min` separately for the `x` values and the
+  `y` values. Use `Math.abs` for each difference.
+* Store these values in fields with a start value, because rounds 5 and 7 need them.
+  Then set the attributes `cx`, `cy`, and `r`, or `x`, `y`, `width`, and `height`,
+  with `String()` around every number.
+* In `src/index.ts`, import `Circle` and `Rect`, and add these lines at the end, where
+  `canvas` is [C]{.mark-given}. You delete the lines in round 4.
+
+```ts
+const circle = new Circle(canvas);
+circle.resize({ x: 150, y: 200 }, { x: 210, y: 280 });
+const rect = new Rect(canvas);
+rect.resize({ x: 500, y: 300 }, { x: 350, y: 150 });
+```
+
+**Try it.** You see the shapes from the picture. In the **Elements** tab, the circle has
+`r="100"`. The rectangle has `x="350"`, `y="150"`, and 150 as its width and height.
+
+::: {.hint title="Round 3: The elements are in the Elements tab, but I see no shapes"}
+`createElement` makes an HTML element, and an `<svg>` does not draw HTML elements. Use
+`createElementNS` with `SVG_NS` as its first argument.
+:::
+
+### [4]{.mark-todo} Draw by dragging {#sec-callbacks-maps-drag .unnumbered}
+
+![](images/paint-round4.png){fig-alt="Before: the tool 'Circle' is blue, and the mouse pointer is on the empty canvas. After: the mouse pointer has moved down and to the right, and a blue circle around the first position reaches to the mouse pointer."}
+
+The mouse draws a shape of the selected tool. Create `src/shape-manager.ts` with this type
+before the class:
+
+```ts
+type DrawingState = {
+  shape: Shape;
+  start: Point;
+};
+```
+
+**New in the class.** Write and export `class ShapeManager`.
+
+* `constructor(private readonly canvas: SVGSVGElement)` adds the listeners to the canvas.
+* `currentTool: ToolType` starts at `'pointer'`, and `setTool(tool: ToolType): void`
+  changes it.
+* `drawing: DrawingState | undefined` has a value only while the user is drawing a shape.
+* `private positionOf(event: PointerEvent): Point` returns the position of the mouse
+  on the canvas. Use the subtraction from @sec-svg-dom-mouse. The 600 pixels of the
+  canvas are also 600 units.
+* `private press(event: PointerEvent): void`,
+  `private move(event: PointerEvent): void`, and `private release(): void` react to
+  the three parts of a drag.
+
+**Code you need.**
+
+* In the constructor, add a listener to the canvas for each of the three events from
+  research question 1. Each listener is an arrow function that calls `this.press(event)`,
+  `this.move(event)`, or `this.release()`.
+* `press` works in this order:
+    1. Store the position from `positionOf` in a `const point`.
+    2. `return` if the current tool is `'pointer'`.
+    3. Capture the pointer on `this.canvas`, with the method from research question 2.
+    4. Declare `let shape: Shape;`, and create a `Circle` or a `Rect` in an `if`/`else`.
+    5. Call `shape.resize(point, point)`, and store the shape and `point` in `this.drawing`.
+* `move` returns if `drawing` is `undefined`. Otherwise, it calls `resize` on the
+  shape, with the stored start and the current position.
+* `release` sets `drawing` to `undefined`.
+* In `src/index.ts`, delete the lines from round 3 and their imports. Create a
+  `const shapeManager` before you call `onToolChange`, because `onToolChange` runs the
+  callback immediately. In the callback, replace `console.log` with
+  `shapeManager.setTool(tool)`.
+
+**Try it.** Draw a circle and a rectangle. Drag over the edge of the canvas and back,
+and the shape follows the mouse. **Pointer** draws nothing.
+
+::: {.hint title="Round 4: this.positionOf is not a function"}
+You passed the method itself to `addEventListener`, and then `this` is the canvas and not
+your object. Pass an arrow function that calls the method.
+:::
+
+::: {.hint title="Round 4: The shape stops at the edge, or it follows the mouse after I release"}
+Compare step 3 of `press` with your answer to research question 2. If the shape
+follows the mouse after a release on the canvas, check that `release` sets
+`this.drawing` to `undefined`.
+:::
+
+### [5]{.mark-todo} Show a preview {#sec-callbacks-maps-preview .unnumbered}
+
+![](images/paint-round5.png){fig-alt="Before: a transparent circle with a dashed outline, the mouse pointer is on its edge. After the release: the same circle is solid blue."}
+
+The shape is transparent with a dashed outline until you release the mouse button.
+
+**New in `Shape`.**
+
+* `set preview(value: boolean)` adds the class `preview` to the element, or removes it.
+* `abstract get isTooSmall(): boolean` is `true` in `Circle` for a radius below 3, and in
+  `Rect` for a width or a height below 3.
+* `remove(): void` removes the element from the canvas.
+
+**Code you need.**
+
+* In `src/styles.css`, add a rule for `#canvas .preview` with the dash pattern from
+  research question 3 and `fill-opacity: 0.3;`.
+* In `press`, set `preview` to `true` directly after the `if`/`else`.
+* `release` now returns if `drawing` is `undefined`. Otherwise, it stores the shape in a
+  `const` and then sets `drawing` to `undefined`. If the shape is too small, call its
+  `remove()`. Otherwise, set its `preview` to `false`.
+
+**Try it.** Draw a shape. It is solid only after you release. Then click without a
+drag. In the **Elements** tab, the `<svg>` gets no new child.
+
+### [6]{.mark-todo} Count the shapes {#sec-callbacks-maps-count .unnumbered}
+
+[D]{.mark-given} shows how many shapes are on the canvas. Add the type of the second
+callback to `src/shape-manager.ts`:
+
+```ts
+export type ShapesChangedCallback = (shapeCount: number, hasSelection: boolean) => void;
+```
+
+**New in `ShapeManager`.**
+
+* `shapes: Set<Shape>` holds the finished shapes.
+* `selected: Shape | undefined` is the selected shape, `undefined` until round 7.
+* `shapesChangedCallback: ShapesChangedCallback | undefined` starts at `undefined`.
+* `onShapesChanged(callback: ShapesChangedCallback): void` stores the callback and
+  calls it once, with `this.shapes.size` and whether a shape is selected.
+* `private reportChange(): void` calls the callback, if there is one, with these two
+  values.
+
+**Code you need.**
+
+* In `release`, use `add` to put the shape into the set if the shape is not too small.
+  Call `reportChange` at the end.
+* In `src/index.ts`, call `onShapesChanged` with an arrow function. It writes
+  `` `${shapeCount} shapes on the canvas` `` into [D]{.mark-given} and disables
+  [B]{.mark-given} when `hasSelection` is `false`.
+
+**Try it.** The page starts with `0 shapes on the canvas`. Draw two shapes, and the
+number is
+2. A click without a drag changes nothing.
+
+### [7]{.mark-todo} Select a shape {#sec-callbacks-maps-select .unnumbered}
+
+![](images/paint-round7.png){fig-alt="Before: a blue circle and a red rectangle that lies partly on it. The tool 'Pointer' is blue, and the mouse pointer is where both shapes overlap. After: the rectangle has a yellow outline, and the button 'Delete selected' is enabled."}
+
+With **Pointer**, a click selects a shape and enables [B]{.mark-given}.
+
+**New in `Shape`.**
+
+* `abstract containsPoint(point: Point): boolean` returns whether a position is inside the
+  shape. `Circle` compares the distance from the center with the radius. `Rect` checks the
+  range of `x` and the range of `y`.
+* `select(): void` and `deselect(): void` add and remove the class `selected`.
+
+**Code you need.**
+
+* In `ShapeManager`, write `private selectAt(point: Point): void`, in this order:
+    1. Deselect every shape in the set, and set `selected` to `undefined`.
+    2. Loop over the set again, and store a shape in `selected` if it contains the point.
+       A `Set` keeps the insertion order. Of the shapes that contain the point, the
+       last one drawn is on top and gets selected.
+    3. If there is a selected shape, call its `select()`.
+    4. Call `reportChange()` in every case.
+* In `press`, call `this.selectAt(point)` for the pointer tool, before the `return`.
+
+**Try it.** Draw a circle and then a rectangle that covers a part of it. With **Pointer**,
+click where both overlap. The rectangle gets a yellow outline, and **Delete selected** is
+enabled. A click on an empty place removes the outline and disables the button.
+
+### [8]{.mark-todo} Delete a shape {#sec-callbacks-maps-delete .unnumbered}
+
+![](images/paint-round8.png){fig-alt="Before: a circle and a selected rectangle, the line '2 shapes on the canvas', and the mouse pointer on the button 'Delete selected'. After: only the circle, the line '1 shapes on the canvas', and the button is disabled."}
+
+**Code you need.**
+
+* In `ShapeManager`, write `deleteSelected(): void`. It returns if no shape is selected.
+  Otherwise, it calls `remove()` on the shape, deletes the shape from the set, sets
+  `selected` to `undefined`, and calls `reportChange()`, in this order.
+* In `src/index.ts`, add a click listener to [B]{.mark-given} that calls
+  `shapeManager.deleteSelected()`.
+
+**Try it.** Draw two shapes and delete one. The page says `1 shapes on the canvas`,
+and the button is disabled.
+
+### [9]{.mark-todo} Bonus: count the tools {#sec-callbacks-maps-used-tools .unnumbered}
+
+[D]{.mark-given} also shows how many tools you have used.
+
+**Code you need.** In `src/index.ts`, before the two callbacks, create a
+`Set<ToolType>`, a `let` for the number of shapes, and a helper
+`const showStatus = () => { ... };` that writes the whole text. The `onToolChange`
+callback also adds the tool to the set. The `onShapesChanged` callback stores the
+shape count. Both call `showStatus`.
+
+**Try it.** The page starts with `0 shapes on the canvas, 1 of 3 tools tried`. Click
+**Circle** twice, and the page says `2 of 3 tools tried`.
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify to `package.json`,
+run `npm run verify`, and fix what it reports.
+
+### Make it yours {#sec-callbacks-maps-yours .unnumbered}
+
+Change one thing, with an idea from here or your own:
+
+* A fourth tool draws an ellipse, with a new class that extends `Shape`.
+* The shapes get the colors of something you like.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-callbacks-maps-quiz}
 

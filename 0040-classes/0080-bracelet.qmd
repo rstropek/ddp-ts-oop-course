@@ -145,7 +145,7 @@ exceptions, and the code that wired up the button catches it and puts
 
 Not every complaint is a refusal, though. Putting a green bead next to a row of
 red ones is allowed, it just deserves a comment. That is a return value, not a
-`throw`: `addSpacer` puts the bead on the string and hands back a warning text,
+`throw`: `addSpacer` puts the bead on the cord and hands back a warning text,
 or `undefined` when it has nothing to say. Throw when the operation did not
 happen. Return a value when it did.
 
@@ -170,7 +170,7 @@ any of them is typed.
 ![The bracelet on one page: `Bracelet` holds many `BraceletItem`, `LetterCube`
 and `SpacerBead` are the two kinds of item, and both adding methods throw a
 `RuleError`, an error class of your own that extends
-`Error`.](bracelet-classes.svg){width=660}
+`Error`.](bracelet-classes.svg){width=640}
 
 Read the middle box first. `BraceletItem` is abstract and promises one thing:
 every item can build the element that shows it. `Bracelet` holds
@@ -181,7 +181,7 @@ do different jobs: an item builds one element and hands it back, and the
 bracelet's private one empties the container and collects them all.
 
 The rule itself needs one question answered: which kind of item is the last one
-on the string? An empty bracelet expects a letter cube. After a letter cube a
+on the cord? An empty bracelet expects a letter cube. After a letter cube a
 spacer bead is due, and after a spacer bead a letter cube. That is the entire
 pattern, and it depends only on the last item.
 
@@ -207,135 +207,284 @@ calls it whether the bracelet holds anything or not.
 
 ## Exercise: the friendship bracelet editor {#sec-bracelet-exercise}
 
-Letter cubes and spacer beads on a string, with the alternating rule, a warning
-about mixed colors, and a "Remove last" button.
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Make a bracelet with your name.
+
+{{< demo bracelet title="The finished bracelet editor, running" height="42rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version
+you can click.
+:::
+
+![Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/bracelet-map.png){fig-alt="The finished bracelet editor with badges. A marks the cord with its items inside a green box, #bracelet. B marks the message below the box, #message, which says 'You need to add a spacer bead next!'. C marks the box with the letter buttons, #letterGrid. D marks the row with nine round color buttons, #colorRow. E marks the button 'Remove last', #undoButton. 1 marks a letter cube, labeled Cubes, 2 the button of the letter G, labeled Letter buttons, 3 a color button, labeled Add beads, 4 the message, labeled Refuse an item, 5 a green bead next to a pink one, labeled Warn once, 6 the button, labeled Remove last."}
+
+**Letters are already there.** The `index.html` you copy brings the empty cord
+[A]{.mark-given} `#bracelet`, the empty paragraph [B]{.mark-given} `#message`, the empty
+boxes [C]{.mark-given} `#letterGrid` and [D]{.mark-given} `#colorRow`, and the button
+[E]{.mark-given} `#undoButton`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the app
+runs after every round. In this class diagram, the orange number is the round that
+adds a class or a member:
+
+![](images/bracelet-classes.png){fig-alt="A class diagram with five boxes. Bracelet in src/bracelet.ts has the private fields items and container from round 1 and warnedAboutColors from round 5. Its methods are the constructor, addLetter, and the private render from round 1, addSpacer from round 3, the private isLetterDue from round 4, the private hasOtherColor from round 5, and removeLast from round 6. An arrow with the label 'has many' leads to the abstract class BraceletItem in src/bracelet-item.ts from round 1, with the method render. LetterCube in src/letter-cube.ts from round 1 and SpacerBead in src/spacer-bead.ts from round 3 extend BraceletItem. LetterCube has the private field letter, SpacerBead the public readonly field color, and both have the method render. An arrow with the label 'throws' leads from Bracelet to RuleError in src/rule-error.ts from round 4. Every round lists the types of its new members in the text."}
 
 {{< exercise bracelet >}}
 
-1. Create a new app from our template inside `homework/`, in a folder called
-   `bracelet`. Read the `index.html` you copied in: a `#preview` box with an
-   empty `<div id="bracelet">` inside it, a `<p id="message">` for errors and
-   warnings, two empty containers `#letterGrid` and `#colorRow` that your code
-   fills with buttons, and `#undoButton`.
+**Get connected.** Create the app inside `homework/`, in a folder called `bracelet`.
+Create `src/bracelet.ts` with this skeleton:
 
-2. Create `src/bracelet-item.ts` with the promise every item makes:
+```ts
+export class Bracelet {
+  // Your fields go here.
 
-   ```ts
-   export abstract class BraceletItem {
-     abstract render(): HTMLElement;
-   }
-   ```
+  constructor(container: HTMLElement) {
+    // This code runs once, when index.ts creates the bracelet.
+  }
 
-3. Create `src/letter-cube.ts`. `LetterCube` extends `BraceletItem`, takes the
-   letter in its constructor, and keeps it in a private field. Its `render()`
-   creates a `<div>`, adds the class `cube` to it, puts the letter in as
-   `textContent`, and returns it. The stylesheet already knows `.cube`.
+  // Your methods go here.
+}
+```
 
-4. Create `src/spacer-bead.ts`. `SpacerBead` works the same way with a color
-   instead of a letter: class `bead`, and the color goes into
-   `bead.style.backgroundColor`. Declare the field as `readonly color: string`,
-   without `private`. The `Bracelet` class needs to read it in step 6, and
-   `readonly` still stops anybody from changing it.
+Replace everything in `src/index.ts`, which contains no class of its own. Import
+`./styles.css` and `Bracelet`. Look up [A]{.mark-given} to [E]{.mark-given}, each with its
+element type, and name the constant for [A]{.mark-given} `braceletBox`. One `if` throws an
+error when an element is missing. After the `if`, create the bracelet:
 
-5. Create `src/rule-error.ts` with an error class of your own:
+```ts
+const bracelet = new Bracelet(braceletBox);
+```
 
-   ```ts
-   export class RuleError extends Error {
-     constructor(message: string) {
-       super(message);
-       this.name = 'RuleError';
-     }
-   }
-   ```
+Run `npm start`. You are ready when you see a short cord in a green box, and no error
+from `index.ts` in the console. VS Code reports unused names until a round uses them.
 
-6. Create `src/bracelet.ts`. The `Bracelet` class holds three private fields: a
-   `BraceletItem[]` that starts empty, the container element, and a boolean
-   that remembers whether the color warning has already been shown. Its
-   constructor takes the container element and renders once. Then these
-   methods:
+### [1]{.mark-todo} Draw the first cubes {#sec-bracelet-cubes .unnumbered}
 
-   * `addLetter(letter: string): void` throws
-     `new RuleError('You need to add a spacer bead next!')` when a spacer bead
-     is due. Otherwise it pushes a new `LetterCube` and renders.
-   * `addSpacer(color: string): string | undefined` throws
-     `new RuleError('You need to add a letter cube next!')` when a letter cube
-     is due. Otherwise it pushes a new `SpacerBead` and renders. When the
-     bracelet already carries a spacer bead in a different color and the
-     warning has not been shown yet, it remembers that it has now been shown
-     and returns `'You are mixing spacer colors!'`. In every other case it
-     returns `undefined`.
-   * `removeLast(): void` pops the array and renders.
-   * A private method that answers whether a letter cube is due. Read the last
-     item and decide: nothing there means a letter cube, a `SpacerBead` means a
-     letter cube, anything else means a spacer bead.
-   * A private method that answers whether the bracelet already carries a
-     spacer bead in some other color. Loop over the items and test each one
-     with `item instanceof SpacerBead`. Asking what kind of thing you have is
-     fine here, because the answer is a fact about the bracelet, not a choice
-     between two behaviors.
-   * A private `render()` that calls `replaceChildren()` on the container and
-     appends `item.render()` for every item.
+![](images/bracelet-round1.png){fig-alt="Before: a green box with a short, empty cord. After two calls of addLetter: two cubes with the letters A and B are on the cord."}
 
-   `BraceletItem` appears only after a colon in this file, so its import is
-   `import type { BraceletItem } from './bracelet-item';`.
+**New in the classes.**
 
-7. Replace everything in `src/index.ts`. It imports the stylesheet, `Bracelet`,
-   and `RuleError`, and it holds no class of its own. Start with the two lists:
+* `BraceletItem` in `src/bracelet-item.ts` is the base class of every item:
 
-   ```ts
-   const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ♥★';
-   const SPACER_COLORS = [
-     { name: 'rose', value: '#f4a0a0' },
-     { name: 'sand', value: '#f4d4a0' },
-     { name: 'mint', value: '#a0d4a0' },
-     { name: 'blue', value: '#a0a0f4' },
-     { name: 'lilac', value: '#d4a0f4' },
-     { name: 'pink', value: '#f4a0d4' },
-     { name: 'aqua', value: '#a0f4f4' },
-     { name: 'lime', value: '#d4f4a0' },
-     { name: 'peach', value: '#f4c8a0' },
-   ];
-   ```
+  ```ts
+  export abstract class BraceletItem {
+    abstract render(): HTMLElement;
+  }
+  ```
 
-8. Look up `#bracelet`, `#message`, `#letterGrid`, `#colorRow`, and
-   `#undoButton` with one null check that throws, then create the bracelet with
-   `new Bracelet(braceletBox)` and write a small `showMessage(text: string)`
-   helper that sets the paragraph's `textContent`.
+* `LetterCube` in `src/letter-cube.ts` extends `BraceletItem`. Its constructor takes
+  `letter: string` and stores it in a private field. `render(): HTMLElement` returns a new
+  `div` with the class `cube` and the letter as its text.
+* `Bracelet` gets two private fields. `items: BraceletItem[]` starts empty, and
+  `container: HTMLElement` is [A]{.mark-given}.
+* `addLetter(letter: string): void` in `Bracelet` adds a new `LetterCube` after the last
+  item.
+* `render(): void` in `Bracelet` is private and draws all items. The last line of the
+  constructor and the last line of `addLetter` call it.
 
-9. Build the letter grid: one `<button>` per letter, with `type` set to
-   `'button'`, the letter as its text, and a click listener. Build the color
-   row the same way: one `<button>` of type `'button'` per entry of
-   `SPACER_COLORS`, with the entry's `value` as the button's background color
-   and an `aria-label` that names the color, so the button says something
-   without carrying text.
+**Code you need.**
 
-10. Wire the clicks. A letter click calls `bracelet.addLetter(letter)` inside a
-    `try` and clears the message afterwards. Its `catch` shows `error.message`
-    when the error `instanceof RuleError`, and re-throws anything else, because
-    an error you did not plan for must not disappear. A color click does the
-    same around `bracelet.addSpacer(color)` and shows the returned warning when
-    it is not `undefined`. The undo button calls `bracelet.removeLast()` and
-    clears the message.
+* For `LetterCube`: `super()`, `createElement`, `classList.add`, and `textContent`
+* In `render` in `Bracelet`, call `replaceChildren()` on the container. Then use a
+  loop to append what `item.render()` returns.
+* For `src/bracelet.ts`: `import type { BraceletItem } from './bracelet-item';`, because
+  this file uses the name only after a colon
 
-11. Run `npm start` and try all of it. Expected results: a letter cube appears
-    on the string; a second letter right after it leaves the bracelet
-    untouched and shows "You need to add a spacer bead next!"; a spacer bead on
-    the empty bracelet shows "You need to add a letter cube next!"; a bead in a
-    second color is added and shows "You are mixing spacer colors!" once and
-    never again; "Remove last" takes items off one at a time and does nothing
-    on an empty bracelet.
+**Try it.** Add these lines at the end of `src/index.ts`:
 
-12. Run `npm run verify`, fix what it reports, and commit.
+```ts
+bracelet.addLetter('A');
+bracelet.addLetter('B');
+```
+
+Two cubes are on the cord. Now delete the two lines.
+
+::: {.hint title="Round 1: I see no cube"}
+Open the **Elements** tab and look into `#bracelet`. If it is empty, `render` did not
+run after the `push`. Check that `addLetter` calls `this.render()` in its last line.
+If there is a `div` with your letter, but it does not look like a cube, the class
+`cube` is missing.
+:::
+
+### [2]{.mark-todo} Build the letter buttons {#sec-bracelet-letters .unnumbered}
+
+![](images/bracelet-round2.png){fig-alt="Before: a cube with the letter H is on the cord. Below the green box are 28 buttons with the letters A to Z, a heart, and a star. The mouse pointer is on the button 'I'. After: the cubes H and I are on the cord."}
+
+A click on a letter button adds a cube with this letter. Copy this line into
+`src/index.ts`, after the imports:
+
+```ts
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ♥★';
+```
+
+**Code you need.** Add the loop from research question 1 at the end of the file. For
+each character in `LETTERS`, create a `button` in [C]{.mark-given} with the `type`
+`'button'` and the character as its text. The click listener calls
+`bracelet.addLetter(letter)`.
+
+**Try it.** Click `H`, then `I`. Both cubes are on the cord.
+
+### [3]{.mark-todo} Add beads {#sec-bracelet-beads .unnumbered}
+
+![](images/bracelet-round3.png){fig-alt="Before: a cube with the letter A is on the cord. Below the green box are nine round buttons in different colors. The mouse pointer is on the first one. After: a pink bead is on the cord, to the right of the cube."}
+
+A click on a color button adds a bead in this color. Copy this list after `LETTERS`:
+
+```ts
+const SPACER_COLORS = [
+  { name: 'rose', value: '#f4a0a0' },
+  { name: 'sand', value: '#f4d4a0' },
+  { name: 'mint', value: '#a0d4a0' },
+  { name: 'blue', value: '#a0a0f4' },
+  { name: 'lilac', value: '#d4a0f4' },
+  { name: 'pink', value: '#f4a0d4' },
+  { name: 'aqua', value: '#a0f4f4' },
+  { name: 'lime', value: '#d4f4a0' },
+  { name: 'peach', value: '#f4c8a0' },
+];
+```
+
+**New in the classes.**
+
+* `SpacerBead` in `src/spacer-bead.ts` works like `LetterCube`. Its `div` has the class
+  `bead`, and the color goes into `style.backgroundColor`. The field is
+  `readonly color: string`, without `private`, because in round 5, `Bracelet` reads the
+  color. No other code can change a `readonly` field.
+* `addSpacer(color: string): string | undefined` in `Bracelet` adds a new `SpacerBead` and
+  renders. Its last line is `return undefined;` until round 5.
+
+**Code you need.** Write a second loop over `SPACER_COLORS`. For each color, create a
+`button` in [D]{.mark-given} with the `type` `'button'` and the `value` as its
+background color. The button has no text, so use `setAttribute` to write the `name`
+into its `aria-label`. The click listener calls `bracelet.addSpacer` with the `value`.
+
+**Try it.** Click `A`, then the first color. A bead is next to the cube. In the
+**Elements** tab, the first color button has `aria-label="rose"`.
+
+### [4]{.mark-todo} Refuse the wrong item {#sec-bracelet-refuse .unnumbered}
+
+![](images/bracelet-round4.png){fig-alt="Before: a cube with the letter A is on the cord. The mouse pointer is on the button 'B'. After: the cord still has only the cube A, and a red message says 'You need to add a spacer bead next!'."}
+
+The first item is a cube. After that, beads and cubes alternate. The bracelet refuses
+an item that breaks this rule, and [B]{.mark-given} shows why.
+
+**New in the classes.**
+
+* `RuleError` in `src/rule-error.ts`:
+
+  ```ts
+  export class RuleError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = 'RuleError';
+    }
+  }
+  ```
+
+* `isLetterDue(): boolean` in `Bracelet` is private. It returns `true` when the next item
+  has to be a letter cube: the bracelet is empty, or its last item is a `SpacerBead`.
+
+**Code you need.**
+
+* In `isLetterDue`, use the method from research question 3 and `instanceof SpacerBead`.
+  `instanceof` is fine here, because the answer is a fact about the bracelet, not a choice
+  between two behaviors.
+* Both adding methods check the rule first. If the next item must be a bead,
+  `addLetter` throws `new RuleError('You need to add a spacer bead next!')`. If the
+  next item must be a letter cube, `addSpacer` throws
+  `new RuleError('You need to add a letter cube next!')`.
+* In `src/index.ts`, write two helpers before your loops.
+  `const showMessage = (text: string): void => { ... };` writes the text into
+  [B]{.mark-given}. `const showError = (error: unknown): void => { ... };` shows the
+  `message` of a `RuleError`. `showError` throws every error that is not a `RuleError`
+  again, because an error you did not expect must not disappear.
+* In both click listeners, put the call of `addLetter` or `addSpacer` into a `try` block.
+  The next line in the same block is `showMessage('');`. The `catch` block calls
+  `showError(error)`.
+
+**Try it.** Reload the page and click the first color. The message is
+`You need to add a letter cube next!` Click `A`, and the message disappears. Click
+`B`, and the message is `You need to add a spacer bead next!` The only cube is A.
+
+::: {.hint title="Round 4: The bracelet refuses the first letter"}
+Read your answer to research question 3 again: what does the method give you for an empty
+array? `isLetterDue` has to return `true` for this value too.
+:::
+
+::: {.hint title="Round 4: The console says Uncaught RuleError, and the page shows no message"}
+Nothing catches the error. The call of `addLetter` or `addSpacer` has to be inside the
+`try` block, and the `try` block has to be inside the click listener. A `try` block
+around the whole loop does not help, because the listener runs later, when the user
+clicks.
+:::
+
+### [5]{.mark-todo} Warn once {#sec-bracelet-warn .unnumbered}
+
+![](images/bracelet-round5.png){fig-alt="Before: a cube A, a pink bead, and a cube B are on the cord. The mouse pointer is on the third color button, which is green. After: a green bead is on the cord after the cube B, and a red message says 'You are mixing spacer colors!'."}
+
+A bead in a second color is allowed, but the page shows a warning the first time.
+
+**New in `Bracelet`.**
+
+* `warnedAboutColors: boolean` is private. It starts with `false` and is `true` after the
+  warning.
+* `hasOtherColor(color: string): boolean` is private. It returns `true` when the bracelet
+  already has a bead in a different color.
+
+**Code you need.**
+
+* In `hasOtherColor`, loop over the items. Test `instanceof SpacerBead` before you read
+  `item.color`.
+* `addSpacer` now has four parts in this order:
+
+  1. Check the rule from round 4.
+  2. Add the bead and render.
+  3. New: if the bracelet has a bead in another color and `warnedAboutColors` is `false`,
+     set the field to `true` and return `'You are mixing spacer colors!'`.
+  4. Return `undefined`.
+
+* In the click listener of the colors, store the result of `addSpacer`. After
+  `showMessage('');`, show the result if it is not `undefined`.
+
+**Try it.** Reload the page. Click `A`, the first color, `B`, and the third color. The
+bead appears with the message `You are mixing spacer colors!` Click `C` and the fourth
+color. The new bead appears without a message.
+
+::: {.hint title="Round 5: Property 'color' does not exist on type 'BraceletItem'"}
+A `LetterCube` is a `BraceletItem` too, and it has no color. Test
+`item instanceof SpacerBead` before you read `item.color`. In the same `if`, you can join
+both conditions with `&&`.
+:::
+
+### [6]{.mark-todo} Remove the last item {#sec-bracelet-remove .unnumbered}
+
+![](images/bracelet-round6.png){fig-alt="Before: a cube A, a pink bead, and a cube B are on the cord. The mouse pointer is on the button 'Remove last'. After: the cube A and the pink bead are on the cord."}
+
+**New in `Bracelet`.** `removeLast(): void` removes the last item and renders.
+
+**Code you need.** The method from research question 2, and a click listener on
+[E]{.mark-given} that calls `bracelet.removeLast()` and clears the message.
+
+**Try it.** Add a cube and a bead. Click **Remove last** three times. The first two clicks
+remove one item each, and the third click changes nothing.
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify to `package.json`,
+run `npm run verify`, fix what it reports, and commit.
+
+::: {.print-hints}
+:::
 
 ## The same skeleton, other names {#sec-bracelet-skeleton}
 
-A sandwich stacker asks for an ingredient layer, then a sauce stripe, then an
-ingredient layer. Other words, same four classes: an abstract layer with
-`render()`, two subclasses that know how to draw themselves, a `Sandwich` that
-holds the array and refuses the wrong move, and an `index.ts` that catches the
-refusal and shows it. Build the bracelet from an empty folder once and you can
-build that one too, which is worth practicing before a lesson where the
-internet and the agent are switched off.
+In a sandwich app, the user adds a layer of ingredients, then a stripe of sauce, and
+then another layer of ingredients. The app needs the same four classes with other
+names. An abstract layer has `render()`, and two subclasses draw themselves. A
+`Sandwich` holds the array and refuses wrong moves. `index.ts` catches the error and
+shows its message. When you can build the bracelet from an empty folder, you can build
+the sandwich app too. Practice this before a lesson without internet and without the
+agent.
 
 ## Check your understanding {#sec-bracelet-quiz}
 

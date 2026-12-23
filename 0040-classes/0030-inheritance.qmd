@@ -329,135 +329,295 @@ every exam task that works with arrays.
 
 ## Exercise: bouncing balls {#sec-inheritance-exercise}
 
-Four kinds of ball share one base class and differ in two members.
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Drop one ball of every kind.
+
+{{< demo bouncing-balls title="The finished bouncing balls, running" height="36rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version.
+:::
+
+![The finished app. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/bouncing-balls-map.png){fig-alt="The finished app with badges. A marks the box, #stage. B marks the row of buttons below the box, #controls. 1 marks a gray ball that falls from the top edge, labeled Fall, 2 a gray ball on the floor with an arrow up, labeled Bounce, 3 a yellow ball, labeled Change the color, 4 a large green ball, labeled Grow and pop, 5 a pale brown ball, labeled Fade, 6 the button 'Clear', labeled Clear the box, 7 a purple ball above four small purple circles on the floor, labeled Bonus: leave paint."}
+
+**Letters are already there.** The `index.html` you copy brings the empty `<svg>`
+[A]{.mark-given} `#stage`, and [B]{.mark-given} `#controls` with the buttons `#addGummy`,
+`#addSteel`, `#addSuper`, `#addFragile`, and `#clear`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round. This picture shows your classes, with the round that adds each
+member:
+
+![](images/bouncing-balls-classes.png){fig-alt="Five classes as boxes. The abstract class Ball is at the top. Its fields: protected y, velocityY, radius, and circle from round 1, private resting from round 2. Its constructor and update are from round 1, the abstract getter bounciness from round 2, the protected abstract method onReachedBottom from round 3, and remove from round 4. Below, four boxes with an arrow to Ball, labeled extends: SteelBall from round 1, GummyBall with the private field bounces from round 3, SuperBall from round 4, and FragileBall with the private field hits from round 5. Each box shows the radius, the color, the bounciness, and what onReachedBottom does. The text of every round lists these values."}
 
 {{< exercise bouncing-balls >}}
 
-The `index.html` you copied holds an empty `<svg id="stage">` of 600 by 400 and
-five buttons: `#addGummy`, `#addSteel`, `#addSuper`, `#addFragile`, and
-`#clear`.
+**Get connected.** Replace everything in `src/index.ts` with this:
 
-1. Create a new app from our template inside `coursework/`.
-2. Replace everything in `src/index.ts` with `import './styles.css';`, the
-   namespace constant `const SVG_NS = 'http://www.w3.org/2000/svg';`, and the
-   numbers the simulation runs on:
+```ts
+import './styles.css';
 
-   ```ts
-   const STAGE_WIDTH = 600;
-   const STAGE_HEIGHT = 400;
-   const GRAVITY = 900;
-   const MIN_BOUNCE_SPEED = 30;
-   ```
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const STAGE_WIDTH = 600;
+const STAGE_HEIGHT = 400;
+const GRAVITY = 900;
+const MIN_BOUNCE_SPEED = 30;
 
-   Run `npm start`. Expected result: an empty box with five buttons under it.
-3. Look up the six elements with `querySelector<SVGSVGElement>` and
-   `querySelector<HTMLButtonElement>`, and cover them with one `if` that
-   throws.
-4. Write `abstract class Ball` with these fields at the top: `protected y`,
-   `protected velocityY`, and `protected radius`, all of type `number`, then
-   `protected circle` of type `SVGCircleElement` and `private resting` of type
-   `boolean`. The constructor takes
-   `(stage: SVGSVGElement, x: number, radius: number, color: string)`,
-   starts `y` at `radius` so the ball touches the top edge, sets `velocityY` to
-   0 and `resting` to `false`, creates the circle with `createElementNS`, gives
-   it `cx`, `cy`, `r`, and `fill`, and appends it to the stage.
-5. Add the two abstract members. `abstract get bounciness(): number;` is the
-   share of the speed a ball keeps when it bounces, so 0.5 means it comes back
-   up half as fast as it went down. The method
-   `protected abstract onReachedBottom(): boolean;` runs on every landing and
-   returns `true` when the ball plays on and `false` when it is finished.
-6. Add a method `remove()` that takes the circle out of the SVG.
-7. Write `update(deltaSeconds: number): boolean`, the method the game loop
-   calls once per frame for every ball. In this order:
+// Look up the elements here.
 
-   * when `this.resting` is `true`, return `true` and do nothing else;
-   * let gravity change `velocityY` and let `velocityY` change `y`, the two
-     lines from research question 1;
-   * when `this.y` is greater than `STAGE_HEIGHT - this.radius`, the ball has
-     reached the floor: pin `this.y` to that value and turn the speed around
-     with `this.velocityY = -this.velocityY * this.bounciness;`
-   * still inside that floor branch, when `Math.abs(this.velocityY)` is now
-     below `MIN_BOUNCE_SPEED`, the ball has no bounce left in it: set
-     `velocityY` to 0 and `resting` to `true`. Otherwise call
-     `this.onReachedBottom()`, and when that returns `false`, call
-     `this.remove()` and return `false`;
-   * when `this.y` is smaller than `this.radius`, the ball hit the ceiling: pin
-     `this.y` to `this.radius` and turn the speed around the same way;
-   * write the new `cy` and return `true`.
-8. Write `class GummyBall extends Ball`. Its constructor takes
-   `(stage: SVGSVGElement, x: number)` and calls
-   `super(stage, x, 22, 'hsl(0 80% 60%)')`. Give it a `private bounces: number`
-   that starts at 0, a `bounciness` of 0.6, and an `onReachedBottom` that counts
-   the landing, writes
-   `` `hsl(${(this.bounces * 50) % 360} 80% 60%)` `` into `fill`, and returns
-   `true`. In `hsl`, the first number is an angle on the color wheel, so a
-   growing number walks the ball through the rainbow.
-9. Write `class SteelBall extends Ball`: radius 16, color `'#8d99ae'`,
-   `bounciness` 0.85, and an `onReachedBottom` whose whole body is
-   `return true;`. Steel does not care that it landed, and an abstract member
-   still has to be implemented.
-10. Write `class SuperBall extends Ball`: radius 14, color `'#2ecc71'`,
-    `bounciness` 0.9. Its `onReachedBottom` gives the ball an extra kick with
-    `this.velocityY -= 150;`, grows `this.radius` by 2, writes the new radius
-    into the `r` attribute, and returns `this.radius <= 40`, so the ball pops
-    once it has grown too big.
-11. Write `class FragileBall extends Ball`: radius 26, color `'#c4a77d'`,
-    `bounciness` 0.4, and a `private hits: number` that starts at 0. Its
-    `onReachedBottom` counts the hit and makes the ball paler with the
-    attribute from research question 3, using `String(1 - this.hits * 0.3)` as
-    the value. It returns `false` on the third hit.
-12. Build the game loop below the classes:
+abstract class Ball {
+  // The fields go here.
 
-    ```ts
-    let balls: Ball[] = [];
-    let lastTime = 0;
+  constructor(stage: SVGSVGElement, x: number, radius: number, color: string) {
+    // This code runs once for every new ball.
+  }
 
-    const randomX = () => 50 + Math.random() * (STAGE_WIDTH - 100);
+  update(deltaSeconds: number): boolean {
+    // This code runs once per frame for every ball.
+    return true;
+  }
+}
 
-    const tick = (timestamp: number) => {
-      if (lastTime === 0) {
-        lastTime = timestamp;
-      }
-      const deltaSeconds = (timestamp - lastTime) / 1000;
-      lastTime = timestamp;
+// The kinds of balls go here.
 
-      balls = balls.filter((ball) => ball.update(deltaSeconds));
+let balls: Ball[] = [];
+let lastTime = 0;
 
-      requestAnimationFrame(tick);
-    };
-    ```
+const randomX = () => 50 + Math.random() * (STAGE_WIDTH - 100);
 
-    That one `filter` line updates every ball and keeps the survivors, because
-    `update` returns exactly what `filter` wants to hear. A ball that dies has
-    already taken its own circle out of the SVG in step 7.
-13. Give each of the four ball buttons a `click` listener that pushes a new
-    ball of its kind at `randomX()` into `balls`. Start the animation with one
-    `requestAnimationFrame(tick);` at the end of the file. Expected result: every
-    button drops a ball, the gummy ball changes color on each landing and comes
-    to rest quickly, the steel ball bounces far longer, the super ball grows
-    until it vanishes, and the fragile ball fades and is gone after three
-    landings.
-14. Wire the `#clear` button: call `remove()` on every ball in the array, then
-    set `balls` to an empty array.
-15. Bonus: add a fifth kind, a `PaintBall` that leaves a small circle behind on
-    every landing. It needs the stage, so make the base class keep it in a
-    `protected` field. Give it a sixth button in `index.html`, next to the
-    other four, and wire it up the same way.
-16. Run `npm run verify` and fix what it reports.
+const tick = (timestamp: number) => {
+  if (lastTime === 0) {
+    lastTime = timestamp;
+  }
+  const deltaSeconds = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+
+  balls = balls.filter((ball) => ball.update(deltaSeconds));
+
+  requestAnimationFrame(tick);
+};
+
+// The click listeners go here.
+
+requestAnimationFrame(tick);
+```
+
+At the first comment, look up [A]{.mark-given} with `querySelector<SVGSVGElement>` and
+the five buttons with `querySelector<HTMLButtonElement>`. Give each constant the same
+name as the element's id. Use one `if` to throw an error if any element is missing.
+
+In `tick`, `filter` calls `update` for every ball. The value that `update` returns decides
+whether the ball stays in the array (research question 2).
+
+Run `npm start`. You are ready when you see an empty box with five buttons below it, and
+no error from `index.ts` in the console. VS Code reports unused names and an
+unnecessary constructor, until a round uses them.
+
+### [1]{.mark-todo} Let a ball fall {#sec-inheritance-fall .unnumbered}
+
+![](images/bouncing-balls-round1.png){fig-alt="Before: an empty box, the mouse pointer is on the button 'Steel ball'. After: a gray ball falls. A dashed line shows its way from the top edge, and an arrow points down."}
+
+**New in the class `Ball`.**
+
+* `protected y: number` is the y-coordinate of the ball's center. It starts at `radius`,
+  so the ball touches the top edge.
+* `protected velocityY: number` is the speed. It starts at 0, and a negative speed moves
+  the ball up.
+* `protected radius: number` and `protected circle: SVGCircleElement`
+
+**New class.** `class SteelBall extends Ball` has the radius 16 and the color
+`'#8d99ae'`. Its constructor takes `(stage: SVGSVGElement, x: number)`.
+
+**Code you need.**
+
+* The constructor of `Ball` sets the four fields. It creates the circle with
+  `createElementNS`, sets `cx`, `cy`, `r`, and `fill`, and appends the circle to `stage`.
+* In `update`, before `return true;`, write the two lines from research question 1, first
+  the line for `velocityY`, then the line for `y`. Then write `this.y` into `cy`.
+* The constructor of `SteelBall` passes the radius and the color to `Ball` with
+  `super(...)`, as in @sec-inheritance-super.
+* A click listener on `#addSteel` creates a `SteelBall` at `randomX()` and adds the ball
+  to `balls` with `push`.
+
+**Try it.** Click **Steel ball** three times. Every ball starts at another place, gets
+faster, and falls out of the box after about one second.
+
+::: {.hint title="Round 1: The ball stays at the top edge"}
+The field `y` and the circle are two different things. `update` has to change `this.y`,
+and after that it has to write `this.y` into the attribute `cy` of `this.circle`. Check
+also that the listener adds the new ball to `balls`, because the game loop moves only the
+balls in this array.
+:::
+
+### [2]{.mark-todo} Bounce {#sec-inheritance-bounce .unnumbered}
+
+The ball bounces lower and lower until it lies still. `update` checks three things:
+
+![](images/bouncing-balls-moments.png){fig-alt="Three boxes with a ball. Floor: the ball touches the bottom edge, y is STAGE_HEIGHT - radius. A gray arrow down shows the speed before, a shorter orange arrow up shows the speed after. Rest: after a landing, the speed is below 30. The ball lies on the floor, velocityY is 0, and resting is true. Ceiling: the ball touches the top edge, y is radius. A gray arrow up shows the speed before, a shorter orange arrow down shows the speed after."}
+
+**New in the class `Ball`.**
+
+* `private resting: boolean` is `true` when the ball lies still. It starts as `false`.
+* `abstract get bounciness(): number;` is the share of the speed that a ball keeps when it
+  bounces. With 0.5, a ball goes up half as fast as it came down.
+
+**New in `SteelBall`.** Its `bounciness` returns 0.85.
+
+**Code you need.** `update` now has six steps. Steps 1, 3, 4, and 5 are new:
+
+1. When the ball is resting, `return true`.
+2. Keep the two lines that change `velocityY` and `y`.
+3. **Floor.** When `this.y` is greater than `STAGE_HEIGHT - this.radius`, set `this.y` to
+   `STAGE_HEIGHT - this.radius`. Then reverse the direction of the ball with
+   `this.velocityY = -this.velocityY * this.bounciness;`.
+4. **Rest.** Put this `if` at the end of the floor `if`, inside its braces. When
+   `Math.abs(this.velocityY)` is smaller than `MIN_BOUNCE_SPEED`, set `velocityY` to 0 and
+   `resting` to `true`. New: `Math.abs` returns a number without its minus sign.
+5. **Ceiling.** This `if` is after the floor `if`. When `this.y` is smaller than
+   `this.radius`, set `this.y` to `this.radius`, and reverse the direction as in step 3.
+6. Write `cy`, and `return true`.
+
+**Try it.** A steel ball lies still after about ten seconds. Drop another one, and open
+another browser tab for five seconds. When you come back, the ball is still in the box.
+
+::: {.hint title="Round 2: The ball stops in the floor and does not bounce"}
+It is not enough to reverse the direction. The ball is still below the floor in the
+next frame, so your code reverses the direction again. Set `this.y` in the floor `if`
+too.
+:::
+
+### [3]{.mark-todo} Change the color {#sec-inheritance-color .unnumbered}
+
+![](images/bouncing-balls-round3.png){fig-alt="Before: a red ball falls to the floor. After the first landing: the ball is yellow and goes up."}
+
+**New in the class `Ball`.** `protected abstract onReachedBottom(): boolean;` runs
+when the ball lands. It returns `true` when the ball stays, and `false` when the ball
+has to disappear.
+
+**New in `SteelBall`.** Its `onReachedBottom` has only the line `return true;`.
+`SteelBall` has to implement the abstract method, even if nothing happens.
+
+**New class.** `GummyBall` has the radius 22, the color `'hsl(0 80% 60%)'`, and the
+`bounciness` 0.6. Its field `private bounces: number` counts the landings and starts at 0.
+Every kind has the constructor parameters of `SteelBall`.
+
+**Code you need.**
+
+* In `update`, add an `else` to the `if` that sets `resting` in round 2, step 4.
+  The `else` calls `this.onReachedBottom();`.
+* The `onReachedBottom` of `GummyBall` adds 1 to `bounces`, writes
+  `` `hsl(${(this.bounces * 50) % 360} 80% 60%)` `` into `fill`, and returns `true`. New:
+  the first number in `hsl` is an angle on the color wheel.
+* A click listener on `#addGummy`, as in round 1
+
+**Try it.** The gummy ball turns yellow, then light green. After about three seconds, it
+lies still and is pink. A steel ball stays gray.
+
+### [4]{.mark-todo} Grow and pop {#sec-inheritance-pop .unnumbered}
+
+![](images/bouncing-balls-round4.png){fig-alt="Before: a small green ball falls to the floor. After 11 landings: the ball is more than twice as large and goes up."}
+
+The super ball grows with every landing until it is too large and disappears.
+
+**New in the class `Ball`.** `remove(): void` takes the circle out of the SVG.
+
+**New class.** `SuperBall` has the radius 14, the color `'#2ecc71'`, and the `bounciness`
+0.9.
+
+**Code you need.**
+
+* The `onReachedBottom` of `SuperBall` makes the ball faster with
+  `this.velocityY -= 150;`, adds 2 to `this.radius`, writes the new radius into `r`, and
+  returns `this.radius <= 40`.
+* In step 4 of `update`, replace the call in the `else` with an `if`. When
+  `this.onReachedBottom()` returns `false`, call `this.remove()` and `return false`.
+* A click listener on `#addSuper`
+
+**Try it.** Write `console.log(balls.length);` as the last line of `tick`, and drop one
+super ball. The console shows 1. After about 13 seconds, the ball disappears, and the
+console shows 0. Delete the line.
+
+::: {.hint title="Round 4: The ball disappears, but the console still shows 1"}
+`this.remove()` takes only the circle out of the SVG. The ball leaves the array when
+`update` returns `false` to `filter`. If the console shows 0 but the ball stays on the
+page, the call of `this.remove()` is missing.
+:::
+
+### [5]{.mark-todo} Fade {#sec-inheritance-fade .unnumbered}
+
+![](images/bouncing-balls-round5.png){fig-alt="Four boxes. New: a brown ball. First landing: the ball is paler. Second landing: the ball is very pale. Third landing: the box is empty."}
+
+**New class.** `FragileBall` has the radius 26, the color `'#c4a77d'`, and the
+`bounciness` 0.4. Its field `private hits: number` counts the landings and starts at
+0.
+
+**Code you need.** The `onReachedBottom` of `FragileBall` adds 1 to `hits` and writes
+`String(1 - this.hits * 0.3)` into the attribute from research question 3. It returns
+`false` on the third hit, and `true` before that. The button is `#addFragile`.
+
+**Try it.** A fragile ball gets paler twice. The third landing removes it.
+
+### [6]{.mark-todo} Clear the box {#sec-inheritance-clear .unnumbered}
+
+![](images/bouncing-balls-round6.png){fig-alt="Before: five balls in the box, the mouse pointer is on the button 'Clear'. After: the box is empty."}
+
+**Code you need.** The click listener on `#clear` calls `remove()` on every ball in a
+`for...of` loop. After the loop, it sets `balls` to an empty array.
+
+**Try it.** Click **Clear** while a few balls bounce. The box is empty, and new balls
+still fall.
+
+::: {.hint title="Round 6: The balls stop, but they stay in the box"}
+You emptied the array, but the circles are still in the SVG. Call `remove()` on every ball
+before you empty the array.
+:::
+
+### [7]{.mark-todo} Bonus: leave paint {#sec-inheritance-paint .unnumbered}
+
+![](images/bouncing-balls-round7.png){fig-alt="Before: a purple ball falls to the floor. A sixth button says 'Paint ball'. After four landings: the ball goes up, and four small purple circles lie next to each other on the floor."}
+
+A fifth kind of ball leaves paint on the floor.
+
+**New in the class `Ball`.** `protected stage: SVGSVGElement` is [A]{.mark-given}. The
+constructor sets it.
+
+**New class.** You choose the radius, color, and `bounciness` of `PaintBall`. Its field
+`private x: number` keeps the `x` from the constructor.
+
+**Code you need.**
+
+* In `index.html`, add a sixth button `#addPaint` next to the four buttons that add balls.
+  Look up the button and add its click listener.
+* The `onReachedBottom` of `PaintBall` creates a small circle on the floor, appends it to
+  `this.stage`, and returns `true`. Use `this.x - 40 + Math.random() * 80` for `cx`,
+  because the ball always lands at the same place.
+
+**Try it.** Several small circles are on the floor. The **Clear** button does not
+remove them.
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify to `package.json`,
+run `npm run verify`, and fix what it reports.
 
 ::: {.callout-note}
 ## What has to work
 
-* The app starts with `npm start`, the console stays quiet, and
-  `npm run verify` passes.
-* `Ball` is `abstract`, and `bounciness` and `onReachedBottom` are abstract
-  members that every kind fills in.
-* No subclass repeats the physics from `update`.
-* Balls never leave the box, and a ball that dies leaves neither a circle in
-  the SVG nor an entry in the array.
+* The console shows no error from `index.ts`, and `npm run verify` reports no problems.
+* `Ball` is `abstract`, and every kind implements `bounciness` and `onReachedBottom`.
+* No subclass repeats the code from `update`.
+* Balls never leave the box. A finished ball is neither in the SVG nor in the array.
 
-A working `Clear` button and the fifth kind of ball from step 15 are what lift
-this above passing.
+To pass, you need rounds 1 to 5. Rounds 6 and 7 are for a better grade.
+:::
+
+### Make it yours {#sec-inheritance-yours .unnumbered}
+
+Change one thing:
+
+* Add a ball from your favorite sport.
+* Set `GRAVITY` to 150, as on the Moon.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-inheritance-quiz}

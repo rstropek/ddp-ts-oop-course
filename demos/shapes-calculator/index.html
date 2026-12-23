@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shapes calculator</title>
+  <style>body{max-width:32rem;margin:2rem auto;font-family:system-ui,sans-serif}#buttons{flex-wrap:wrap;gap:.5rem;display:flex}button{cursor:pointer;padding:.5rem .75rem;font-size:1rem}#shapesList{padding-left:1.25rem}#shapesList li{margin:.25rem 0}#total{border-top:1px solid #d3d3d3;padding-top:.75rem;font-size:1.25rem;font-weight:700}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Shapes calculator</h1>
+
+    <p id="buttons">
+      <button id="addRectangleButton" type="button">Rectangle</button>
+      <button id="addSquareButton" type="button">Square</button>
+      <button id="addEllipseButton" type="button">Ellipse</button>
+      <button id="addCircleButton" type="button">Circle</button>
+      <button id="addLineButton" type="button">Line</button>
+    </p>
+
+    <ul id="shapesList"></ul>
+
+    <p id="total">Total area: <span id="totalArea">0.00</span></p>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=class{area(){return 0}},t=class extends e{radiusX;radiusY;constructor(e,t){super(),this.radiusX=e,this.radiusY=t}get description(){return`Ellipse with radii ${this.radiusX} and ${this.radiusY}`}area(){return Math.PI*this.radiusX*this.radiusY}},n=class extends t{radius;constructor(e){super(e,e),this.radius=e}get description(){return`Circle with radius ${this.radius}`}},r=class extends e{length;constructor(e){super(),this.length=e}get description(){return`Line of length ${this.length}`}},i=class extends e{width;height;constructor(e,t){super(),this.width=e,this.height=t}get description(){return`Rectangle ${this.width} by ${this.height}`}area(){return this.width*this.height}},a=class extends i{side;constructor(e){super(e,e),this.side=e}get description(){return`Square with side ${this.side}`}},o=document.querySelector(`#addRectangleButton`),s=document.querySelector(`#addSquareButton`),c=document.querySelector(`#addEllipseButton`),l=document.querySelector(`#addCircleButton`),u=document.querySelector(`#addLineButton`),d=document.querySelector(`#shapesList`),f=document.querySelector(`#totalArea`);if(!o||!s||!c||!l||!u||!d||!f)throw Error(`An element is missing in index.html`);var p=[],m=()=>Math.floor(Math.random()*100)+1,h=()=>{d.replaceChildren();let e=0;for(let t of p){let n=document.createElement(`li`);n.textContent=`${t.description}: area ${t.area().toFixed(2)}`,d.append(n),e+=t.area()}f.textContent=e.toFixed(2)};o.addEventListener(`click`,()=>{p.push(new i(m(),m())),h()}),s.addEventListener(`click`,()=>{p.push(new a(m())),h()}),c.addEventListener(`click`,()=>{p.push(new t(m(),m())),h()}),l.addEventListener(`click`,()=>{p.push(new n(m())),h()}),u.addEventListener(`click`,()=>{p.push(new r(m())),h()});</script></body>
+</html>

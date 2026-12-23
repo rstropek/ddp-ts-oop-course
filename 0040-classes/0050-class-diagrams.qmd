@@ -119,7 +119,7 @@ object owns the list of fish and runs the animation loop.
 Before any of that turns into a file, it turns into this:
 
 ![The aquarium as five classes. `Fish` does everything the kinds share, and
-`FishManager` never mentions a kind by name.](aquarium-diagram.svg){width=700}
+`FishManager` never mentions a kind by name.](aquarium-diagram.svg){width=640}
 
 Read the picture once and you know the program. `Fish` is abstract, so a
 plain fish never exists. `step` is the only public method, so `FishManager`
@@ -201,92 +201,250 @@ your head. Placing something by hand comes back in every game you write.
 
 ## Exercise: the aquarium {#sec-class-diagrams-exercise}
 
-Build the program from the diagram above, and design a fish of your own
-before you type a line.
+::: {.content-visible when-format="html"}
+This is the aquarium you are going to build. Click each button a few times.
+
+{{< demo aquarium title="The finished aquarium, running" height="36rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the aquarium you are going to build. The online book has a running version
+you can click.
+:::
+
+**Draw it yourself.** Cover the diagram in @sec-class-diagrams-aquarium. Draw it from
+the five sentences that describe the program, on paper or in the mermaid live editor.
+Then add a fourth kind of fish, for example one that swims in a circle, or one that
+gets faster the further right it is. For each member, decide whether it belongs in
+`Fish` or in a subclass. Then compare your drawing with the diagram. If you put a
+member in a different box, be ready to say why it fits better there. Keep your drawing
+for round 7.
+
+![The finished aquarium. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/aquarium-map.png){fig-alt="The finished aquarium with badges. A, B, and C mark the buttons 'Add horizontal fish', 'Add criss-cross fish', and 'Add sinus fish'. D marks the aquarium, a photo with corals and plants. 1 marks a clownfish, labeled Show a fish. 2 marks an arrow in front of it, labeled Let it swim. 3 marks a blue fish at the right wall that now swims to the left, labeled Turn at the wall. 4 marks button A, labeled Add fish with a button. 5 marks a yellow fish that swims diagonally down and up again, labeled Turn at all four walls. 6 marks a green fish that swims up and down in waves, labeled Swim in waves. 7 marks an empty place for a fourth button, labeled Your own kind."}
+
+**Letters are already there.** The `index.html` you copy brings the buttons
+[A]{.mark-given} `#addHorizontal`, [B]{.mark-given} `#addCrissCross`, and
+[C]{.mark-given} `#addSinus`, and the empty `div` [D]{.mark-given} `#aquarium`, which
+gets its size and photo from the stylesheet.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
 {{< exercise aquarium >}}
 
-1. **Draw it yourself.** Cover the aquarium picture above and draw the
-   diagram from the five sentences that describe the program, on paper or in
-   the mermaid live editor. Then add a fourth kind of fish of your own: one
-   that swims in a circle, one that gets faster the further right it goes.
-   For every member you write down, decide whether it belongs in `Fish` or in
-   one kind. Then uncover the picture and compare. Expected result: the same
-   members in the same boxes, or a reason why yours sit in better places.
+**Get connected.** Create `src/fish.ts`:
 
-2. **Look at what you copied.** `index.html` holds a heading, three buttons,
-   and an empty `<div id="aquarium">`. `src/styles.css` gives that `div` its
-   size and the background photo. Neither file needs a change yet.
+```ts
+export abstract class Fish {
+  // Your fields go here.
 
-3. **Two declarations from the research box.** In `src/styles.css`, add the
-   one declaration to `#aquarium` that makes it the box a fish's coordinates
-   count from. Then add a rule for `.fish` with the one declaration that lets
-   an image sit at a `left` and a `top` of its own.
+  constructor() {
+    // This code runs once for every fish.
+  }
 
-4. **The base class.** Create `src/fish.ts` with `export abstract class Fish`
-   and the members from the `Fish` box:
+  // Your methods go here.
+}
+```
 
-   * The fields are the ones in the box, with their types. `width` and
-     `height` start at 0 and `loaded` starts at `false`.
-   * The constructor takes the aquarium element, the picture URL, `x`, `y`,
-     `speedX`, and `speedY`. The four numbers are plain `protected` fields
-     that the constructor body assigns; only the aquarium element becomes a
-     `protected` field through a parameter property.
-   * Still in the constructor, create an `<img>` with `createElement`, add
-     the class `fish` to it, give it an `alt` text, and register a listener
-     for the event from the research box. Inside that listener, set `width`
-     and `height` to a third of the natural size, write both into
-     `style.width` and `style.height` so the picture shrinks with them, and
-     set `loaded` to `true`. Set `src` after the listener, and `append` the
-     image to the aquarium.
-   * `step(delta)` is public. While `loaded` is `false` it returns at once.
-     Otherwise it calls `update(delta)`, then `keepInside()`, then `draw()`.
-   * `update` is `protected abstract update(delta: number): void;` and has no
-     body here.
-   * `keepInside()` is protected. Read the aquarium's width with
-     `this.aquarium.getBoundingClientRect().width`. When `x` is below 0, or
-     when `x` plus the fish's width is past that edge, put the fish exactly
-     on the edge and flip the sign of `speedX`.
-   * `draw()` is private. Write `${this.x}px` into `style.left` and the same
-     for `top`, and set `style.transform` to `scaleX(-1)` while `speedX` is
-     negative and to `scaleX(1)` otherwise.
+Create `src/horizontal-fish.ts`:
 
-5. **The three kinds.** Create `src/horizontal-fish.ts`,
-   `src/criss-cross-fish.ts`, and `src/sinus-fish.ts`, one class per file,
-   each one `extends Fish` and each one with its own `update`. Speeds are
-   pixels per second, so every movement is a speed times `delta`.
-   `HorizontalFish` moves `x` only. `CrissCrossFish` moves `x` and `y`, and
-   it also overrides `keepInside`: call `super.keepInside()` first, then do
-   the same thing for the top and the bottom edge. `SinusFish` adds `baseY`
-   and `time`, takes only one speed in its constructor and passes 0 as
-   `speedY` to `super`, adds `delta` to `time` on every frame, and computes
-   `y` from `baseY` and `Math.sin`, with the expression from the research
-   box. Multiply `time` by 2 before it goes into `Math.sin`, and one wave
-   takes about three seconds.
+```ts
+import { Fish } from './fish';
 
-6. **The manager.** Create `src/fish-manager.ts` with the class printed
-   above.
+export class HorizontalFish extends Fish {}
+```
 
-7. **Wire the page.** Replace `src/index.ts`. Import the stylesheet, import
-   the six pictures from `/assets/fish1.png` to `/assets/fish6.png`, and
-   import your four classes. Look up the `div` and the three buttons with
-   `querySelector<...>` and one `if` that throws. Create one `FishManager`.
-   Each button adds a fish of its kind: a random one of the six pictures, a
-   start height between 20 and 320, and a speed between 40 and 100 pixels
-   per second that is negative half of the time. Call `manager.start()` on
-   the last line. Then run `npm start`.
+Create `src/fish-manager.ts`, and copy the class `FishManager` from
+@sec-class-diagrams-aquarium into it. Replace everything in `src/index.ts` with this:
 
-   Expected result: each click drops a fish into the photo, it swims, it
-   turns around at the wall, and its picture faces the way it swims. If the
-   fish line up in a row in the top left corner and never move, step 3 is
-   missing.
+```ts
+import './styles.css';
+import fish1Url from '/assets/fish1.png';
+import { FishManager } from './fish-manager';
+import { HorizontalFish } from './horizontal-fish';
 
-8. **Your own kind.** Add the fish you designed in step 1: a new file, a
-   fourth button in `index.html`, and one more listener in `src/index.ts`.
-   Expected result: your diagram from step 1 and your `src` folder now say
-   the same thing.
+// Your lookups go here.
 
-9. Run `npm run verify` and fix what it reports.
+const manager = new FishManager();
+
+manager.start();
+```
+
+Look up [A]{.mark-given}, [B]{.mark-given}, and [C]{.mark-given}
+(`HTMLButtonElement`) and [D]{.mark-given} (`HTMLDivElement`), with one `if` that throws
+an error. `manager.start();` stays the last line of the file.
+
+Run `npm start`. You are ready when you see the photo and the three buttons, and no
+error from `index.ts` in the console. VS Code reports the missing `step` and unused names
+until a later round adds or uses them.
+
+### [1]{.mark-todo} Show a fish {#sec-class-diagrams-show .unnumbered}
+
+![](images/aquarium-round1.png){fig-alt="Before: the aquarium without fish. After: a clownfish near the left wall."}
+
+**From the diagram.** For the nine fields, `step`, and `draw` in `Fish`, use each
+sign to decide which keyword, if any, to write.
+
+**Code you need.**
+
+* In `src/styles.css`, add the two declarations from research question 1: the one for the
+  `div` in the rule `#aquarium`, the one for the image in a new rule `.fish`.
+* Write the fields. `width` and `height` start at 0, `loaded` at `false`.
+* The constructor takes the aquarium element, the picture URL, `x`, `y`, `speedX`, and
+  `speedY`, in this order. Use a parameter property only for the aquarium element. The
+  constructor body assigns the four numbers to their fields.
+* Then the constructor creates the image, in this order:
+  1. Create an `<img>` with `createElement` and store it in `element`. Add the class
+     `fish` and an `alt` text.
+  2. Add a listener for the event from research question 2, as an arrow function. It sets
+     `width` and `height` to a third of the natural size, writes both with `px` into
+     `style.width` and `style.height`, and sets `loaded` to `true`.
+  3. Set `src`, and `append` the image to the aquarium.
+* `step` returns at once while `loaded` is `false`. Otherwise it calls `draw`.
+* `draw` writes `${this.x}px` into `style.left`, and `y` into `style.top` in the same way.
+
+In `src/index.ts`, add your first fish directly before `manager.start();`:
+
+```ts
+manager.add(new HorizontalFish(aquarium, fish1Url, 40, 180, 200, 0));
+```
+
+**Try it.** A clownfish is near the left wall of the photo. It does not move yet.
+
+::: {.hint title="Round 1: The fish is in the wrong place"}
+If the fish is in the top left corner of the photo, the browser ignores its `left` and
+`top`. Check the rule `.fish`. If the fish is too far left and too far up, maybe even
+outside the photo, its coordinates count from the corner of the page. Check the rule
+`#aquarium`.
+:::
+
+::: {.hint title="Round 1: I see no fish, or a very big one"}
+Put `console.log(this.width);` into the last line of the listener. If the console shows
+nothing, check the name of the event and whether you set `src`. If the console shows 105,
+the size is correct, so check that you write it into `style.width` with `px`, and that
+you `append` the image.
+:::
+
+### [2]{.mark-todo} Let it swim {#sec-class-diagrams-swim .unnumbered}
+
+![](images/aquarium-round2.png){fig-alt="Before: the clownfish near the left wall. After: the fish has crossed the aquarium in a straight line, and half of it has disappeared through the right wall."}
+
+**From the diagram.** `update` in `Fish` and in `HorizontalFish`.
+
+**Code you need.**
+
+* In `Fish`, add `protected abstract update(delta: number): void;`.
+* In `HorizontalFish`, write an `update` that changes only `x`. Speeds are pixels per
+  second, so every movement is a speed times `delta`. The class needs no constructor.
+* In `step`, call `update(delta)` before `draw`.
+
+**Try it.** The fish swims to the right and disappears through the wall after about four
+seconds.
+
+### [3]{.mark-todo} Turn at the wall {#sec-class-diagrams-wall .unnumbered}
+
+![](images/aquarium-round3.png){fig-alt="Before: half of the clownfish has disappeared through the right wall. After: the fish has turned around at the right wall. It swims to the left, and its picture faces left."}
+
+**From the diagram.** `keepInside` in `Fish`.
+
+**Code you need.**
+
+* `this.aquarium.getBoundingClientRect().width` is the width of the aquarium. In
+  `keepInside`, check whether `x` is below 0 or `x` plus the width of the fish exceeds
+  the aquarium width. If so, put the fish exactly at the wall it passed and change
+  the sign of `speedX`.
+* In `draw`, set `style.transform` to `scaleX(-1)` while `speedX` is negative, and to
+  `scaleX(1)` otherwise. New: `scaleX(-1)` exchanges left and right in the picture.
+* After the check of `loaded`, `step` now calls `update(delta)`, then `keepInside()`, and
+  then `draw()`.
+
+**Try it.** The fish turns around at both walls, and its picture always faces the way it
+swims.
+
+::: {.hint title="Round 3: The fish turns too late at the right wall"}
+`x` is the left edge of the fish. When `x` reaches the wall, the whole fish is already
+outside. Add the width of the fish before you compare. When the fish is exactly at the
+right wall, `x` is the width of the aquarium minus the width of the fish.
+:::
+
+### [4]{.mark-todo} Add fish with a button {#sec-class-diagrams-button .unnumbered}
+
+![](images/aquarium-round4.png){fig-alt="Before: one clownfish, and the mouse pointer is on the button 'Add horizontal fish'. After: a second fish with a different picture is lower in the aquarium and faces left."}
+
+**Code you need.**
+
+* In `src/index.ts`, delete the line `manager.add(...)` from round 1. From now on,
+  every fish comes from a click.
+* Import `/assets/fish2.png` to `/assets/fish6.png`, and put all six URLs into an array.
+* Write helpers with `Math.random()` for a random picture, a random number between two
+  limits, and a random speed. The speed is between 40 and 100 pixels per second, and it
+  is negative half of the time. For TypeScript, the URL of the picture can be
+  `undefined`. In this case, return `fish1Url`.
+* Add a click listener to [A]{.mark-given} that adds a new `HorizontalFish` to the
+  manager. Choose `x` at random between 20 and 660 and `y` at random between 20 and 320.
+  Set `speedY` to 0.
+
+**Try it.** Click the button ten times. About half the fish start swimming to the left.
+
+### [5]{.mark-todo} Turn at all four walls {#sec-class-diagrams-criss-cross .unnumbered}
+
+![](images/aquarium-round5.png){fig-alt="Before: the mouse pointer is on the button 'Add criss-cross fish'. After: a yellow fish has swum diagonally down to the bottom, has turned there, and swims diagonally up."}
+
+**From the diagram.** The box `CrissCrossFish`, in a new file `src/criss-cross-fish.ts`.
+
+**Code you need.**
+
+* `update` changes `x` and `y`.
+* `keepInside` calls `super.keepInside()` first. Then it checks the top and bottom walls
+  the same way, using `y`, `speedY`, and the heights of the fish and the aquarium.
+* Add a click listener to [B]{.mark-given}, as in round 4. `speedY` is a random speed too.
+
+**Try it.** The new fish swims diagonally and turns at all four walls.
+
+### [6]{.mark-todo} Swim in waves {#sec-class-diagrams-sinus .unnumbered}
+
+![](images/aquarium-round6.png){fig-alt="Before: the mouse pointer is on the button 'Add sinus fish'. After: a green fish swims to the right and up and down in regular waves."}
+
+**From the diagram.** The box `SinusFish`, in a new file `src/sinus-fish.ts`.
+
+**Code you need.**
+
+* The constructor takes only one speed, `speedX`, and passes 0 as `speedY` to `super`.
+  Then it sets `baseY` to `y` and `time` to 0.
+* `update` changes `x` as in `HorizontalFish` and adds `delta` to `time`. Then it computes
+  `y` with your expression from research question 3. Use `baseY` in place of 200, and
+  `this.time * 2` as the argument of `Math.sin`.
+* Add a click listener to [C]{.mark-given}, as in round 4. Here `y` is a random number
+  between 60 and 280, so the waves fit into the photo.
+
+**Try it.** The new fish swims in waves, and one wave takes about three seconds.
+
+::: {.hint title="Round 6: The fish disappears at the top or at the bottom"}
+The expression gives you the new vertical position, not a change in position.
+Assign the result to `this.y` with `=`, not with `+=`.
+:::
+
+### [7]{.mark-todo} Your own kind {#sec-class-diagrams-own .unnumbered}
+
+**Code you need.** Write the class of the fish you designed, in a new file. Add a fourth
+button to `#controls` in `index.html`, look it up in `src/index.ts`, and give it a click
+listener.
+
+**Try it.** Click your button and watch your fish for a minute. Then compare your drawing
+with your `src` folder. Both have the same classes with the same members.
+
+::: {.hint title="Round 7: How does a fish swim in a circle?"}
+`SinusFish` swims up and down around a fixed `y` value. A circle has a center that never
+changes, so your fish needs fields for the center and for the time. Start it so far from
+the walls that the whole circle fits into the photo. Search for "point on
+a circle", or look at the corners of your hexagon in the beehive.
+:::
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify, run
+`npm run verify`, and fix what it reports.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-class-diagrams-quiz}
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friendship bracelet editor</title>
+  <style>body{color:#222;background-color:#e8d0f0;flex-direction:column;align-items:stretch;gap:1rem;max-width:26rem;margin:2rem auto;font-family:system-ui,sans-serif;display:flex}h1{text-align:center;font-size:1.5rem}#preview{background-color:#d4f0d4;border:2px solid #999;border-radius:8px;justify-content:center;align-items:center;min-height:7rem;padding:1.25rem;display:flex}#bracelet{align-items:center;gap:4px;min-height:50px;padding:0 30px;display:flex;position:relative}#bracelet:before{content:"";background-color:#c8a0d0;height:4px;position:absolute;top:50%;left:0;right:0;transform:translateY(-50%)}.cube{background-color:#f0eef8;border:2px solid #555;border-radius:4px;justify-content:center;align-items:center;width:40px;height:40px;font-size:18px;font-weight:700;display:flex;position:relative}.bead{border:2px solid #999;border-radius:50%;width:22px;height:22px;position:relative}#message{text-align:center;color:#c00;min-height:1.5rem;margin:0;font-weight:700}.grid{background-color:#fff;border:2px solid #999;border-radius:4px;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px;display:grid}.grid button{cursor:pointer;background-color:#f8f8f8;border:2px solid #555;border-radius:4px;height:40px;font-size:1rem;font-weight:700}.grid button:hover{background-color:#ddd}.color-row{background-color:#fff;border:2px solid #999;border-radius:4px;justify-content:center;gap:4px;padding:8px;display:flex}.color-row button{cursor:pointer;border:2px solid #999;border-radius:50%;width:32px;height:32px;transition:transform .1s}.color-row button:hover{transform:scale(1.15)}.undo-button{cursor:pointer;background-color:#f0c8c8;border:2px solid #999;border-radius:4px;padding:.6rem 1.5rem;font-size:1rem;font-weight:700}.undo-button:hover{background-color:#e0a0a0}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Friendship bracelet editor</h1>
+
+    <div id="preview">
+      <!-- The Bracelet class fills this element with cubes and beads. -->
+      <div id="bracelet"></div>
+    </div>
+
+    <p id="message"></p>
+
+    <!-- One button per letter, created in src/index.ts. -->
+    <div id="letterGrid" class="grid"></div>
+
+    <!-- One round button per spacer color, created in src/index.ts. -->
+    <div id="colorRow" class="color-row"></div>
+
+    <button type="button" id="undoButton" class="undo-button">Remove last</button>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=class{},t=class extends e{letter;constructor(e){super(),this.letter=e}render(){let e=document.createElement(`div`);return e.classList.add(`cube`),e.textContent=this.letter,e}},n=class extends Error{constructor(e){super(e),this.name=`RuleError`}},r=class extends e{color;constructor(e){super(),this.color=e}render(){let e=document.createElement(`div`);return e.classList.add(`bead`),e.style.backgroundColor=this.color,e}},i=class{items=[];container;warnedAboutColors=!1;constructor(e){this.container=e,this.render()}addLetter(e){if(!this.isLetterDue())throw new n(`You need to add a spacer bead next!`);this.items.push(new t(e)),this.render()}addSpacer(e){if(this.isLetterDue())throw new n(`You need to add a letter cube next!`);let t=this.hasOtherColor(e);if(this.items.push(new r(e)),this.render(),t&&!this.warnedAboutColors)return this.warnedAboutColors=!0,`You are mixing spacer colors!`}removeLast(){this.items.pop(),this.render()}isLetterDue(){let e=this.items.at(-1);return e===void 0||e instanceof r}hasOtherColor(e){for(let t of this.items)if(t instanceof r&&t.color!==e)return!0;return!1}render(){this.container.replaceChildren();for(let e of this.items)this.container.append(e.render())}},a=[{name:`rose`,value:`#f4a0a0`},{name:`sand`,value:`#f4d4a0`},{name:`mint`,value:`#a0d4a0`},{name:`blue`,value:`#a0a0f4`},{name:`lilac`,value:`#d4a0f4`},{name:`pink`,value:`#f4a0d4`},{name:`aqua`,value:`#a0f4f4`},{name:`lime`,value:`#d4f4a0`},{name:`peach`,value:`#f4c8a0`}],o=document.querySelector(`#bracelet`),s=document.querySelector(`#message`),c=document.querySelector(`#letterGrid`),l=document.querySelector(`#colorRow`),u=document.querySelector(`#undoButton`);if(!o||!s||!c||!l||!u)throw Error(`An element is missing from index.html`);var d=new i(o),f=e=>{s.textContent=e},p=e=>{if(!(e instanceof n))throw e;f(e.message)};for(let e of`ABCDEFGHIJKLMNOPQRSTUVWXYZ♥★`){let t=document.createElement(`button`);t.type=`button`,t.textContent=e,t.addEventListener(`click`,()=>{try{d.addLetter(e),f(``)}catch(e){p(e)}}),c.append(t)}for(let e of a){let t=document.createElement(`button`);t.type=`button`,t.style.backgroundColor=e.value,t.setAttribute(`aria-label`,e.name),t.addEventListener(`click`,()=>{try{let t=d.addSpacer(e.value);f(``),t!==void 0&&f(t)}catch(e){p(e)}}),l.append(t)}u.addEventListener(`click`,()=>{d.removeLast(),f(``)});</script></body>
+</html>

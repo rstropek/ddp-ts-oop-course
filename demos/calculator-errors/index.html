@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+  <style>body{max-width:24rem;margin:2rem auto;font-family:system-ui,sans-serif}label{width:8rem;display:inline-block}#result{font-weight:700}.error{color:#b22222}#demoConsole{box-sizing:border-box;background:#eceef1;border-radius:6px;min-height:4.5rem;max-height:9rem;padding:.5rem .75rem;overflow:auto}#demoConsole span{color:#444;font-size:.875rem}#demoConsole code{color:#8f1d14;background:#fbe3e1;margin-top:.25rem;padding:.25rem .5rem;display:block}#result,#error{min-height:1.3em}h1{margin:.5rem 0 1rem}p{margin:.75rem 0}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Calculator</h1>
+
+    <p>
+      <label for="leftNumber">First number</label>
+      <input id="leftNumber" type="text">
+    </p>
+
+    <p>
+      <label for="operator">Operation</label>
+      <select id="operator">
+        <option value="+">+</option>
+        <option value="-">-</option>
+        <option value="*">*</option>
+        <option value="/">/</option>
+        <option value="%">%</option>
+        <option value="^">^</option>
+      </select>
+    </p>
+
+    <p>
+      <label for="rightNumber">Second number</label>
+      <input id="rightNumber" type="text">
+    </p>
+
+    <button id="calculateButton" type="button">Calculate</button>
+
+    <p id="result"></p>
+    <p id="error" class="error"></p>
+
+    <!-- Only in the demo: a box that repeats what console.error writes. -->
+    <div id="demoConsole"><span>Console</span></div>
+    <script>
+      const writeError = console.error;
+      console.error = (...values) => {
+        writeError(...values);
+        const line = document.createElement('code');
+        line.textContent = values.join(' ');
+        document.querySelector('#demoConsole').append(line);
+      };
+    </script>
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=class extends Error{constructor(e){super(e),this.name=`ValidationError`}},t=class{calculate(t,n,r){if(Number.isNaN(t)||Number.isNaN(n))throw new e(`Please type a number into both fields.`);if((r===`/`||r===`%`)&&n===0)throw new e(`You cannot divide by zero.`);let i;switch(r){case`+`:i=t+n;break;case`-`:i=t-n;break;case`*`:i=t*n;break;case`/`:i=t/n;break;case`%`:i=t%n;break;default:throw Error(`Unknown operator: ${r}`)}return i}},n=document.querySelector(`#leftNumber`),r=document.querySelector(`#operator`),i=document.querySelector(`#rightNumber`),a=document.querySelector(`#calculateButton`),o=document.querySelector(`#result`),s=document.querySelector(`#error`);if(!n||!r||!i||!a||!o||!s)throw Error(`The calculator page is missing an element`);var c=new t;a.addEventListener(`click`,()=>{a.disabled=!0;try{if(n.value===``||i.value===``){s.textContent=`Please fill in both fields.`,o.textContent=``;return}let e=Number(n.value),t=Number(i.value),a=r.value;o.textContent=`${e} ${a} ${t} = ${c.calculate(e,t,a)}`,s.textContent=``}catch(t){o.textContent=``,t instanceof e?s.textContent=t.message:t instanceof Error&&(s.textContent=`Something went wrong. Look in the console.`,console.error(t))}finally{a.disabled=!1}});</script></body>
+</html>

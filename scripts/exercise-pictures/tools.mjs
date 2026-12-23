@@ -1,7 +1,7 @@
 // Shared tools for the pictures of the exercises in rounds. One script per
 // exercise sits next to this file and starts with
 //
-//   const { open, annotate, state, pair, drawing, save, close } =
+//   const { open, annotate, state, pair, drawing, terminal, save, close } =
 //     await pictures({ demo: 'todo-list', part: '0020-dom' });
 //
 // All pictures land in <part>/images/<demo>-<name>.png. An exercise without a
@@ -122,5 +122,36 @@ export async function pictures({ demo, part, page: file }) {
     await save(page, name);
   }
 
-  return { open, annotate, state, pair, drawing, save, close };
+  // A terminal with marks, for recorded output (never from memory). Record it in a
+  // real terminal: without one, Vitest leaves out the list of green tests. `text` is
+  // HTML with the colors as <i> classes: g green, r red, y yellow, b blue, c cyan,
+  // d gray, dim, bold, fail (white on red). Each mark: { from, to, left, right, badge,
+  // label }, `from` and `to` as line numbers counted from 0, `left` and `right` as the
+  // edges of its frame.
+  async function terminal(name, width, terminalWidth, text, marks) {
+    const LINE = 24; // height of a line
+    const PAD = 10; // space above the first line
+    const lines = text.split('\n');
+    const height = lines.length * LINE + 2 * PAD;
+    const drawn = marks.map(({ from, to = from, left, right, badge, label }) => {
+      const given = /[A-Z]/.test(badge);
+      const color = given ? BLUE : ORANGE;
+      const top = PAD + from * LINE;
+      const boxHeight = (to - from + 1) * LINE;
+      const middle = top + boxHeight / 2;
+      return `<div class="frame" style="top:${top + 1}px;height:${boxHeight - 2}px;left:${left}px;width:${right - left}px;border:2px ${given ? 'solid #6fb1ff' : 'dashed #ff9d5c'}"></div>
+        <div class="line" style="top:${middle - 1}px;left:${right}px;width:${terminalWidth - right}px;background:${given ? '#6fb1ff' : '#ff9d5c'}"></div>
+        <div class="line" style="top:${middle - 1}px;left:${terminalWidth}px;width:26px;background:${color}"></div>
+        <div class="mark" style="top:${middle - 11}px;left:${terminalWidth + 22}px;color:${color}"><b style="background:${color};border-radius:${given ? 4 : 11}px">${badge}</b>${label}</div>`;
+    });
+    return drawing(name, width, height, `<style>*{box-sizing:border-box}body{margin:0;position:relative}
+      pre{margin:0;width:${terminalWidth}px;height:${height}px;padding:${PAD}px 12px;background:#1b1d21;color:#e8e8e8;border-radius:8px;font:15px/${LINE}px monospace}
+      i{font-style:normal}.g{color:#5fd068}.r{color:#ff7b72}.y{color:#e5c05c}.b{color:#7ab4ff}.c{color:#56c8d8}.d{color:#a3a8b0}.dim{opacity:.8}.bold{font-weight:700}
+      .fail{background:#c93c37;color:#fff}.frame,.line,.mark{position:absolute}.frame{border-radius:5px}.line{height:2px}
+      .mark{display:flex;align-items:center;gap:8px;font:600 15px system-ui;white-space:nowrap}
+      .mark b{width:22px;height:22px;color:#fff;text-align:center;font:700 14px/22px system-ui}</style>
+      <pre>${text}</pre>${drawn.join('')}`);
+  }
+
+  return { open, annotate, state, pair, drawing, terminal, save, close };
 }

@@ -24,8 +24,9 @@ the audience and the research-box contract, and this guide owns the form.
 | Exercise | Form |
 | --- | --- |
 | Builds a page, a drawing, or an app | Rounds, all parts below |
-| Builds classes | Rounds, plus a class diagram (skill `svgbob`) in place of prose that lists fields and methods. Names, signatures, and field types stay exactly as they were |
-| Writes tests | A table of rules with an example and the expected result, and a picture of the red and the green run |
+| Builds classes | Rounds, plus an overview picture of the class and **New in the class.** in every round (see "Classes"). Model: `#sec-classes-exercise` |
+| Writes tests | Rounds of two or three tests, each with a table of rules (see "Tests"). Model: `#sec-vitest-exercise-bracelet` |
+| Puts a tested class on the page | Rounds. Round 1 draws the structure and fills it with temporary calls in code; each later round adds one render helper. Same data as the chapter's diagrams. Model: `#sec-linked-list-exercise` |
 | Walks through a tool or a process (git, the starter, an agent) | Numbered steps stay, because their order is the content. Add a picture of the end state |
 
 ## The parts, in order
@@ -63,6 +64,36 @@ Leave a part out when the exercise has nothing for it. When finding out what
 happens is the point of the exercise (`innerHTML` against `textContent`), let the
 student find out: no demo and no picture of the result, and a "Try it" that asks
 what they see.
+
+## Classes
+
+* **Print the skeleton** in "Get connected": the empty class, the constructor, and the
+  line that creates the object.
+* **The overview picture** comes after "Numbers are your job": the class as a box with
+  its fields and methods in TypeScript notation, and next to every member the number of
+  the round that adds it. Make it with `drawing()`. `+`, `-`, and `#` appear from 4.5 on.
+* **New in the class.** repeats every new member in the text of its round, with the full
+  signature and one sentence on what it does or returns, seen from outside. Names,
+  signatures, and field types stay exactly as they were.
+* A field arrives in the round that first needs it. Say that the constructor sets it,
+  because TypeScript does not look into other methods.
+* **A method that grows over several rounds** gets its full order printed as a numbered
+  list in its last round.
+* When an end state is rare (a draw after 42 clicks), find a constant that makes it quick
+  to reach.
+
+## Tests
+
+* **Get ready.** takes the place of "Get connected" and says which tests in the file stay
+  and which go, because the counts depend on it. "The app runs after every round"
+  becomes "you run the tests after every round".
+* **One table per round**: the name for the `it`, the calls in their order, the expected
+  result. "Try it" is the number of passed tests.
+* **Break a rule** is the last round: one quoted line to turn into a comment, the red run
+  as a picture with letters on what to read, and the line back in. Its failure message
+  names no matcher from the research box.
+* There is no demo. The map is the green run. `terminal()` in `tools.mjs` draws recorded
+  output.
 
 ## Rules
 
@@ -139,6 +170,11 @@ what they see.
 6. **Audit.** Run the three greps from `student-technical-writing`, count the
    words, and render the chapter as HTML and PDF, in a copy of the repo while
    others are working in it.
+7. **Check the traps of the PDF.** `grep -nE '^\s*\(?@[a-zA-Z0-9_-]+[.)]' */*.qmd`
+   returns nothing: Pandoc reads a line that starts with `@sec-x.` or `(@sec-x)` as a
+   list number, and then every link to that section in the PDF prints only a number.
+   Part of a JSON file goes into a `js` fence, because a `json` fence prints it red.
+   A new symbol or emoji needs an entry in `pdf-compact.tex` or `emoji-pdf.lua`.
 
 You own the exercise's section, its demo, its pictures, and its picture script.
 Other chapters, `tools.mjs`, `_extensions/`, and `AGENTS.md` are shared: when

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel reimbursement</title>
+  <style>body{max-width:32rem;margin:2rem auto;font-family:system-ui,sans-serif}label{width:9rem;display:inline-block}input{padding:.4rem;font-size:1rem}#buttons{flex-wrap:wrap;gap:.5rem;display:flex}button{cursor:pointer;padding:.5rem .75rem;font-size:1rem}#travelList{padding-left:1.25rem}#travelList li{margin:.25rem 0}#total{border-top:1px solid #d3d3d3;padding-top:.75rem;font-size:1.25rem;font-weight:700}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Travel reimbursement</h1>
+
+    <p>
+      <label for="distanceInput">Distance in km</label>
+      <input id="distanceInput" type="number" min="0" step="0.25" value="10">
+    </p>
+
+    <p id="buttons">
+      <button id="carButton" type="button">Car</button>
+      <button id="carOneButton" type="button">Car, 1 extra passenger</button>
+      <button id="carTwoButton" type="button">Car, 2 extra passengers</button>
+      <button id="motorcycleButton" type="button">Motorcycle</button>
+      <button id="bicycleButton" type="button">Bicycle</button>
+      <button id="walkButton" type="button">Walk</button>
+    </p>
+
+    <ul id="travelList"></ul>
+
+    <p id="total">Total reimbursement: <span id="totalReimbursement">0.00</span> &euro;</p>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=class{distance;constructor(e){this.distance=e}summary(){return`${this.description}, ${this.distance.toFixed(2)} km: ${this.reimbursement().toFixed(2)} €`}},t=class extends e{get description(){return`Motorcycle`}reimbursement(){return this.distance*.25}},n=class extends t{get description(){return`Bicycle`}reimbursement(){return this.distance<=1?0:super.reimbursement()}},r=class extends e{passengers;constructor(e,t){super(e),this.passengers=t}get description(){return this.passengers===0?`Car`:this.passengers===1?`Car with 1 additional passenger`:`Car with ${this.passengers} additional passengers`}reimbursement(){return this.distance*.5+this.passengers*.15}},i=class extends e{get description(){return`Walk`}reimbursement(){return this.distance<=1?0:this.distance*.38}},a=document.querySelector(`#distanceInput`),o=document.querySelector(`#carButton`),s=document.querySelector(`#carOneButton`),c=document.querySelector(`#carTwoButton`),l=document.querySelector(`#motorcycleButton`),u=document.querySelector(`#bicycleButton`),d=document.querySelector(`#walkButton`),f=document.querySelector(`#travelList`),p=document.querySelector(`#totalReimbursement`);if(!a||!o||!s||!c||!l||!u||!d||!f||!p)throw Error(`An element is missing in index.html`);var m=[],h=()=>{f.replaceChildren();let e=0;for(let t of m){let n=document.createElement(`li`);n.textContent=t.summary(),f.append(n),e+=t.reimbursement()}p.textContent=e.toFixed(2)},g=()=>Number.isNaN(a.valueAsNumber)||a.valueAsNumber<0;o.addEventListener(`click`,()=>{g()||(m.push(new r(a.valueAsNumber,0)),h())}),s.addEventListener(`click`,()=>{g()||(m.push(new r(a.valueAsNumber,1)),h())}),c.addEventListener(`click`,()=>{g()||(m.push(new r(a.valueAsNumber,2)),h())}),l.addEventListener(`click`,()=>{g()||(m.push(new t(a.valueAsNumber)),h())}),u.addEventListener(`click`,()=>{g()||(m.push(new n(a.valueAsNumber)),h())}),d.addEventListener(`click`,()=>{g()||(m.push(new i(a.valueAsNumber)),h())});</script></body>
+</html>

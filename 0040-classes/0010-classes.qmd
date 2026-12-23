@@ -10,8 +10,8 @@ says so. A class says so. Type the small version and watch what moves.
 
 The coding buddy changes with the part as well. The Part 4 buddy writes
 classes, which the SVG buddy refused to touch, so swap its key into
-`~/.pi/agent/auth.json` before you ask it for anything
-(@sec-buddy-setup-new-part).
+`~/.pi/agent/auth.json` before you ask it for
+anything (@sec-buddy-setup-new-part).
 
 {{< coding coding-buddy-classes >}}
 
@@ -219,9 +219,9 @@ otherwise.
 1. `Array.from({ length: 7 }, () => 'empty')` gives you an array. What is the
    second argument for, and what is in the array afterwards?
 2. Compare `new Array(6).fill([])` with `Array.from({ length: 6 }, () => [])`.
-   One of them gives six separate inner arrays, the other gives six names for
-   one and the same array. Which is which, and what would the second one do to a
-   game board?
+   One gives you six separate inner arrays. The other gives you six names for one and
+   the same array. Which is which? What would six names for the same array do to a game
+   board?
 3. Which CSS property turns a square box into a circle, and which one keeps a
    grid cell exactly as tall as it is wide without naming a pixel size?
 
@@ -231,117 +231,323 @@ to you.
 
 ## Exercise: Connect Four {#sec-classes-exercise}
 
-Two players drop discs into a board of seven columns and six rows, and a disc
-falls to the lowest free cell of its column. Four discs of one color in a row, a
-column, or a diagonal win the game, and a full board with no such line is a
-draw. One class holds the board, the rules, and the buttons on screen.
+Two players drop discs into a board of seven columns and six rows, and a disc falls to
+the lowest free cell of its column. Four discs of one color next to each other, in a
+row, a column, or a diagonal, win the game. A full board without such a line is a
+draw.
+
+::: {.content-visible when-format="html"}
+This is the game you are going to build. Try to win with a diagonal.
+
+{{< demo connect-four title="The finished Connect Four, running" height="41rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the game you are going to build. The online book has a running version
+you can click.
+:::
+
+![The finished game after a win. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/connect-four-map.png){fig-alt="The finished game with badges. A marks the blue board. B marks the status line below the board, which says 'Red wins!'. C marks the button 'New game'. 1 marks a white cell, labeled 42 cells, 2 the status line, labeled Say who starts, 3 a red disc in the bottom row, labeled Drop a disc, 4 a yellow disc, labeled Take turns, 5 the button, labeled Start a new game, 6 the last of four red discs on a diagonal, labeled Four in a line win, 7 the board, labeled End in a draw."}
+
+**Letters are already there.** The `index.html` you copy brings the empty board
+[A]{.mark-given} `#board`, the empty paragraph [B]{.mark-given} `#status`, and the
+button [C]{.mark-given} `#restartButton`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round. This is the finished class. Each orange number is
+the round that adds the field or method:
+
+![](images/connect-four-class.png){fig-alt="The class ConnectFourGame as a box with three parts: the class name, the fields, and the constructor with the methods. Fields: boardElement, statusElement, and cells from round 1, board and currentPlayer from round 2, gameOver from round 6, discCount from round 7. Constructor and methods: constructor and buildCells from round 1, start from round 2, cellAt, freeRowIn, paintCell, and dropDisc from round 3, switchPlayer and nameOf from round 4, countInDirection, countLine, and isWin from round 6. Every round lists the types of its new members in the text."}
 
 {{< exercise connect-four >}}
 
-The page is ready: an empty `<div id="board">`, an empty `<p id="status">`, and
-a button `restartButton`. The stylesheet lays the board out as a grid of seven
-columns on a blue background and paints a cell white, red, or yellow, and it
-leaves one job to you that step 5 names. You write `src/index.ts` from nothing.
+**Get connected.** Replace everything in `src/index.ts` with this:
 
-1. Delete both lines the template put into `src/index.ts` and start the file
-   with `import './styles.css';`. Under it go the two types
-   `type Player = 'red' | 'yellow';` and `type Cell = Player | 'empty';`, then
-   the two constants `const ROWS = 6;` and `const COLUMNS = 7;`.
-2. Open `class ConnectFourGame` and declare seven fields at the top, each with
-   its type: `board: Cell[][]`, `cells: HTMLButtonElement[][]`,
-   `currentPlayer: Player`, `gameOver: boolean`, `discCount: number`,
-   `boardElement: HTMLDivElement`, and `statusElement: HTMLParagraphElement`.
-   `board` is the game in memory and `cells` the game on screen, in the same row
-   and column order.
-3. Write the constructor, without parameters. Fetch `#board`, `#status`, and
-   `#restartButton` with `querySelector<...>`, throw one error when any of the
-   three is missing, and store the board and the status paragraph in their
-   fields. Give `board` and `cells` an empty array, `currentPlayer` the value
-   `'red'`, `gameOver` the value `false`, and `discCount` the value `0`.
-4. Write the method `buildCells(): void`. Two nested loops over `ROWS` and
-   `COLUMNS` create one `button` element per cell, set its `type` to `'button'`,
-   add the class `cell` to it, and append it to `this.boardElement`. Collect the
-   buttons of one row in an array and push that array into `this.cells`. Call
-   `this.buildCells()` at the end of the constructor, and put
-   `new ConnectFourGame();` as the last line of the file. No variable has to
-   hold that object, because everything from here on happens in its listeners.
-   Run `npm start`. Expected result: a thin blue bar, because all 42 buttons are
-   in the grid with no height yet.
-5. Give the cells their shape. Add two properties to the `.cell` rule in
-   `src/styles.css`, one that rounds a box into a circle and one that keeps each
-   cell as tall as it is wide. Expected result: 42 white discs in six rows of
-   seven on a blue board, each one turning light blue under the mouse pointer.
-6. Write `start(): void`, the method that begins a round. It fills `this.board`
-   with `ROWS` rows of `COLUMNS` cells, all `'empty'`, using `Array.from`. Write
-   the return type on both arrow functions, `Cell[]` outside and `Cell` inside,
-   so the result is a `Cell[][]` and not an array of plain strings. Then set
-   `currentPlayer` back to `'red'`, `gameOver` to `false`, and `discCount` to
-   `0`, clear the classes `red` and `yellow` off every button in `this.cells`
-   with two `for...of` loops, and put `Red starts.` into the status paragraph.
-   Call `this.start()` as the last line of the constructor. Expected result: the
-   line under the board reads `Red starts.`
-7. Write two reading helpers. `cellAt(row: number, column: number): Cell` looks
-   up `this.board[row]` and then the cell, and answers `'empty'` whenever one of
-   the two is `undefined`. Answering `'empty'` for a place outside the board is
-   a decision that pays off in step 10.
-   `freeRowIn(column: number): number` walks from `ROWS - 1` up to `0` and
-   returns the first row whose `cellAt` is `'empty'`, or `-1` for a full
-   column.
-8. Write three tiny helpers. `paintCell(row, column, player)` reaches the button
-   through `this.cells`, checking for `undefined` the way `cellAt` does, and
-   adds the player's word as a class to it. `switchPlayer()` flips
-   `currentPlayer` between the two values. `nameOf(player: Player): string`
-   returns `Red` or `Yellow` for the status line.
-9. Write `dropDisc(column: number): void`. Return right away when
-   `this.gameOver` is `true`. Ask `freeRowIn` for the row, and when it answers
-   `-1`, put `That column is full. Pick another one.` into the status paragraph
-   and return. Otherwise write `this.currentPlayer` into `this.board` at that
-   place, call `paintCell` for the same place, and add one to `discCount`.
-   Finish with `this.switchPlayer()` and a status line such as `Yellow is next.`
-   Now wire the board up: in `buildCells`, give every button a `click` listener
-   that is an arrow function calling `this.dropDisc(column)`. Expected result: a
-   click anywhere in a column drops a disc onto its lowest free cell, and the
-   colors alternate.
-10. Find a winning line with three methods.
-    `countInDirection(row, column, rowStep, columnStep, player)` starts one step
-    away from the new disc and walks on while `cellAt` keeps answering with that
-    player, counting as it goes. It needs no border check, because `cellAt`
-    answers `'empty'` outside the board. `countLine` returns `1` plus that count
-    plus the count in the opposite direction, which you get by passing
-    `-rowStep` and `-columnStep`, so it measures the whole line through the new
-    disc. `isWin(row, column, player)` returns `true` when `countLine` reaches 4
-    or more in any of the directions `(0, 1)`, `(1, 0)`, `(1, 1)`, and
-    `(1, -1)`. Those four cover all eight, because every line is measured both
-    ways.
-11. End the game. In `dropDisc`, right after counting the disc, ask `isWin`.
-    When it says yes, set `gameOver` to `true`, put a line such as `Red wins!`
-    into the status paragraph, and return. Otherwise, when `discCount` has
-    reached `ROWS * COLUMNS`, set `gameOver` to `true`, write
-    `The board is full. Nobody wins.`, and return. The player switches only
-    after those two checks. Expected result: four in a row stops the game, and
-    further clicks change nothing.
-12. Make the restart button work. In the constructor, add a `click` listener to
-    the restart button that calls `this.start()` from an arrow function.
-    Expected result: the board empties, the status line says `Red starts.`, and
-    a new game runs.
-13. Run `npm run verify` and fix what it reports.
+```ts
+import './styles.css';
 
-Two extras if you finish early. Switch the six buttons of a full column to
-`disabled` instead of writing a message about it. Count the games each player
-has won in two more fields and show both numbers next to the status line.
+const ROWS = 6;
+const COLUMNS = 7;
+
+class ConnectFourGame {
+  // Your fields go here.
+
+  constructor() {
+    // This code runs once, when the page loads.
+  }
+
+  // Your methods go here.
+}
+
+new ConnectFourGame();
+```
+
+`new ConnectFourGame();` stays the last line of the file. No variable has to hold the
+object, because after the start, the click listeners of the object do all the work.
+
+Run `npm start`. You are ready when you see a thin blue bar and the button **New
+game**, and no error from `index.ts` in the console. Until round 1, VS Code reports
+that `ROWS` and `COLUMNS` are unused and that the constructor is unnecessary.
+
+### [1]{.mark-todo} Build the board {#sec-classes-cells .unnumbered}
+
+![](images/connect-four-round1.png){fig-alt="Before: a thin blue bar and the button New game. After: a blue board with six rows of seven round white cells."}
+
+The board shows 42 round cells, and every cell is a button.
+
+**New in the class.**
+
+* `boardElement: HTMLDivElement` is [A]{.mark-given}, and
+  `statusElement: HTMLParagraphElement` is [B]{.mark-given}.
+* `cells: HTMLButtonElement[][]` holds the buttons, one inner array per row.
+* `buildCells(): void` puts 42 buttons into [A]{.mark-given}. The last line of the
+  constructor calls it.
+
+**Code you need.**
+
+* In the constructor, look up [A]{.mark-given}, [B]{.mark-given}, and
+  [C]{.mark-given} (`HTMLButtonElement`), and store each element in a `const`. One `if`
+  throws an error when any of the three elements is missing. After the `if`, store
+  [A]{.mark-given} and [B]{.mark-given} in their fields, and set `cells` to an empty
+  array.
+* In `buildCells`, write a loop over `ROWS`, and inside it a loop over `COLUMNS`. Each
+  button gets the `type` `'button'` and the class `cell`, and you append it to
+  `this.boardElement`. Also collect the buttons of a row in an array, and `push` this
+  array into `this.cells`.
+* In `src/styles.css`, add the two properties from research question 3 to the rule
+  `.cell`.
+
+**Try it.** You see six rows of seven round, white cells. A cell turns light blue under
+the mouse pointer.
+
+::: {.hint title="Round 1: I see only a blue bar"}
+If the bar is a little thicker than at the start, all 42 buttons are there, but they
+have no height, because the two CSS properties are missing. If the bar did not change,
+the buttons are not on the board. Check that `buildCells` appends them and that the
+constructor calls `buildCells`.
+:::
+
+::: {.hint title="Round 1: Type 'HTMLDivElement | null' is not assignable to type 'HTMLDivElement'"}
+Do not write the result of `querySelector` directly into a field. Store it in a `const`,
+check the `const`, and write `this.boardElement = ...` after the check. There TypeScript
+knows that the element exists.
+:::
+
+::: {.hint title="Round 1: The console says: Cannot read properties of undefined"}
+`buildCells` uses `this.boardElement` and `this.cells`, so both fields need their value
+first. Move the call of `buildCells` to the end of the constructor.
+:::
+
+### [2]{.mark-todo} Say who starts {#sec-classes-start .unnumbered}
+
+[B]{.mark-given} says `Red starts.`, and the object stores 42 empty cells. Copy these
+types to a place before the class:
+
+```ts
+type Player = 'red' | 'yellow';
+type Cell = Player | 'empty';
+```
+
+**New in the class.**
+
+* `board: Cell[][]` is the game in memory, and `cells` is the game on the screen, both
+  with the same rows and columns. Row 0 is at the top.
+* `currentPlayer: Player` says whose turn it is.
+* `start(): void` begins a game. It fills `board` with `ROWS` rows of `COLUMNS` cells, all
+  `'empty'`, sets `currentPlayer` to `'red'`, and writes `Red starts.` into
+  [B]{.mark-given}. The last line of the constructor calls it, after `buildCells`.
+
+**Code you need.**
+
+* In `start`, use `Array.from` for the rows, and inside it another `Array.from` for the
+  cells of a row. Give the outer arrow function the return type `Cell[]` and the inner
+  one the return type `Cell`, so that TypeScript accepts no other text in the board.
+* In the constructor, set `board` to an empty array and `currentPlayer` to `'red'`, before
+  the two method calls. TypeScript needs a value for every field here, even if `start`
+  sets the field again.
+
+**Try it.** The page says `Red starts.`
+
+::: {.hint title="Round 2: Property 'board' has no initializer and is not definitely assigned in the constructor"}
+TypeScript reads only the constructor and does not look into `start`. Give the field its
+value in the constructor too.
+:::
+
+### [3]{.mark-todo} Drop a disc {#sec-classes-drop .unnumbered}
+
+![](images/connect-four-round3.png){fig-alt="Before: two red discs in the third column and one in the fifth, the mouse pointer is on an empty cell near the top of the third column. After: a third red disc lies on the two discs of the third column."}
+
+A click on any cell drops a red disc to the lowest free cell of its column.
+
+**New in the class.**
+
+* `cellAt(row: number, column: number): Cell` returns what is in this cell of `board`, and
+  `'empty'` for a place outside the board. Round 6 needs this rule.
+* `freeRowIn(column: number): number` returns the row number of the free cell
+  nearest to the bottom of a column, or `-1` when the column is full.
+* `paintCell(row: number, column: number, player: Player): void` adds `player` as a
+  class to the button in this cell, and the stylesheet colors it.
+* `dropDisc(column: number): void` drops a disc of the current player.
+
+**Code you need.**
+
+* In `cellAt` and `paintCell`, check the row and then the cell for `undefined`, as `put`
+  does with `line` in @sec-classes-board.
+* In `freeRowIn`, write a loop that counts down from `ROWS - 1`, the bottom row, to 0, the
+  top row. Ask `cellAt` in every pass.
+* In `dropDisc`, first get the row from `freeRowIn`, and `return` when the row is `-1`.
+  Then write `this.currentPlayer` into the cell at this row and column in `this.board`,
+  again as in `put`. After that, call `paintCell` for the same cell.
+* In `buildCells`, add a click listener to every button. The listener is an arrow function
+  that calls `this.dropDisc(column)`.
+
+**Try it.** Click the top cell of a column six times. The column fills from the bottom to
+the top, and one more click changes nothing.
+
+::: {.hint title="Round 3: A click does nothing"}
+Put `console.log(column, row);` into `dropDisc`, after the call of `freeRowIn`. If the
+console shows nothing, the click listener is missing. If the row is always 5 but you
+see no disc, look at the constructor. The line `this.board = []` must be before
+`this.start()`. Otherwise, this line deletes the board that `start` has made.
+:::
+
+::: {.hint title="Round 3: Every new disc lands in the same cell"}
+`paintCell` changes only the button. `freeRowIn` looks at `this.board`, so `dropDisc` has
+to write the disc into `this.board` too.
+:::
+
+### [4]{.mark-todo} Take turns {#sec-classes-turns .unnumbered}
+
+![](images/connect-four-round4.png){fig-alt="Before: three discs, red, yellow, and red. The line says Yellow is next. The mouse pointer is in the fifth column. After: a yellow disc lies on the red disc of the fifth column, and the line says Red is next."}
+
+After every disc, the other player is next. A click into a full column does not end the
+turn.
+
+**New in the class.**
+
+* `switchPlayer(): void` changes `currentPlayer` to the other player.
+* `nameOf(player: Player): string` returns `Red` or `Yellow` for the status line.
+
+**Code you need.** In `dropDisc`, call `switchPlayer` after `paintCell`. Then write
+into the status line whose turn it is, for example `Yellow is next.` `nameOf` gives
+you the name. For a full column, write `That column is full. Pick another one.` before
+the `return`.
+
+**Try it.** Click the first column seven times. The colors alternate, and then the status
+line says that the column is full. Click the second column. The disc is red, and the
+status line says `Yellow is next.`
+
+### [5]{.mark-todo} Start a new game {#sec-classes-restart .unnumbered}
+
+![](images/connect-four-round5.png){fig-alt="Before: four discs on the board and the line Red is next. The mouse pointer is on the button 'New game'. After: an empty board and the line Red starts."}
+
+A click on [C]{.mark-given} starts a new game at any time.
+
+**Code you need.**
+
+* In `start`, write two nested `for...of` loops over `this.cells` that remove the classes
+  `red` and `yellow` from every button.
+* In the constructor, after the `if`, add a click listener to [C]{.mark-given}. The
+  listener is an arrow function that calls `this.start()`.
+
+**Try it.** Drop three discs and click **New game**. The board is empty, and the
+status line says `Red starts.` The next disc is red and lands in the bottom row.
+
+### [6]{.mark-todo} Four in a line win {#sec-classes-win .unnumbered}
+
+Four or more discs of the same color in a line end the game. [B]{.mark-given} says
+`Red wins!` or `Yellow wins!` Your code checks the lines through the new disc:
+
+![](images/connect-four-line.png){fig-alt="Left: a row of the board with an empty cell, three red discs, the new red disc is the third of them, another red disc, a yellow disc, and an empty cell. From the new disc, countInDirection counts 2 discs in the direction (0, -1) and 1 disc in the direction (0, 1). With the new disc, countLine returns 1 + 2 + 1 = 4. Right: the four directions as rowStep and columnStep. (0, 1) goes right, (1, 0) down, (1, 1) down and to the right, (1, -1) down and to the left. Dashed lines show the opposite directions."}
+
+**New in the class.**
+
+* `gameOver: boolean` is `true` after the end of a game. The constructor and `start` set
+  it to `false`.
+* `countInDirection(row: number, column: number, rowStep: number, columnStep: number,
+  player: Player): number` returns how many discs of `player` follow each other in one
+  direction. It starts one step away from the new disc at `row` and `column`. It needs
+  no check for the border, because `cellAt` returns `'empty'` outside the board.
+* `countLine`, with the same parameters and return type, returns the length of the whole
+  line: 1 for the new disc, plus the count in this direction, plus the count in the
+  opposite direction, `-rowStep` and `-columnStep`.
+* `isWin(row: number, column: number, player: Player): boolean` returns `true` when
+  `countLine` returns 4 or more for at least one of the directions `(0, 1)`, `(1, 0)`,
+  `(1, 1)`, and `(1, -1)`. These four are enough, because `countLine` counts both ways.
+
+**Code you need.**
+
+* In `countInDirection`, write a `while` loop that runs as long as `cellAt` returns
+  `player`. In every pass, the loop counts the disc and moves one step further.
+* In `dropDisc`, `return` in the first line when the game is over. Directly after
+  `paintCell`, call `isWin`. If it returns `true`, set `gameOver`, write who wins
+  with `nameOf`, and `return`. The code from round 4 comes after this check.
+
+**Try it.** Click these columns, counted from 1 on the left. After a win, one more click
+changes nothing. Then click **New game**.
+
+| Line | Columns | Result |
+|---|---|---|
+| Row | 1, 1, 2, 2, 4, 4, 3 | `Red wins!` |
+| Column | 1, 2, 1, 2, 1, 2, 3, 2 | `Yellow wins!` |
+| Diagonal | 1, 2, 2, 3, 3, 4, 3, 4, 4, 6, 4 | `Red wins!` |
+| Diagonal | 7, 6, 6, 5, 5, 4, 5, 4, 4, 2, 4 | `Red wins!` |
+
+::: {.hint title="Round 6: The page stops reacting after a click"}
+The `while` loop never ends, because it looks at the same cell again and again. Keep the
+place in two variables of your own. Start them at `row + rowStep` and
+`column + columnStep`, and add the two steps again at the end of the loop body.
+:::
+
+::: {.hint title="Round 6: Three discs win, or five are necessary"}
+The new disc counts once. `countInDirection` starts one step away, so this method does not
+count the new disc. `countLine` adds 1 for the new disc.
+:::
+
+### [7]{.mark-todo} End in a draw {#sec-classes-draw .unnumbered}
+
+A full board without a win ends the game, and [B]{.mark-given} says
+`The board is full. Nobody wins.`
+
+**New in the class.** `discCount: number` counts the discs on the board. The constructor
+and `start` set it to 0.
+
+**Code you need.** After `paintCell`, `dropDisc` now has four parts in this order:
+
+1. New: add 1 to `discCount`.
+2. The check with `isWin` from round 6. It comes before the check for a draw, because the
+   last disc can also win.
+3. New: if `discCount` has reached `ROWS * COLUMNS`, set `gameOver`, write the message,
+   and `return`.
+4. The code from round 4 that changes the player.
+
+**Try it.** Set `ROWS` to 1 for a board of seven cells. Click the cells from left to
+right, and the status line says `The board is full. Nobody wins.` Another click
+changes nothing. Click **New game**, then the columns 1, 5, 2, 6, 3, 7, 4. The last
+disc fills the board and wins: `Red wins!` Set `ROWS` back to 6.
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify to `package.json`,
+run `npm run verify`, and fix what it reports.
 
 ::: {.callout-note}
 ## What has to work
 
-* The app starts with `npm start`, the console stays clean, and `npm run verify`
-  passes.
-* The board shows six rows of seven round cells, and a click drops a disc to the
-  lowest free cell of its column.
-* Four in a row horizontally, vertically, or diagonally ends the game and names
-  the winner.
-* The restart button starts a fresh game at any time.
+To pass, you need rounds 1 to 5, and your game has to find a win in a row and in a column.
+The console shows no error from `index.ts`, and `npm run verify` reports no problems. For
+a better grade, your game also has to find a win in a diagonal and a draw.
+:::
 
-Diagonal wins and the draw are what lift this above passing.
+### Make it yours {#sec-classes-yours .unnumbered}
+
+Change one thing, with an idea from here or your own:
+
+* The six buttons of a full column become `disabled`, and the message about it goes away.
+  A new game enables them again.
+* Two more fields count the wins of each player. Show both numbers next to the status
+  line.
+* The players become two characters you like, with their colors and names.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-classes-quiz}

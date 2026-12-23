@@ -323,72 +323,161 @@ in almost every task, and you will write it without a search engine.
 
 ## Exercise A: a shapes calculator {#sec-polymorphism-exercise-shapes}
 
+Five buttons add shapes with random sizes to a list, and the page adds up their areas.
+
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Click every button once.
+
+{{< demo shapes-calculator title="The finished shapes calculator, running" height="24rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version you can
+click.
+:::
+
+![The finished app with one shape of each kind. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/shapes-calculator-map.png){fig-alt="The finished shapes calculator with badges. A marks the five buttons Rectangle, Square, Ellipse, Circle, and Line. B marks the list. C marks the number in the line 'Total area: 4104.75'. 1 marks the entry 'Rectangle 30 by 20: area 600.00', labeled List a rectangle. 2 marks the total, labeled Show the areas. 3 marks 'Line of length 60: area 0.00', labeled Add lines. 4 marks 'Square with side 7: area 49.00', labeled Add squares. 5 marks 'Circle with radius 10: area 314.16', labeled Ellipses, circles. The entry 'Ellipse with radii 40 and 25: area 3141.59' has no badge."}
+
+**Letters are already there.** The `index.html` you copy brings the buttons
+[A]{.mark-given} `#addRectangleButton`, `#addSquareButton`, `#addEllipseButton`,
+`#addCircleButton`, and `#addLineButton`, the empty list [B]{.mark-given}
+`#shapesList`, and the number [C]{.mark-given} `#totalArea`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the app
+runs after every round. Each of the six classes gets `export` and a file of its own in
+`src`. An arrow points from a class to the class it extends:
+
+![](images/shapes-calculator-classes.png){fig-alt="Six boxes, one per class, with arrows from each class to the class it extends. Rectangle, Ellipse, and Line extend Shape. Square extends Rectangle. Circle extends Ellipse. Shape is from round 1, its method area from round 2. Rectangle is from round 1, its method area from round 2. Line is from round 3 and has a length and a description, but no area method of its own. Square is from round 4. Ellipse and Circle are from round 5. Every round lists its new members in the text."}
+
 {{< exercise shapes-calculator >}}
 
-The page is ready: five buttons with the ids `addRectangleButton`,
-`addSquareButton`, `addEllipseButton`, `addCircleButton`, and `addLineButton`,
-an empty `<ul id="shapesList">`, and a `<span id="totalArea">` inside the
-total line. Each button adds one shape with random sizes, the list shows every
-shape with its area, and the total line adds them up.
 
-Six classes, six files. Build them in this order:
+**Get connected.** Replace everything in `src/index.ts` with `import './styles.css';`,
+then look up the five buttons (`HTMLButtonElement`), the list (`HTMLUListElement`),
+and the number (`HTMLSpanElement`). One `if` throws an error when any of the seven
+elements is missing.
 
-1. **`src/shape.ts`.** An abstract class `Shape` with an abstract getter
-   `description` that returns a string, and a normal method `area()` that
-   returns `0`. Every shape without an area of its own keeps that answer.
+Run `npm start`. You are ready when you see `Total area: 0.00` and no error from
+`index.ts` in the console.
 
-2. **`src/rectangle.ts`.** `Rectangle extends Shape`, with `width` and
-   `height` as private parameter properties. `description` returns text like
-   `Rectangle 30 by 20`, and `area()` returns width times height.
+### [1]{.mark-todo} List a rectangle {#sec-polymorphism-shapes-rectangle .unnumbered}
 
-3. **`src/square.ts`.** `Square extends Rectangle`. Its constructor takes one
-   side as a private parameter property of its own and hands it to `super`
-   twice; `Rectangle` keeps its width and height private, so `Square` cannot
-   read them. Override `description` only, so the list says
-   `Square with side 7` instead of `Rectangle 7 by 7`. The area comes from
-   `Rectangle` unchanged.
+![](images/shapes-calculator-round1.png){fig-alt="Before: five buttons, an empty list, and 'Total area: 0.00'. The mouse pointer is on the button 'Rectangle'. After: the list shows 'Rectangle 30 by 20', and the total is still 0.00."}
 
-4. **`src/ellipse.ts`.** `Ellipse extends Shape` with `radiusX` and `radiusY`.
-   `description` returns text like `Ellipse with radii 40 and 25`, and its
-   area is `Math.PI * radiusX * radiusY`.
+A click on **Rectangle** adds an entry to the list.
 
-5. **`src/circle.ts`.** `Circle extends Ellipse`, one radius handed to `super`
-   twice, `description` overridden.
+**New classes.**
 
-6. **`src/line.ts`.** `Line extends Shape` with a length, and `description`
-   returns text like `Line of length 60`. Write no `area()` here at all. The
-   one in `Shape` already returns `0`, and that is the right answer for a line.
+* `Shape` in `shape.ts` is `abstract`. `abstract get description(): string` is the
+  text for the list.
+* `Rectangle` in `rectangle.ts` extends `Shape`. Its constructor takes
+  `private width: number` and `private height: number` as parameter properties.
+  `description` returns text such as `Rectangle 30 by 20`.
 
-7. **`src/index.ts`.** Import `./styles.css` first, then the five classes you
-   create objects from, and `Shape` with `import type`. Fetch the seven
-   elements with `document.querySelector<...>` and throw in one `if` when
-   something is missing. Keep the shapes in `const shapes: Shape[] = [];`.
+**Code you need.** All of this goes into `index.ts`:
 
-8. **A render function.** Write `render` as a helper that empties
-   `#shapesList` with `replaceChildren()`, then loops over `shapes` and
-   appends one `<li>` per shape. A line reads
-   `Circle with radius 10: area 314.16`, so the area is rounded to two
-   decimals. Add the areas up on the way through and write the total into
-   `#totalArea`, with two decimals as well.
+* Import `Rectangle` after the stylesheet, and `Shape` with `import type`.
+* `const shapes: Shape[] = [];` holds all shapes.
+* The helper `randomSize` returns a whole number from 1 to 100:
+  `Math.floor(Math.random() * 100) + 1`.
+* The helper `render` is an arrow function in a `const`. It clears the list
+  [B]{.mark-given} with `replaceChildren()`. For each shape in `shapes`, the loop
+  appends one `<li>` with that shape's `description`.
+* The click listener creates a `Rectangle` with two random sizes, pushes it into
+  `shapes`, and calls `render`.
 
-9. **Five listeners.** Each `click` builds its shape with whole random numbers
-   from 1 to 100, pushes it, and calls `render`. `Math.floor(Math.random() *
-   100) + 1` gives you one such number.
+**Try it.** Click **Rectangle** three times. You see three entries.
 
-10. **Run `npm start` and test.** Click Line five times: five entries appear,
-    every one of them with `area 0.00`, and the total stays `0.00`. Then click
-    Square once and check that the total is the side times itself.
+::: {.hint title="Round 1: Every click repeats the old entries"}
+`render` writes the whole list again, so remove the old entries first. Call
+`replaceChildren()` before the loop, not inside the loop.
+:::
 
-11. **Run `npm run verify`** and fix what it reports.
+::: {.hint title="Round 1: A click adds nothing, and the console shows no error"}
+Check the last two steps of the listener. The new shape has to be in `shapes` before
+the listener calls `render`.
+:::
+
+### [2]{.mark-todo} Show the areas {#sec-polymorphism-shapes-areas .unnumbered}
+
+![](images/shapes-calculator-round2.png){fig-alt="Before: the list shows 'Rectangle 30 by 20' and 'Rectangle 12 by 5', and the total is 0.00. After: the entries are 'Rectangle 30 by 20: area 600.00' and 'Rectangle 12 by 5: area 60.00', and the total is 660.00."}
+
+Every entry also shows its area, and [C]{.mark-given} shows the total.
+
+**New in the classes.**
+
+* `area(): number` in `Shape` is a normal method that returns `0`. A subclass without its
+  own `area()` inherits this method.
+* `area(): number` in `Rectangle` overrides it and returns width times height.
+
+**Code you need.** In `render`, change the text of an entry to text such as
+`Rectangle 30 by 20: area 600.00`. Add up the areas in the loop, and write the total into
+[C]{.mark-given} after the loop. The areas and the total have two decimals, see research
+question 1.
+
+**Try it.** Click **Rectangle** twice. The total is the sum of both areas.
+
+### [3]{.mark-todo} Add lines {#sec-polymorphism-shapes-line .unnumbered}
+
+![](images/shapes-calculator-round3.png){fig-alt="Before: the list shows two rectangles, and the total is 660.00. The mouse pointer is on the button 'Line'. After: the list also shows 'Line of length 60: area 0.00', and the total is still 660.00."}
+
+**New class.** `Line` in `line.ts` extends `Shape`, with the parameter property
+`private length: number`. `description` returns text such as `Line of length 60`.
+Write no `area()` here. The method in `Shape` already returns `0`, and that is the
+right area for a line.
+
+**Code you need.** In `index.ts`, import `Line` and add a click listener like the one from
+round 1. Do not change `render`. It never asks which kind of shape it has, because every
+object answers with its own `description` and `area()`.
+
+**Try it.** Click **Line** five times. You see five entries with `area 0.00`, and the
+total does not change.
+
+### [4]{.mark-todo} Add squares {#sec-polymorphism-shapes-square .unnumbered}
+
+**New class.** `Square` in `square.ts` extends `Rectangle`, with
+`private side: number`. The constructor passes `side` to `super` as both arguments.
+`Square` needs its own field, because it cannot read the private `width` of
+`Rectangle`. Override only `description`, so that the list shows `Square with side 7`
+and not `Rectangle 7 by 7`. The area comes from `Rectangle`.
+
+**Code you need.** Import the class and add the listener.
+
+**Try it.** Reload the page. Click **Line** five times and **Square** once. The total is
+the side times itself.
+
+### [5]{.mark-todo} Add ellipses and circles {#sec-polymorphism-shapes-ellipse .unnumbered}
+
+**New classes.**
+
+* `Ellipse` in `ellipse.ts` extends `Shape`, with `private radiusX: number` and
+  `private radiusY: number`. `description` returns text such as
+  `Ellipse with radii 40 and 25`. The area is `Math.PI * radiusX * radiusY`.
+* `Circle` in `circle.ts` extends `Ellipse`, with `private radius: number`. The
+  constructor passes `radius` to `super` as both arguments. The text is
+  `Circle with radius 10`.
+
+**Code you need.** Import both classes and add the listeners.
+
+**Try it.** Replace the random sizes with 40 and 25 for the ellipse and with 10 for the
+circle. The areas are `3141.59` and `314.16`. Then put `randomSize()` back.
+
+**Finish.** Add the script `verify` from @sec-toolchain-assets-verify to `package.json`,
+run `npm run verify`, and fix what it reports. If Biome says `Sort these imports.`,
+`npm run check:fix` sorts them.
+
+### Make it yours {#sec-polymorphism-shapes-yours .unnumbered}
+
+Add a triangle, or something from your life that always has the same size, such as a
+`FootballField` that extends `Rectangle`. It needs a class and a button, but no change in
+`render`.
+
+::: {.print-hints}
+:::
 
 ## Exercise B: what the trip is worth {#sec-polymorphism-exercise-travel}
 
-{{< exercise travel-costs >}}
-
-Your company pays employees per kilometer, and how much depends on how they
-travelled. The page has a distance field with the id `distanceInput`, six
-buttons, a `<ul id="travelList">`, and a `<span id="totalReimbursement">`.
-The rules:
+Your company pays employees per kilometer. How much depends on the means of transport:
 
 | Means of transport | Reimbursement in euro |
 | --- | --- |
@@ -397,64 +486,133 @@ The rules:
 | Bicycle | `0` up to and including 1 km, otherwise the same as a motorcycle |
 | Walk | `0` up to and including 1 km, otherwise `distance * 0.38` |
 
-`passengers` counts the people riding along, not the driver. Three buttons
-create a car: `carButton` with nobody along, `carOneButton` with one, and
-`carTwoButton` with two. The other three are `motorcycleButton`,
-`bicycleButton`, and `walkButton`.
+`passengers` counts the people in the car who are not the driver.
 
-1. **`src/travel.ts`.** An abstract class `Travel` whose constructor takes
-   `protected readonly distance: number` as a parameter property. Give it an
-   abstract getter `description`, an abstract method `reimbursement(): number`,
-   and one normal method `summary()` that glues both together into a line such
-   as `Car, 10.00 km: 5.00 €`. Both numbers get two decimals.
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Try a bicycle trip of 10 km and one of 1 km.
 
-2. **`src/car.ts`.** `Car extends Travel` with a second constructor parameter
-   `private readonly passengers: number`. Its `description` reads `Car` for
-   nobody along, `Car with 1 additional passenger` for one, and
-   `Car with 2 additional passengers` for more.
+{{< demo travel-costs title="The finished travel reimbursement, running" height="30rem" >}}
+:::
 
-3. **`src/motorcycle.ts`.** `Motorcycle extends Travel`. It needs no
-   constructor of its own, because the one in `Travel` already takes exactly
-   the distance. Its `description` is the plain word `Motorcycle`, and
-   `Bicycle` and `Walk` below follow that pattern with their own names.
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version you can
+click.
+:::
 
-4. **`src/bicycle.ts`.** `Bicycle extends Motorcycle`, because above 1 km the
-   money is the same. Override `reimbursement()` to return `0` for a distance
-   of 1 km or less, and to return `super.reimbursement()` otherwise. Override
-   `description` too.
+![The finished app with five trips. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/travel-costs-map.png){fig-alt="The finished travel app with badges. A marks the input field with the label 'Distance in km'. B marks the six buttons. C marks the list. D marks the number in the line 'Total reimbursement: 13.94 €'. 1 marks the entry 'Car, 10.00 km: 5.00 €', labeled Pay for a car trip. 2 marks 'Motorcycle, 10.00 km: 2.50 €', labeled Motorcycles. 3 marks 'Bicycle, 0.75 km: 0.00 €', labeled Free short trips. 4 marks the input field, labeled Bad distances. Two entries have no badge: 'Car with 2 additional passengers, 10.00 km: 5.30 €' and 'Walk, 3.00 km: 1.14 €'."}
 
-5. **`src/walk.ts`.** `Walk extends Travel` with its own rate of `0.38` and
-   the same 1 km limit.
+**Letters are already there.** The `index.html` you copy brings the field
+[A]{.mark-given} `#distanceInput`, the empty list [C]{.mark-given} `#travelList`, and the
+number [D]{.mark-given} `#totalReimbursement`. The six buttons [B]{.mark-given} are
+`#carButton`, `#carOneButton`, `#carTwoButton`, `#motorcycleButton`, `#bicycleButton`,
+and `#walkButton`.
 
-6. **`src/index.ts`.** Same shape as the shapes calculator: stylesheet, the
-   nine elements with a null check, `const travels: Travel[] = [];`, a
-   `render` helper that rebuilds `#travelList` from `summary()` and writes the
-   total into `#totalReimbursement`, and six listeners. Read the distance with
-   `distanceInput.valueAsNumber`.
+**Numbers are your job.** Each orange number in the picture is one round, and the app
+runs after every round. Each of the five classes gets `export` and a file of its own:
 
-7. **Test with this sequence.** Type the distance, then click the button, in
-   this order:
+![](images/travel-costs-classes.png){fig-alt="Five boxes, one per class, with arrows from each class to the class it extends. Car, Motorcycle, and Walk extend Travel. Bicycle extends Motorcycle. Travel and Car are from round 1, Motorcycle is from round 2, Bicycle and Walk are from round 3. Every round lists its new members in the text."}
 
-   | Button | Distance | Line shows |
-   | --- | ---: | ---: |
-   | Car | 10 | 5.00 € |
-   | Car, 1 extra passenger | 10 | 5.15 € |
-   | Car, 2 extra passengers | 10 | 5.30 € |
-   | Bicycle | 10 | 2.50 € |
-   | Bicycle | 0.75 | 0.00 € |
-   | Walk | 0.75 | 0.00 € |
+{{< exercise travel-costs >}}
 
-   The total must end at `17.95`. If it does not, the line that is wrong tells
-   you which class to open.
+**Get connected.** Start `src/index.ts` as in exercise A, with the stylesheet, the nine
+elements (`HTMLInputElement` for [A]{.mark-given}), and one `if` that throws an error.
+You are ready when the console shows no error from `index.ts`.
 
-8. **Run `npm run verify`** and fix what it reports.
+### [1]{.mark-todo} Pay for a car trip {#sec-polymorphism-travel-car .unnumbered}
 
-::: {.callout-tip}
-## When you finish early
+![](images/travel-costs-round1.png){fig-alt="Before: the distance is 10, the list is empty, and the total is 0.00 €. The mouse pointer is on the button 'Car'. After: the list shows 'Car, 10.00 km: 5.00 €', and the total is 5.00 €."}
 
-Empty the distance field and click a button. `valueAsNumber` hands you `NaN`,
-and the whole list turns into `NaN €`. Catch it with `Number.isNaN` before you
-create the travel, and refuse a negative distance in the same `if`.
+Each of the three car buttons adds a trip, and [D]{.mark-given} shows the total.
+
+**New classes.**
+
+* `Travel` in `travel.ts` is `abstract`, with the parameter property
+  `protected readonly distance: number`.
+  * `abstract get description(): string` is the name of the means of transport.
+  * `abstract reimbursement(): number` returns the amount in euro.
+  * `summary(): string` is a normal method. It returns text such as
+    `Car, 10.00 km: 5.00 €`, and both numbers have two decimals.
+* `Car` in `car.ts` extends `Travel`. Its constructor takes `distance: number`, which
+  it passes to `super`, and `private readonly passengers: number`. `reimbursement()`
+  follows the table. `description` returns `Car` for 0 passengers,
+  `Car with 1 additional passenger` for 1, and text such as
+  `Car with 2 additional passengers` for more.
+
+**Code you need.** `index.ts` has the same parts as in exercise A:
+
+* `const travels: Travel[] = [];` holds all trips.
+* The helper `render` builds [C]{.mark-given} again from `summary()` and writes the total
+  into [D]{.mark-given}, with two decimals.
+* Each car button has a listener that creates a `Car` with 0, 1, or 2 passengers. The
+  distance is `distanceInput.valueAsNumber`.
+
+**Try it.** Click the three car buttons with the distance 10. The total is `15.45`.
+
+### [2]{.mark-todo} Pay for a motorcycle trip {#sec-polymorphism-travel-motorcycle .unnumbered}
+
+**New class.** `Motorcycle` in `motorcycle.ts` extends `Travel`. It needs no constructor,
+because the one in `Travel` already takes exactly the distance. `description` returns
+`Motorcycle`, and `reimbursement()` returns the amount from the table.
+
+**Code you need.** Import the class and add a listener. `render` stays as it is.
+
+**Try it.** Click **Motorcycle** with the distance 10. The new entry is
+`Motorcycle, 10.00 km: 2.50 €`.
+
+### [3]{.mark-todo} Pay nothing for short trips {#sec-polymorphism-travel-short .unnumbered}
+
+![](images/travel-costs-round3.png){fig-alt="Before: the list shows 'Bicycle, 10.00 km: 2.50 €', and the distance is now 0.75. The mouse pointer is on the button 'Bicycle'. After: the list also shows 'Bicycle, 0.75 km: 0.00 €', and the total is still 2.50 €."}
+
+**New classes.**
+
+* `Bicycle` in `bicycle.ts` extends `Motorcycle`, because above 1 km the amount is the
+  same. Override `description` and `reimbursement()`. For 1 km or less,
+  `reimbursement()` returns `0`. Otherwise it returns `super.reimbursement()`. New:
+  `super.` in front of a method calls the method of the base class, here the one from
+  `Motorcycle`.
+* `Walk` in `walk.ts` extends `Travel`, with its own rate from the table and the same
+  limit of 1 km.
+
+**Code you need.** Import both classes and add the listeners.
+
+**Try it.** Reload the page. For each row, enter the distance in the app, then click
+the listed button:
+
+| Button | Distance | Entry ends with |
+| --- | ---: | ---: |
+| Car | 10 | `5.00 €` |
+| Car, 1 extra passenger | 10 | `5.15 €` |
+| Car, 2 extra passengers | 10 | `5.30 €` |
+| Bicycle | 10 | `2.50 €` |
+| Bicycle | 0.75 | `0.00 €` |
+| Walk | 0.75 | `0.00 €` |
+
+The total is now `17.95`. If your total is different, the wrong entry tells you which
+class to open. Then click **Walk** with the distance 10. This entry ends with `3.80 €`.
+
+::: {.hint title="Round 3: The console says: Maximum call stack size exceeded"}
+`reimbursement()` in `Bicycle` calls itself again and again. This happens when you write
+`this.reimbursement()`. Write `super.` in place of `this.`, and the call goes to
+`Motorcycle`.
+:::
+
+### [4]{.mark-todo} Bonus: refuse bad distances {#sec-polymorphism-travel-refuse .unnumbered}
+
+Delete the number in [A]{.mark-given} and click **Car**. The entry is
+`Car, NaN km: NaN €`, and the total is `NaN` too. After this round, an empty field or a
+negative distance adds nothing.
+
+**Code you need.** The helper `isBadDistance` returns `true` in both cases. It needs
+`Number.isNaN`, a comparison, and `||`. Each of the six listeners calls the helper before
+it creates the trip, and stops with `return` when the result is `true`.
+
+**Try it.** Click **Car** once with the field empty and again with -5 in the field.
+The list and the total do not change.
+
+**Finish.** Add the script `verify` to `package.json`, run `npm run verify`, and fix what
+it reports.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-polymorphism-quiz}

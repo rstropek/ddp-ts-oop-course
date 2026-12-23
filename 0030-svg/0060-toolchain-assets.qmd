@@ -207,8 +207,8 @@ Each orange number in the picture is one step.
 Copy an `.svg` file into the project's `assets/` folder: the badge, the rings from
 @sec-svg-by-hand-file, or a drawing of your own. Add an `<img>` with an id of
 your choice and an `alt` text to `index.html`. In `src/index.ts`, keep your code. Import
-the `.svg` file at the top, and set the `src` of the `<img>`, as in
-@sec-toolchain-assets-experiment.
+the `.svg` file at the top, and set the `src` of the `<img>`, as
+in @sec-toolchain-assets-experiment.
 
 **Try it.** Run `npm start`. The picture is on the page, and the rest of the app
 works as before.

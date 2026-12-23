@@ -81,6 +81,35 @@
   \fvset{fontsize=\small,baselinestretch=1,breaklines=true}%
 }
 
+% --- Characters of terminal output -----------------------------------------
+% Vitest and Playwright print a check mark, an arrow, lines, and a progress bar
+% that the code font does not have, and the bracelet has a heart and a star.
+% LaTeX would leave them out without an error. Draw
+% each one from the math fonts, exactly as wide as a letter of the code font, so
+% that the columns of the output stay aligned.
+\newcommand{\codesymbol}[1]{\makebox[\fontcharwd\font`0][c]{#1}}
+\catcode`✓=\active \protected\def✓{\codesymbol{\ensuremath{\checkmark}}}
+\catcode`❯=\active \protected\def❯{\codesymbol{\ensuremath{\rangle}}}
+\catcode`⎯=\active \protected\def⎯{\codesymbol{\rule[.55ex]{\fontcharwd\font`0}{.4pt}}}
+\catcode`─=\active \protected\def─{\codesymbol{\rule[.55ex]{\fontcharwd\font`0}{.4pt}}}
+% The lines of folder trees. A tree line is a vertical part in the middle of the
+% letter, and for a branch also a horizontal part to the right.
+\newcommand{\treeline}[3]{\makebox[\fontcharwd\font`0][l]{\hspace{.5\fontcharwd\font`0}\rule[#1]{.4pt}{#2}\rule[.55ex]{#3\fontcharwd\font`0}{.4pt}}}
+\catcode`│=\active \protected\def│{\treeline{-.9ex}{3.2ex}{0}}
+\catcode`├=\active \protected\def├{\treeline{-.9ex}{3.2ex}{.5}}
+\catcode`└=\active \protected\def└{\treeline{.55ex}{1.75ex}{.5}}
+\catcode`■=\active \protected\def■{\codesymbol{\rule{.85\fontcharwd\font`0}{1ex}}}
+\catcode`♥=\active \protected\def♥{\codesymbol{\ensuremath{\heartsuit}}}
+\catcode`★=\active \protected\def★{\codesymbol{\ensuremath{\star}}}
+
+% The salon app (7.4, 8.2, 8.3) shows emoji. No LaTeX font has them, so print
+% small pictures from pdf-emoji/, two letters wide.
+\newcommand{\pdfemoji}[1]{\makebox[2\fontcharwd\font`0][c]{\raisebox{-.2ex}{\includegraphics[height=1.9ex]{pdf-emoji/#1.png}}}}
+\catcode`🧑=\active \protected\def🧑{\pdfemoji{person}}
+\catcode`🐕=\active \protected\def🐕{\pdfemoji{dog}}
+\catcode`🐈=\active \protected\def🐈{\pdfemoji{cat}}
+\catcode`✘=\active \protected\def✘{\codesymbol{\ensuremath{\times}}}
+
 % --- Figures ---------------------------------------------------------------
 % LaTeX defaults are conservative: it refuses to put a figure on a page that
 % is more than 70% text, and happily banishes a big figure to a page of its

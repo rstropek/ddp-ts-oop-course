@@ -258,123 +258,338 @@ task that prints a value, so those two have to work without looking them up.
 
 ## Exercise: a stopwatch {#sec-encapsulation-stopwatch}
 
-A `Stopwatch` class with three private numbers inside it, and a page that shows
-the time as `mm:ss.t` and never touches those numbers.
+::: {.content-visible when-format="html"}
+This is the stopwatch you are going to build. Start it, stop it, and start it again.
 
-1. Create a new app from our template inside `coursework/`.
-2. In `index.html`, replace everything between `<body>` and `</body>` with
-   this:
+{{< demo stopwatch title="The finished stopwatch, running" height="17rem" >}}
+:::
 
-   ```html
-   <h1>Stopwatch</h1>
+::: {.content-visible when-format="pdf"}
+This is the stopwatch you are going to build. The online book has a running version.
+:::
 
-   <p id="display">00:00.0</p>
+![The finished stopwatch while it runs. Blue parts are in the HTML you copy, orange parts are built by your code.](images/stopwatch-map.png){fig-alt="The finished stopwatch with badges. A marks the display with the time 01:07.3, #display. B marks the button Start, #startButton, C the button Stop, #stopButton, and D the button Reset, #resetButton. 1 marks the display, labeled Show a time, 2 the button Start, labeled Start, 3 the button Stop, labeled Stop, continue, 4 the button Reset, labeled Reset, 5 the display again, labeled Try to cheat, 6 the button Start, which is gray, labeled Bonus: gray buttons."}
 
-   <p>
-     <button id="startButton" type="button">Start</button>
-     <button id="stopButton" type="button">Stop</button>
-     <button id="resetButton" type="button">Reset</button>
-   </p>
+**Letters are already there.** Create a new app from our template inside
+`coursework/`, and replace everything between `<body>` and `</body>` in
+`index.html`:
 
-   <script src="./src/index.ts" type="module"></script>
-   ```
+```html
+<h1>Stopwatch</h1>
 
-3. Create `src/styles.css` and give `#display` a monospace font family at about
-   `3rem`, so the digits keep their places while they run. Replace everything
-   in `src/index.ts` with `import './styles.css';`, then run `npm start`: big
-   digits and three buttons that do nothing yet.
-4. Write `class Stopwatch` in `src/index.ts`, under the import line. Give it
-   three private fields with explicit types: `startTime`
-   (a clock reading, starts at 0), `accumulated` (the milliseconds collected by
-   earlier runs, starts at 0), and `running` (a boolean, starts as `false`).
-5. Add `start()`. When the watch is already running it returns immediately.
-   Otherwise it stores the current clock reading in `startTime` and sets
-   `running` to `true`. Research question 1 tells you which function gives you
-   that reading.
-6. Add `stop()`. When the watch is not running it returns immediately.
-   Otherwise it adds the time that has passed since `startTime` to
-   `accumulated` and sets `running` to `false`.
-7. Add `reset()`, which sets `accumulated` back to 0 and `running` to `false`.
-8. Add `get elapsed(): number`. While the watch runs, the answer is
-   `accumulated` plus the time since `startTime`. While it stands still, the
-   answer is `accumulated` on its own.
-9. Below the class, select the display and the three buttons with
-   `document.querySelector<T>` and throw an error when any of them is missing.
-   Then create the watch with `const watch = new Stopwatch();`.
-10. Write a helper `const format = (milliseconds: number): string => { ... };`
-    that returns text in the shape `mm:ss.t`: whole minutes, then seconds from
-    0 to 59, then one digit for tenths of a second. Minutes and seconds are
-    always two characters wide, which is research question 2.
-11. Show the time with an animation loop, the same shape as the ball in the
-    animation chapter:
+<p id="display">00:00.0</p>
 
-    ```ts
-    const tick = () => {
-      display.textContent = format(watch.elapsed);
-      requestAnimationFrame(tick);
-    };
+<p>
+  <button id="startButton" type="button">Start</button>
+  <button id="stopButton" type="button">Stop</button>
+  <button id="resetButton" type="button">Reset</button>
+</p>
 
-    requestAnimationFrame(tick);
-    ```
+<script src="./src/index.ts" type="module"></script>
+```
 
-12. Give each button a `click` listener that calls `start`, `stop`, or `reset`.
-    Click Start and the digits run. Stop freezes them, Start picks up where it
-    stopped, and Reset puts `00:00.0` back on the page.
-13. Try to cheat: add `watch.accumulated = 60000;` at the end of the file and
-    run `npx tsc --noEmit`. The compiler refuses, which is the point of the
-    whole exercise. Delete the line again.
+These are [A]{.mark-given} to [D]{.mark-given} in the picture.
 
-### Optional: buttons that know the state {#sec-encapsulation-stopwatch-toggle}
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round. In the finished class, the number says which round adds a
+member:
 
-Give `Stopwatch` a getter `get isRunning(): boolean`, then set
-`startButton.disabled = watch.isRunning;` and
-`stopButton.disabled = !watch.isRunning;` inside the animation loop. The
-buttons gray themselves out, and the page reads the flag without ever being
-able to change it.
+![](images/stopwatch-class.png){fig-alt="The class Stopwatch as a box with three parts: the class name, the fields, and the getters and methods. Fields: private accumulated from round 1, private running and private startTime from round 2. Getters and methods: get elapsed from round 1, start from round 2, stop from round 3, reset from round 4, get isRunning from round 6. Every round lists the types of its new members in the text."}
+
+**Get connected.** Create `src/styles.css`, and give `#display` a monospace font family
+at about `3rem`. All its digits have the same width, so they keep their places while
+the time runs. Replace everything in `src/index.ts` with this, and add the lookups:
+
+```ts
+import './styles.css';
+
+class Stopwatch {
+  // Your fields go here.
+
+  // Your getters and methods go here.
+}
+
+// Look up the four elements here with querySelector<T>. The constants are
+// display, startButton, stopButton, and resetButton.
+// Throw an error when one of them is missing.
+
+const watch = new Stopwatch();
+```
+
+Run `npm start`. You are ready when you see large digits and three buttons, and no error
+from `index.ts` in the console. VS Code reports `watch` as unused until round 1.
+
+### [1]{.mark-todo} Show a time {#sec-encapsulation-stopwatch-time .unnumbered}
+
+![](images/stopwatch-round1.png){fig-alt="Before: the display shows 00:00.0. After: accumulated is 67300, and the display shows 01:07.3."}
+
+The page shows the time from your object as `mm:ss.t`.
+
+**New in the class.**
+
+* `private accumulated: number` holds the milliseconds of all earlier runs. It starts
+  at 0.
+* `get elapsed(): number` returns the time to show. For now, this is `accumulated`.
+
+**Code you need.** After `const watch = new Stopwatch();`, write the helper
+`const format = (milliseconds: number): string => { ... };`. It returns a string with
+two digits for whole minutes, two digits for seconds (0 to 59), and one digit for
+tenths of a second. Use `/`, `%`, `Math.floor`, `String()`, and the method from
+research question 2. After `format`, copy this animation loop (@sec-animation-loop):
+
+```ts
+const tick = () => {
+  display.textContent = format(watch.elapsed);
+  requestAnimationFrame(tick);
+};
+
+requestAnimationFrame(tick);
+```
+
+**Try it.** The page shows `00:00.0`. Change the start value of `accumulated` to
+67300, and the page shows `01:07.3`. With 59990, the page shows `00:59.9`. Then set
+`accumulated` back to 0.
+
+::: {.hint title="Round 1: How do I split the milliseconds?"}
+Here is the same idea with minutes. 200 minutes are 3 hours and 20 minutes, because
+`Math.floor(200 / 60)` is 3 and `200 % 60` is 20. For the seconds, first compute how many
+whole seconds the time has. Then `%` removes the full minutes. For the tenths, first
+compute how many whole tenths the time has.
+:::
+
+::: {.hint title="Round 1: 59990 shows 00:60.0"}
+Your code rounds 59.99 seconds up to 60. Use `Math.floor` for all three numbers, because
+`Math.floor` always goes down to the next whole number.
+:::
+
+### [2]{.mark-todo} Start {#sec-encapsulation-stopwatch-start .unnumbered}
+
+![](images/stopwatch-round2.png){fig-alt="Before: the display shows 00:00.0, and the mouse pointer is on the button Start. After some seconds, the display shows 00:02.4."}
+
+A click on [B]{.mark-given} starts the watch.
+
+**New in the class.**
+
+* `private running: boolean` is `true` while the watch runs. It starts as `false`.
+* `private startTime: number` is the clock reading of the last start. It starts at 0.
+* `start(): void` stores the current clock reading in `startTime` and sets `running` to
+  `true`. When the watch already runs, `start` returns immediately.
+
+**Code you need.** The function you chose in research question 1 returns the clock
+reading. While the watch runs, `elapsed` now returns `accumulated` plus the time since
+`startTime`. Otherwise, it still returns `accumulated`. At the end of the file, add a
+click listener to [B]{.mark-given} that calls `watch.start()`.
+
+**Try it.** Click **Start**, and the digits run. Three seconds later, click **Start**
+again. The time does not go back to `00:00.0`.
+
+::: {.hint title="Round 2: The time does not begin at zero"}
+A clock reading alone is not the time since the start. Subtract `startTime` from the
+current clock reading, and take both readings with the same function.
+:::
+
+### [3]{.mark-todo} Stop and continue {#sec-encapsulation-stopwatch-stop .unnumbered}
+
+A click on [C]{.mark-given} stops the time. After the next click on [B]{.mark-given},
+the stopwatch continues from the displayed time. In this example, the watch runs
+twice:
+
+![](images/stopwatch-runs.png){fig-alt="A time line with clock readings in milliseconds. Start at 2000, Stop at 5000: the first run takes 3000 milliseconds, so accumulated is 3000. Then the watch stands still until 9000. Start at 9000, so startTime is 9000. Now it is 11000, and the second run has taken 2000 milliseconds. elapsed is 3000 + (11000 - 9000) = 5000."}
+
+**New in the class.** `stop(): void` first adds the time since `startTime` to
+`accumulated` and then sets `running` to `false`. When the watch does not run, `stop`
+returns immediately.
+
+**Code you need.** A click listener on [C]{.mark-given} that calls `watch.stop()`.
+
+**Try it.** Click **Start**, wait, and click **Stop** twice. The time stands still.
+Click **Start**, and the time continues from there.
+
+::: {.hint title="Round 3: A second click on Stop changes the time"}
+`stop` has added the time since `startTime` twice. Check `running` in the first line of
+`stop`, and `return` when the watch is not running.
+:::
+
+::: {.hint title="Round 3: The time of the first run is gone after the second run"}
+`stop` has to add the new run to the value in `accumulated`. A plain `=` replaces this
+value.
+:::
+
+### [4]{.mark-todo} Reset {#sec-encapsulation-stopwatch-reset .unnumbered}
+
+![](images/stopwatch-round4.png){fig-alt="Before: the display shows 00:05.0, and the mouse pointer is on the button Reset. After: the display shows 00:00.0."}
+
+A click on [D]{.mark-given} stops the watch and sets the time back to zero.
+
+**New in the class.** `reset(): void` sets `accumulated` to 0 and `running` to `false`.
+
+**Code you need.** A click listener on [D]{.mark-given} that calls `watch.reset()`.
+
+**Try it.** Click **Reset** while the watch runs. The time stays at `00:00.0`. Click
+**Start**, and it begins at zero.
+
+### [5]{.mark-todo} Try to cheat {#sec-encapsulation-stopwatch-cheat .unnumbered}
+
+Try to change the time from outside the class. Add this last line to the file:
+
+```ts
+watch.accumulated = 60000;
+```
+
+**Try it.** Run `npx tsc --noEmit`. TypeScript refuses the line, which is the point of
+the whole exercise: `error TS2341: Property 'accumulated' is private and only
+accessible within class 'Stopwatch'.` The page still shows `01:00.0`, because the
+JavaScript in the browser does not contain `private`. Delete the line.
+
+### [6]{.mark-todo} Bonus: buttons that know the state {#sec-encapsulation-stopwatch-toggle .unnumbered}
+
+![](images/stopwatch-round6.png){fig-alt="Before: the display shows 00:00.0, the button Stop is gray, and the mouse pointer is on the button Start. After some seconds, the display shows 00:02.4, and the button Start is gray instead of the button Stop."}
+
+[B]{.mark-given} is gray while the watch runs, and [C]{.mark-given} is gray while it
+stands still.
+
+**New in the class.** `get isRunning(): boolean` returns `running`. The page can read
+`isRunning` but cannot change it.
+
+**Code you need.** In `tick`, set `startButton.disabled` to `watch.isRunning`, and set
+`stopButton.disabled` to the opposite value.
+
+**Try it.** Click **Start**. Only **Start** is gray. Click **Reset**. Only **Stop** is
+gray.
+
+::: {.print-hints}
+:::
 
 ## Exercise: an account that refuses to go negative {#sec-encapsulation-bank}
 
-The page you copy in already runs, and it lets you take out more money than the
-account holds.
+You copy an app that already runs, but it lets you withdraw more money than the account
+holds. This is the app after your changes:
+
+::: {.content-visible when-format="html"}
+Try to withdraw 500.
+
+{{< demo bank-account title="The finished bank account, running" height="20rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+The online book has a running version you can click.
+:::
+
+![The finished app after a click on Withdraw. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/bank-account-map.png){fig-alt="The finished app with badges. A marks the line 'Alex: 100.00', #balanceLine. B marks the number field with 500, #amount. C marks the button Deposit, #depositButton, and D the button Withdraw, #withdrawButton. E marks the red message 'Enter an amount above zero, and no more than your balance.', #message. 1 marks the line with the balance, labeled Hide the balance, 2 the button Deposit, 3 the button Withdraw, 4 the line with the balance again, labeled Try to cheat."}
+
+**Letters are already there.** The files you copy bring the elements
+[A]{.mark-given} to [E]{.mark-given}, and `src/index.ts` already looks them up.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round. In the finished class, the number says which round adds a
+member:
+
+![](images/bank-account-class.png){fig-alt="The class BankAccount as a box with three parts: the class name, the fields, and the constructor, getter, and methods. Fields: readonly owner and private balanceValue, both from round 1. Constructor, getter, and methods: the constructor with the parameters readonly owner and startBalance and get balance from round 1, deposit from round 2, withdraw from round 3. Every round lists the types of its new members in the text."}
 
 {{< exercise bank-account >}}
 
-1. Run `npm start`. The page shows a balance of 100, a number field, and two
-   buttons. Deposit 10 twice and the balance climbs to 120.
-2. Now type 500 and click Withdraw. The balance drops to `-380` and the page
-   prints it without a murmur. Open `src/index.ts`: the account is the object
-   literal `const account = { balance: 100 };`, and both listeners do
-   arithmetic on `account.balance` directly. The rule that a balance never goes
-   below zero lives only in your head.
-3. Write `class BankAccount` at the top of the file, above the object literal.
-   Give it one private field, `balanceValue: number`.
-4. Give the class a constructor with two parameters: `readonly owner: string`
-   as a parameter property, and a plain `startBalance: number` that the
-   constructor body assigns to `balanceValue`.
-5. Add `get balance(): number`, which hands back `balanceValue`.
-6. Add `deposit(amount: number): boolean`. When `amount` is not a number
-   (`Number.isNaN`) or is not above zero, it changes nothing and returns
-   `false`. Otherwise it adds the amount to the balance and returns `true`.
-7. Add `withdraw(amount: number): boolean`. It returns `false` for the same two
-   bad amounts and also when `amount` is larger than the balance. Otherwise it
-   subtracts the amount and returns `true`.
-8. Replace the object literal with `const account = new BankAccount('Alex', 100);`.
-9. Change `showBalance` so the line reads `Alex: 120.00`, with the owner's name
-   in front and the balance always carrying two decimal places. Research
-   question 3 covers the second half.
-10. Rewrite the Deposit listener. It hands `amountInput.valueAsNumber` to
-    `account.deposit`. When the call returns `true` it clears `message`, and
-    when it returns `false` it writes `Enter an amount above zero.` into
-    `message`. Either way it calls `showBalance()`.
-11. Rewrite the Withdraw listener the same way, with the message
-    `Enter an amount above zero, and no more than your balance.`
-12. Test it. Withdrawing 500 from 100 leaves the balance alone and shows the
-    message in red. Clearing the number field and clicking Deposit does the
-    same instead of turning the balance into `NaN`. Depositing 20 and
-    withdrawing 20 gets you back to where you started.
-13. Add `account.balanceValue = 1000000;` at the end of the file and run
-    `npx tsc --noEmit`. Compare the error with what the object literal let you
-    do in step 2, then delete the line.
+**Break the rule first.** Run `npm start`. The page shows `Balance: 100`. Deposit 10
+twice: `Balance: 120`. Then withdraw 500: `Balance: -380`, without a message. Empty the
+number field and click **Deposit**: `Balance: NaN`.
+
+Open `src/index.ts`. The account is the object literal
+`const account = { balance: 100 };`, and both listeners change `account.balance`
+directly. No line checks the rule that a balance never goes below zero. A class can
+check it, because other code reaches the balance only through the class:
+
+![](images/bank-account-access.png){fig-alt="Now, with the object literal: the line account.balance -= 500 reaches the balance directly, and the balance is -380. After round 4, with the class: account.balance reaches the getter balance, account.deposit(10) reaches the method deposit, and account.withdraw(500) reaches the method withdraw. The field balanceValue is private. The line account.balanceValue = 1000000 does not reach it, and TypeScript reports an error."}
+
+### [1]{.mark-todo} Hide the balance {#sec-encapsulation-bank-class .unnumbered}
+
+![](images/bank-account-round1.png){fig-alt="Before: the page shows Balance: 100. After: the account is an object of the class, and the page shows Alex: 100.00."}
+
+The account becomes an object of your class `BankAccount`, with an owner.
+
+**New in the class.**
+
+* `private balanceValue: number` holds the balance.
+* The constructor has two parameters. The parameter property `readonly owner: string`
+  also declares a field. `startBalance: number` is a plain parameter. The constructor
+  body assigns `startBalance` to `balanceValue`.
+* `get balance(): number` returns `balanceValue`.
+
+**Code you need.**
+
+* Write the class after the import. It has to be before the line that creates the object.
+* Replace the object literal with `const account = new BankAccount('Alex', 100);`.
+* `showBalance` writes the owner, a colon, and the balance, always with two decimal places
+  (research question 3).
+
+**Try it.** The page shows `Alex: 100.00`. Run `npx tsc --noEmit`. It reports the same
+error for both listeners: `error TS2540: Cannot assign to 'balance' because it is a
+read-only property.` TypeScript already rejects both assignments. You replace them in
+rounds 2 and 3. Until then, clicking either button only logs an error in the console.
+
+### [2]{.mark-todo} Deposit {#sec-encapsulation-bank-deposit .unnumbered}
+
+![](images/bank-account-round2.png){fig-alt="Before: the page shows Alex: 100.00, the number field contains 20, and the mouse pointer is on the button Deposit. After: the page shows Alex: 120.00."}
+
+**Deposit** works again, but not for every amount.
+
+**New in the class.** `deposit(amount: number): boolean` adds the amount to the
+balance and returns `true`. When `amount` is `NaN` (use `Number.isNaN`), zero, or
+negative, `deposit` changes nothing and returns `false`.
+
+**Code you need.** In the Deposit listener, replace the first two lines. Call
+`account.deposit` with `amountInput.valueAsNumber`. When the call returns `true`, empty
+[E]{.mark-given}. When it returns `false`, write `Enter an amount above zero.` into
+[E]{.mark-given}. `showBalance();` stays the last line and runs in both cases.
+
+**Try it.** Deposit 20: `Alex: 120.00`. Empty the number field and click **Deposit**. The
+balance stays the same, and you see a red message. Deposit 10, and the message is gone.
+
+::: {.hint title="Round 2: The page shows Alex: NaN"}
+An empty number field gives you `NaN`, and every comparison with `NaN` is `false`. So
+a comparison with zero alone does not find it. Check `amount` with `Number.isNaN` too,
+before you change `balanceValue`.
+:::
+
+### [3]{.mark-todo} Withdraw {#sec-encapsulation-bank-withdraw .unnumbered}
+
+![](images/bank-account-round3.png){fig-alt="Before: the page shows Alex: 100.00, the number field contains 500, and the mouse pointer is on the button Withdraw. After: the page still shows Alex: 100.00, and below the buttons is the red message 'Enter an amount above zero, and no more than your balance.'"}
+
+The balance never goes below zero.
+
+**New in the class.** `withdraw(amount: number): boolean` subtracts the amount and
+returns `true`. When `amount` is `NaN`, zero, negative, or larger than the balance,
+`withdraw` changes nothing and returns `false`.
+
+**Code you need.** Change the listener of **Withdraw** as you changed the listener of
+**Deposit**. Use `account.withdraw` and the message `Enter an amount above zero, and
+no more than your balance.`
+
+**Try it.** Reload the page and withdraw 500. You still see `Alex: 100.00`, and a message.
+Deposit 20 and withdraw 20: `Alex: 100.00`. Withdraw 100: `Alex: 0.00`.
+`npx tsc --noEmit` reports no errors.
+
+### [4]{.mark-todo} Try to cheat {#sec-encapsulation-bank-cheat .unnumbered}
+
+Try to give Alex a million. Add this last line to the file:
+
+```ts
+account.balanceValue = 1000000;
+```
+
+**Try it.** Run `npx tsc --noEmit`. TypeScript reports an error. With the object
+literal, TypeScript allowed `account.balance -= 500`. Then delete the line you just
+added.
+
+### Make it yours {#sec-encapsulation-bank-yours .unnumbered}
+
+Change one thing, with an idea from here or your own:
+
+* The account holds something else, such as the coins of a character in your favorite
+  game.
+* A **Transfer** button moves money to a second account, but only when `withdraw` returned
+  `true`.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-encapsulation-quiz}
 

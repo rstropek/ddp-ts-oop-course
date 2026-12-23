@@ -25,26 +25,26 @@ idea, and each idea only worked because the part before it was already yours.
 - **Classes of your own.** Fields, a constructor, methods, `private` for what
   nobody outside should touch, `extends` for what two classes share, and an
   abstract member every subclass fills in differently. A variable typed as the
-  base class calls that member without asking which kind it holds
-  (@sec-polymorphism-name).
+  base class calls that member without asking which kind it
+  holds (@sec-polymorphism-name).
 - **Errors that travel.** `throw` stops the code where the problem is, and the
-  `catch` far above decides what the user reads on the page
-  (@sec-exceptions-where).
+  `catch` far above decides what the user reads on the
+  page (@sec-exceptions-where).
 - **Proof instead of hope.** Tests that read like sentences, arranged the same
   way every time (@sec-vitest-aaa), `npm run verify` before a commit, and a
-  workflow that runs the same checks on a computer that is not yours
-  (@sec-verify-ci-workflow).
+  workflow that runs the same checks on a computer that is not
+  yours (@sec-verify-ci-workflow).
 - **One class, any type.** A type parameter is a hole in a class that the caller
-  fills, which is how `Stack<number>` and `Stack<Command>` come from one file
-  (@sec-generics-type-parameter).
+  fills, which is how `Stack<number>` and `Stack<Command>` come from one
+  file (@sec-generics-type-parameter).
 - **Structures made of boxes and pointers.** A linked list, a stack, a queue,
   each built from your own `Node<T>` with no array hiding inside. You can also
-  say why a queue and not a stack, in two questions
-  (@sec-choosing-questions).
+  say why a queue and not a stack, in two
+  questions (@sec-choosing-questions).
 - **A project other people can trust.** Playwright drives the real app in a real
   browser using the words a user sees (@sec-playwright-locators), and your
-  `AGENTS.md` tells the next agent, or the next human, how this project works
-  (@sec-skills-agents-md).
+  `AGENTS.md` tells the next agent, or the next human, how this project
+  works (@sec-skills-agents-md).
 
 None of that is a school version of the real thing. `class`, `extends`,
 `private`, `Map`, `describe`, and `page.getByRole` are the words somebody types
