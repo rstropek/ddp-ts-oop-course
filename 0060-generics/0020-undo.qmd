@@ -204,8 +204,8 @@ export abstract class Command {
 }
 ```
 
-Each method takes the current value and returns the new one. `describe()` gives
-the short text the history list shows.
+`execute()` and `undo()` take the current value and return the new value.
+`describe()` returns the short text shown in the history list.
 
 Test first again, in `src/command.test.ts`:
 
@@ -296,107 +296,199 @@ out of a form and refusing the bad ones turns up in every second exercise.
 
 ## Exercise: a counter that forgets nothing {#sec-undo-exercise}
 
-Both modules are tested, and no class in them has ever seen the page.
-Everything below happens in `src/index.ts`, the only file in this project that
-touches the DOM.
+::: {.content-visible when-format="html"}
+This is the finished app. Add and subtract a few numbers, and then click **Undo**.
 
-1. Open the `index.html` you copied in and find the seven elements the next
-   steps use: the `<output>` with the value, the delta input, the Add and
-   Subtract buttons, the Undo button, the paragraph with `id="message"`, and the
-   empty `<ol id="history">`.
+{{< demo undo-counter title="The finished counter, running" height="33rem" >}}
+:::
 
-2. Replace `src/index.ts`. It starts with the imports:
+::: {.content-visible when-format="pdf"}
+The online book has a running version of the finished app.
+:::
 
-   ```ts
-   import './styles.css';
-   import { AddCommand, type Command, SubtractCommand } from './command';
-   import { UndoStack } from './undo-stack';
-   ```
+![The finished counter. Blue parts are in the `index.html` you copied, orange parts are built by your code.](images/undo-counter-map.png){fig-alt="The finished counter with badges. A marks the current value, #value, which is 4. B marks the number field, #delta, C the button 'Add', #addButton, D the button 'Subtract', #subtractButton, E the button 'Undo', #undoButton, F the red message, #message, G the history with the lines + 3, + 3, and - 2, #history. 1 marks the history, labeled Show the state, 2 the buttons Add and Subtract, labeled Add and subtract, 3 the Undo button, labeled Undo, 4 the message, labeled Refuse wrong numbers, 5 a Redo button, labeled Bonus: redo."}
 
-   `Command` is used only as a type here, never with `new`, and Biome wants the
-   `type` keyword right in front of such a name. `npm run check:fix` puts it
-   there.
+**Letters are already there.** Your `index.html` has the `<output>` [A]{.mark-given}
+`#value` and the number field [B]{.mark-given} `#delta`. The buttons are [C]{.mark-given}
+`#addButton`, [D]{.mark-given} `#subtractButton`, and [E]{.mark-given} `#undoButton`.
+The page also has the paragraph [F]{.mark-given} `#message` and the empty `<ol>`
+[G]{.mark-given} `#history`.
 
-3. Look up all seven elements with `querySelector`, using the type name for
-   `<output>` from the research task, and stop the app with one `if` and a
-   `throw new Error(...)` when any of them is missing.
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
-4. The whole state of this app is two lines:
+**Get connected.** Your two tested modules contain no code for the page. Rounds 1 to 4
+change only `src/index.ts`. Replace everything in it with this:
 
-   ```ts
-   const undoStack = new UndoStack<Command>();
-   let value = 0;
-   ```
+```ts
+import './styles.css';
+import { AddCommand, type Command, SubtractCommand } from './command';
+import { UndoStack } from './undo-stack';
+```
 
-   `UndoStack<Command>` fills the hole in the class with your own type, so
-   `pop()` hands back a `Command | undefined` and TypeScript knows that
-   `describe()` and `undo()` exist on it.
+Biome wants the word `type` before `Command`, because this file uses `Command` only as a
+type, never with `new`. `npm run check:fix` can add it.
 
-5. Write a `render()` helper that draws everything the state says:
+After the imports, look up the elements [A]{.mark-given} to [G]{.mark-given} with
+`querySelector`, each with its element type. Research question 1 gives you the type of
+[A]{.mark-given}. One `if` with a `throw new Error(...)` stops the app when an element is
+missing. After the `if`, add the state of the app:
 
-   * the value goes into the output element as text
-   * the Undo button is disabled while `undoStack.size` is 0
-   * the history list is emptied with `replaceChildren()` and refilled with one
-     `<li>` per item of `undoStack.items`, each showing that command's
-     `describe()`
+```ts
+const undoStack = new UndoStack<Command>();
+let value = 0;
+```
 
-   The oldest command is the top line of the list, and the bottom line is the
-   one Undo takes back next.
+`UndoStack<Command>` sets `T` to your own type. So `pop()` returns a
+`Command | undefined`, and TypeScript knows that `describe()` and `undo()` exist on a
+command.
 
-6. Write a `readDelta()` helper that returns `number | undefined`. It reads
-   `valueAsNumber` from the delta input, and when that is not a whole number of
-   at least 1 it writes `'Please enter a whole number of at least 1.'` into the
-   message paragraph and returns `undefined`. Otherwise it clears the message
-   and returns the number. Use the check from the research task here.
+Run `npm start`. You are ready when the console shows no error from `index.ts`. VS Code
+reports names as unused until a later round uses them.
 
-7. Write a `run(command: Command)` helper with the three lines every new action
-   needs: hand the current value to `execute` and keep what comes back, push the
-   command onto the undo stack, call `render()`.
+### [1]{.mark-todo} Show the state {#sec-undo-render .unnumbered}
 
-8. Give the Add button a `click` listener that calls `readDelta()`, returns
-   right away when the answer is `undefined`, and otherwise calls
-   `run(new AddCommand(delta))`. The Subtract button gets the same listener with
-   `SubtractCommand`.
+![](images/undo-counter-round1.png){fig-alt="Left, the state: value is 3, and undoStack holds one AddCommand(3). An arrow labeled render() leads to the page on the right. It shows the current value 3, a history with the line + 3, and an Undo button that is not disabled."}
 
-9. Give the Undo button a `click` listener that pops the stack, does nothing
-   when the stack was empty, and otherwise hands the current value to that
-   command's `undo` and keeps what comes back. Then `render()`.
+The page shows the value and one line for every command in the undo stack. The oldest
+command is at the top. A click on **Undo** reverses the command at the bottom.
 
-10. Call `render()` once at the end of the file, so the fresh page shows 0 and a
-    disabled Undo button.
+**Code you need.** Write the helper `const render = (): void => { ... };`:
 
-11. Run `npm start` and check all of it. Expected results:
+* It writes `value` into [A]{.mark-given}, with `String()` and `textContent`.
+* It sets `disabled` of [E]{.mark-given} to `true` when `undoStack.size` is 0, and to
+  `false` otherwise.
+* It empties [G]{.mark-given} with `replaceChildren()`. Then a `for...of` loop over
+  `undoStack.items` appends one `li` per command, with the result of `describe()` as its
+  text.
 
-    * Add with a delta of 3, twice: the value shows 6 and the history has two
-      lines reading `+ 3`
-    * Subtract with a delta of 2: the value shows 4 and a third line reads `- 2`
-    * Undo three times: 6, then 3, then 0, with the history shrinking line by
-      line and the Undo button going gray at the end
-    * a delta of `2.5` or an empty field: the message appears, the value stays,
-      and no line joins the history
+Write the call `render();` as the last line of the file. All later code goes before it.
 
-12. Run `npm test` and expect `Tests  13 passed (13)`. Add the `verify` script
-    with its three checks to `package.json` as in every new app, run
-    `npm run verify`, fix what it reports, and commit.
+**Try it.** The page shows 0, and **Undo** is disabled. Write these two lines directly
+before `render();`:
 
-::: {.callout-tip}
-## When you finish early
+```ts
+undoStack.push(new AddCommand(3));
+value = 3;
+```
 
-**Redo.** Keep a second `UndoStack<Command>` next to the first one. The Undo
-listener pushes the command it popped onto the redo stack, and a Redo button
-pops from there, runs `execute` again, and pushes the command back onto the undo
-stack. Any new Add or Subtract calls `clear()` on the redo stack, because the
-history just took a different turn. Add a Redo button to `index.html` and
-disable it while the redo stack is empty.
+The page shows 3 and the line `+ 3`, and the **Undo** button is not gray. Then delete
+the two lines of code you just added.
 
-**ResetCommand.** A third subclass in `src/command.ts` that sets the value to 0.
-It cannot know in advance what it is replacing, so `execute` stores the value it
-was handed in a private field and `undo` gives that value back. Write the test
-first: `execute(7)` is `0`, and `undo(0)` right after that is `7`. Its `undo`
-never looks at the number it is handed, and TypeScript refuses a parameter that
-is never read, so name that one `_current`: an underscore in front says you left
-it out on purpose. Then add a Reset button to the page and send the new command
-through the same `run` helper.
+### [2]{.mark-todo} Add and subtract {#sec-undo-run .unnumbered}
+
+![](images/undo-counter-round2.png){fig-alt="Before: value is 6, undoStack holds AddCommand(3) twice, and the history shows + 3 twice. The number field contains 2, and the mouse pointer is on the button 'Subtract'. After: value is 4, undoStack has a third command, SubtractCommand(2), and the history has a third line, - 2."}
+
+A click on **Add** or **Subtract** changes the value, and the undo stack stores the
+command.
+
+**Code you need.** Write the helper `const run = (command: Command): void => { ... };`
+with three lines, in this order:
+
+1. Call `command.execute` with the current value, and store the result in `value`.
+2. Push the command onto the undo stack.
+3. Call `render()`.
+
+Then add a click listener to [C]{.mark-given}. It creates an `AddCommand` with
+`valueAsNumber` of [B]{.mark-given}, and calls `run` with this command. The listener of
+[D]{.mark-given} does the same with `SubtractCommand`.
+
+**Try it.** Type 3 and click **Add** twice. The value is 6, and the history has two lines
+`+ 3`. Type 2 and click **Subtract**. The value is 4, and the third line is `- 2`.
+
+### [3]{.mark-todo} Undo {#sec-undo-back .unnumbered}
+
+![](images/undo-counter-round3.png){fig-alt="Before: value is 4, undoStack holds AddCommand(3) twice and SubtractCommand(2), and the history has three lines. The mouse pointer is on the button 'Undo'. After: value is 6, undoStack holds AddCommand(3) twice, and the history has two lines."}
+
+A click on **Undo** takes the newest command from the stack, and this command reverses its
+change.
+
+**Code you need.** A click listener on [E]{.mark-given}, with these steps in this order:
+
+1. Call `undoStack.pop()`, and store the result in a constant.
+2. If the result is `undefined`, `return`, because the undo stack was empty.
+3. Call `undo` of this command with the current value, and store the result in `value`.
+4. Call `render()`.
+
+**Try it.** Repeat the numbers and the clicks from round 2. Then click **Undo** three
+times. The value is 6, then 3, then 0. The history loses one line per click, and at
+the end **Undo** is disabled.
+
+::: {.hint title="Round 3: Can I call run in the Undo listener?"}
+No. `run` calls `execute` and pushes the command onto the undo stack again. **Undo** needs
+the opposite, so its listener has its own steps.
+:::
+
+### [4]{.mark-todo} Refuse wrong numbers {#sec-undo-read-delta .unnumbered}
+
+![](images/undo-counter-round4.png){fig-alt="Before: the value is 4, the history has three lines, and the number field contains 2.5. The mouse pointer is on the button 'Add'. After: the message 'Please enter a whole number of at least 1.' has appeared. The value and the history are unchanged."}
+
+Empty the number field and click **Add**: the value becomes `NaN`. In this round, the app
+starts to check the number.
+
+**Code you need.** Write the helper
+`const readDelta = (): number | undefined => { ... };`. It reads `valueAsNumber` of
+[B]{.mark-given}.
+
+* If this is not a whole number of at least 1, `readDelta` writes
+  `'Please enter a whole number of at least 1.'` into [F]{.mark-given} and returns
+  `undefined`. Use a comparison and the function from research question 3. This function
+  also refuses `NaN`.
+* Otherwise, `readDelta` empties [F]{.mark-given} and returns the number.
+
+In the listeners of [C]{.mark-given} and [D]{.mark-given}, first store the result of
+`readDelta()` in a constant. If it is `undefined`, `return`. Otherwise, use it in place of
+`valueAsNumber`.
+
+**Try it.** Repeat the numbers and the clicks from round 2. Then click **Add** with
+`2.5`, with `0`, and with the number field empty. Each time, the message appears, and
+the value and the history stay the same. Type 1 and click **Add**. The value is 5, and
+the message is gone.
+
+### [5]{.mark-todo} Bonus: redo {#sec-undo-redo .unnumbered}
+
+![](images/undo-counter-round5.png){fig-alt="Before: value is 6, undoStack holds AddCommand(3) twice, and redoStack holds SubtractCommand(2). The history shows + 3 twice. The mouse pointer is on the button 'Redo'. After: value is 4, SubtractCommand(2) is on the undoStack again, redoStack is empty, the history has the third line - 2, and Redo is disabled."}
+
+The **Redo** button repeats the command you just undid. In `index.html`, add this after
+the **Undo** button:
+
+```html
+<button id="redoButton" type="button" disabled>Redo</button>
+```
+
+**Code you need.**
+
+* Look up the button, and create a second `UndoStack<Command>` called `redoStack`.
+* In `render`, disable **Redo** while the redo stack is empty.
+* In the listener of **Undo**, push the command onto the redo stack before `render()`.
+* Add a click listener to **Redo**. Follow the steps of the **Undo** listener, but pop
+  from the redo stack, call `execute`, and push the command onto the undo stack.
+* In `run`, call `redoStack.clear()` before `render()`. The commands in the redo stack
+  belong to the old order of changes. For the same reason, the listener of **Redo**
+  must not call `run`.
+
+**Try it.** Repeat the numbers and the clicks from round 2. Click **Undo** twice. The
+value is 3. Click **Redo** twice. The value is 6, then 4. Click **Undo** once, and
+then add 1. The value is 7, and **Redo** is disabled.
+
+**Finish.** Run `npm test`: `Tests  13 passed (13)`. Add the `verify` script with its
+three checks (@sec-verify-ci-experiment) to `package.json`, run `npm run verify`, fix what
+it reports, and commit.
+
+### Make it yours {#sec-undo-yours .unnumbered}
+
+Pick one, or use your own idea:
+
+* The value becomes the score of a game you like.
+* A new **Reset** button sets the value to 0. Its listener calls `run` with a
+  `ResetCommand`, a third subclass in `src/command.ts`. The command cannot know the
+  current value in advance. `execute` stores the current value in a private field.
+  `undo` returns the stored value. `describe()` returns any short text. Write the test
+  first: `execute(7)` returns `0`. If you call `undo(0)` next, it returns `7`.
+  TypeScript reports the unused parameter of `undo`. Name the parameter `_current`.
+  The underscore shows that you leave the parameter unused on purpose.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-undo-quiz}

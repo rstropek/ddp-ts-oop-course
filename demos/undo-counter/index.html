@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter with undo</title>
+  <style>body{max-width:28rem;margin:2rem auto;font-family:system-ui,sans-serif}.value-line{font-size:1.5rem}#value{font-weight:700}.controls{align-items:center;gap:.5rem;display:flex}#delta{width:5rem;padding:.3rem}.controls button{padding:.4rem .9rem}.controls button:disabled{opacity:.4;cursor:not-allowed}.message{color:#b3261e;min-height:1.4rem}#history{color:#444}#history li{padding:.15rem 0}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Counter with undo</h1>
+
+    <p class="value-line">Current value: <output id="value">0</output></p>
+
+    <p class="controls">
+      <label for="delta">Change by</label>
+      <input id="delta" type="number" min="1" step="1" value="1">
+      <button id="addButton" type="button">Add</button>
+      <button id="subtractButton" type="button">Subtract</button>
+    </p>
+
+    <p class="controls">
+      <button id="undoButton" type="button" disabled>Undo</button>
+      <button id="redoButton" type="button" disabled>Redo</button>
+    </p>
+
+    <p id="message" class="message"></p>
+
+    <h2>History</h2>
+    <ol id="history"></ol>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=class{},t=class extends e{delta;constructor(e){super(),this.delta=e}execute(e){return e+this.delta}undo(e){return e-this.delta}describe(){return`+ ${this.delta}`}},n=class extends e{delta;constructor(e){super(),this.delta=e}execute(e){return e-this.delta}undo(e){return e+this.delta}describe(){return`- ${this.delta}`}},r=class{itemList=[];push(e){this.itemList.push(e)}pop(){return this.itemList.pop()}clear(){this.itemList=[]}get size(){return this.itemList.length}get items(){return this.itemList.slice()}},i=document.querySelector(`#value`),a=document.querySelector(`#delta`),o=document.querySelector(`#addButton`),s=document.querySelector(`#subtractButton`),c=document.querySelector(`#undoButton`),l=document.querySelector(`#redoButton`),u=document.querySelector(`#message`),d=document.querySelector(`#history`);if(!i||!a||!o||!s||!c||!l||!u||!d)throw Error(`An element is missing.`);var f=new r,p=new r,m=0,h=()=>{i.textContent=String(m),c.disabled=f.size===0,l.disabled=p.size===0,d.replaceChildren();for(let e of f.items){let t=document.createElement(`li`);t.textContent=e.describe(),d.append(t)}},g=()=>{let e=a.valueAsNumber;if(!Number.isInteger(e)||e<1){u.textContent=`Please enter a whole number of at least 1.`;return}return u.textContent=``,e},_=e=>{m=e.execute(m),f.push(e),p.clear(),h()};o.addEventListener(`click`,()=>{let e=g();e!==void 0&&_(new t(e))}),s.addEventListener(`click`,()=>{let e=g();e!==void 0&&_(new n(e))}),c.addEventListener(`click`,()=>{let e=f.pop();e&&(m=e.undo(m),p.push(e),h())}),l.addEventListener(`click`,()=>{let e=p.pop();e&&(m=e.execute(m),f.push(e),h())}),h();</script></body>
+</html>

@@ -9,8 +9,8 @@ copy the file, or leave the type open. TypeScript has the second one, and you
 have been using it since Part 2 without a name for it.
 
 Generics are new for the coding buddy as well. Part 6 has one that writes
-them, and its key replaces the Part 5 key in `~/.pi/agent/auth.json`
-(@sec-buddy-setup-new-part).
+them, and its key replaces the Part 5 key in
+`~/.pi/agent/auth.json` (@sec-buddy-setup-new-part).
 
 {{< coding coding-buddy-generics >}}
 
@@ -296,7 +296,8 @@ The exercise below picks a random item out of an array, and one of its tests
 checks that the picked item really came from that array. Two of the answers
 live on MDN, on the pages for
 [`Math.random()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/random)
-and [`Math.floor()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor);
+and
+[`Math.floor()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor);
 the third is on the
 [`expect` page of the Vitest documentation](https://vitest.dev/api/expect).
 
@@ -315,128 +316,189 @@ shows up in almost every task, and the exam has no internet and no AI.
 
 ## Exercise: random shapes {#sec-generics-exercise}
 
-The shape generator from @sec-svg-dom-exercise gets a **Surprise me** button.
-One click picks a shape kind and a color that belong together, then drops that
-shape somewhere on the canvas.
+The shape generator from @sec-svg-dom-exercise gets a **Surprise me** button. Each
+click adds a shape at a random position. The app chooses the kind and the color as a
+pair.
+
+::: {.content-visible when-format="html"}
+This is the finished app. Click **Surprise me** a few times.
+
+{{< demo random-shapes title="The finished random shapes, running" height="39rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+The online book has a running version of the finished app.
+:::
+
+![The finished app. Blue parts are there before round 1, orange parts are built by your code.](images/random-shapes-map.png){fig-alt="The finished app with badges. A marks the toolbar with the shape, the color, and the buttons 'Add shape' and 'Clear all'. B marks the button 'Surprise me', #surpriseButton, at the end of the toolbar. C marks the canvas, #canvas, with two circles and two rectangles. 3 marks a red circle, labeled The first surprise, 4 a green rectangle, labeled A random surprise."}
+
+**Letters are already there.** The toolbar [A]{.mark-given} and the canvas
+[C]{.mark-given} come from your shape generator. You add [B]{.mark-given} before
+round 1.
+
+**Numbers are your job.** Each orange number is one round, and the app runs after every
+round. Rounds 1 and 2 are visible only in the tests. At the end, one click does this:
+
+![](images/random-shapes-path.png){fig-alt="The way from the presets to the shape. 4 marks presets, an array of four pairs: 'circle' with '#e63946', 'rect' with '#457b9d', 'circle' with '#f4a261', and 'rect' with '#2a9d8f'. 2 marks an arrow, labeled pickRandom, from the third pair to a single pair. 1 marks this single pair, with 'circle' in first and '#f4a261' in second. 3 marks an arrow, labeled addShape, from the single pair to the canvas, which shows an orange circle."}
 
 {{< exercise shape-generator tests=true >}}
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `random-shapes`.
+**Get connected.** Create the app in the folder `coursework/random-shapes`.
 
-2. Delete `src/math.ts` and `src/math.test.ts`. The `index.html` you copied in
-   has no place for `add` any more.
+* Delete `src/math.ts` and `src/math.test.ts`, because this page does not use `add`.
+* In `index.html`, add a button directly after **Clear all**:
 
-3. In `index.html`, add a third button right after **Clear all**:
+  ```html
+  <button id="surpriseButton" type="button">Surprise me</button>
+  ```
 
-   ```html
-   <button id="surpriseButton" type="button">Surprise me</button>
-   ```
+* Copy `src/index.ts` from your shape generator, or build it again with "Get connected"
+  and rounds 1 to 5 of @sec-svg-dom-exercise.
 
-4. Create `src/shape-kind.ts` with one line:
+Run `npm start`. You are ready when the toolbar works as before and **Surprise me** does
+nothing.
 
-   ```ts
-   export type ShapeKind = 'circle' | 'rect';
-   ```
+### [1]{.mark-todo} Keep two values together {#sec-generics-pair .unnumbered}
 
-5. Write the test file `src/pair.test.ts` before the class it tests. As with
-   the bracelet rules in the Vitest chapter, the list below describes the
-   tests and the code is yours to write. One `describe('Pair', ...)` with
-   three `it`s, each of them building its pair
-   with `new Pair<string, number>('circle', 3)`:
+![](images/random-shapes-swap.png){fig-alt="In the original pair on the left, 'first' holds 'circle' and 'second' holds 3. An arrow labeled swap() points to a new pair where 'first' holds 3 and 'second' holds 'circle'."}
 
-   * the pair keeps `'circle'` in `first` and `3` in `second`;
-   * `swap()` gives back a pair whose `first` is `3` and whose `second` is
-     `'circle'`;
-   * the original pair still has `'circle'` in `first` after a `swap()`.
+A `Pair` holds two values, each with its own type. First, write `src/pair.test.ts` with
+one `describe('Pair', ...)`. Every row is one test and starts with its own
+`new Pair<string, number>('circle', 3)`.
 
-6. Write `src/pair.ts`. A class may declare more than one type parameter, and
-   `Pair` needs two:
+| Name | What the test checks |
+|--------------------------|----------------------------------------|
+| `keeps both values` | the pair keeps `'circle'` in `first` and `3` in `second` |
+| `swaps the two values` | `swap()` returns a pair whose `first` is `3` and whose `second` is `'circle'` |
+| `leaves the original pair unchanged` | the original pair still has `'circle'` in `first` after a `swap()` |
 
-   ```ts
-   export class Pair<A, B> {
-     constructor(
-       readonly first: A,
-       readonly second: B,
-     ) {}
+Then write `src/pair.ts`. A class can have several type parameters:
 
-     // swap() goes here
-   }
-   ```
+```ts
+export class Pair<A, B> {
+  constructor(
+    readonly first: A,
+    readonly second: B,
+  ) {}
 
-   Add a `swap()` method whose return type is `Pair<B, A>`, a new pair holding
-   the same two values the other way round. Run `npm test`. Expected result:
+  // swap() goes here
+}
+```
 
-   ```text
-    Tests  3 passed (3)
-   ```
+**Code you need.** `toBe` for the tests. `swap` has the return type `Pair<B, A>` and
+returns a new pair with the two values in the opposite order.
 
-7. Write `src/random.ts` with two exported helpers. `randomBetween(min, max)`
-   is the one you wrote in the shape generator chapter, unchanged. The second
-   one is new:
+**Try it.** `npm test` shows `Tests  3 passed (3)`.
 
-   ```ts
-   export const pickRandom = <T>(items: T[]): T | undefined => {
-     // one line: read items at a random whole index
-   };
-   ```
+### [2]{.mark-todo} Pick a random item {#sec-generics-pick .unnumbered}
 
-   The research box has both pieces you need to build that index, and the
-   reason it never points past the end of the array.
+`pickRandom` returns a random item of any array. First, create two files:
 
-8. Write `src/random.test.ts` with four `it`s for `pickRandom`: an empty array
-   gives `undefined`; `['circle']` gives `'circle'`; a pick out of
-   `['red', 'green', 'blue']` is one of those three, checked with the matcher
-   from the research box; and the type survives the pick, which these two lines
-   show:
+* `src/shape-kind.ts` has one line: `export type ShapeKind = 'circle' | 'rect';`
+* Move `randomBetween` from `src/index.ts` to `src/random.ts`. Write `export`
+  before the function. In `src/index.ts`, import `randomBetween` from `./random`.
 
-   ```ts
-   const kinds: ShapeKind[] = ['circle', 'rect'];
-   const kind: ShapeKind | undefined = pickRandom(kinds);
-   ```
+Then write `src/random.test.ts` with one `describe('pickRandom', ...)`.
+Each test calls `pickRandom` with the array from its row:
 
-   The second line only compiles because `pickRandom` hands back the same type
-   it was given. Check with the same matcher that `kind` is one of the two
-   kinds. Run `npm test`. Expected result:
+| Name | Array | What the test checks |
+|--------------------|--------------------|--------------------------|
+| `returns undefined for an empty array` | `[]` | result is `undefined` |
+| `returns the only item` | `['circle']` | result is `'circle'` |
+| `returns one of the items` | `['red', 'green', 'blue']` | result is one of the three |
+| `keeps the type of the items` | `kinds` | `kind` is one of the two kinds |
 
-   ```text
-    Test Files  2 passed (2)
-         Tests  7 passed (7)
-   ```
+The last test starts with these lines:
 
-9. Write `src/index.ts`. Copy it from your own shape generator project in
-   `coursework/`, or build it again with "Get connected" and rounds 1 to 5 of
-   @sec-svg-dom-exercise. Then delete its local `randomBetween` and import that
-   helper from `./random` instead. Run `npm start`. Expected result: the
-   toolbar works as it did before, and **Surprise me** does nothing yet.
+```ts
+const kinds: ShapeKind[] = ['circle', 'rect'];
+const kind: ShapeKind | undefined = pickRandom(kinds);
+```
 
-10. The helper that adds one shape still decides the kind and the color by
-    reading `shapeKind.value` and `shapeColor.value` inside. Give it two more
-    parameters, `kind: string` and `color: string`, and use them in place of
-    the two `.value` reads. The **Add shape** listener now passes
-    `shapeKind.value` and `shapeColor.value` in. Run `npm start`. Expected
-    result: the toolbar behaves exactly as before.
+TypeScript accepts the second line only because `pickRandom` returns an item of the
+same type as the items in the array. Now add `pickRandom` to `src/random.ts`:
 
-11. Look up the new button with the others, take it into the same `if` that
-    throws, and put the presets under the element lookups:
+```ts
+export const pickRandom = <T>(items: T[]): T | undefined => {
+  // one line: read items at a random whole index
+};
+```
 
-    ```ts
-    const presets: Pair<ShapeKind, string>[] = [
-      new Pair('circle', '#e63946'),
-      new Pair('rect', '#457b9d'),
-      new Pair('circle', '#f4a261'),
-      new Pair('rect', '#2a9d8f'),
-    ];
-    ```
+**Code you need.**
 
-    Listen for a click on the **Surprise me** button. Pick one preset with
-    `pickRandom`, leave the handler at once when the result is `undefined`, and
-    otherwise call your helper with `preset.first`, `preset.second`, and a
-    random position. Expected result: every click drops one shape, and its
-    kind and its color always come from the same preset.
+* For the tests, use `toBeUndefined`, `toBe`, and an `import type` for `ShapeKind`.
+  For the last two tests, use the matcher from research question 3.
+* For `pickRandom`: the answers to research questions 1 and 2. They give you the index and
+  the reason why it never points past the end of the array.
 
-12. Add the `verify` script to `package.json` as in every new app, run
-    `npm run verify`, fix what it reports, and commit.
+**Try it.** `npm test` shows `Test Files  2 passed (2)` and `Tests  7 passed (7)`. **Add
+shape** still works.
+
+### [3]{.mark-todo} The first surprise {#sec-generics-first-surprise .unnumbered}
+
+![](images/random-shapes-round3.png){fig-alt="Before: a purple rectangle on the canvas. The toolbar shows Rectangle and purple. The mouse pointer is on the button 'Surprise me'. After: a red circle has appeared at another place, and the toolbar still shows Rectangle and purple."}
+
+A click on **Surprise me** always adds a red circle, no matter what the toolbar shows.
+
+**Code you need.** Change `src/index.ts` in this order:
+
+1. Give `addShape` two more parameters after `x` and `y`: `kind: string` and
+   `color: string`. Inside `addShape`, use them in place of `shapeKind.value` and
+   `shapeColor.value`.
+2. In the listener of **Add shape**, pass `shapeKind.value` and `shapeColor.value` too. If
+   you built the bonus round of the shape generator, do the same in the listener of the
+   canvas.
+3. Look up the button [B]{.mark-given}, and add it to the `if` that throws an error.
+4. Add a click listener to [B]{.mark-given}. Like the **Add shape** listener, it picks
+   a random position. It calls `addShape` with that position, `'circle'`, and `'#e63946'`.
+
+**Try it.** Select `Rectangle`. **Add shape** adds a rectangle in your color, and
+**Surprise me** adds a red circle.
+
+::: {.hint title="Round 3: Expected 4 arguments, but got 2"}
+One call of `addShape` still passes only the position. The message contains the line
+number of this call. Add the kind and the color there.
+:::
+
+### [4]{.mark-todo} A random surprise {#sec-generics-presets .unnumbered}
+
+![](images/random-shapes-round4.png){fig-alt="Before: a red circle on the canvas. The mouse pointer is on the button 'Surprise me'. After three clicks there are also a blue rectangle, a green rectangle, and an orange circle."}
+
+Each click on **Surprise me** picks one of four preset pairs. Write them after the `if`:
+
+```ts
+const presets: Pair<ShapeKind, string>[] = [
+  new Pair('circle', '#e63946'),
+  new Pair('rect', '#457b9d'),
+  new Pair('circle', '#f4a261'),
+  new Pair('rect', '#2a9d8f'),
+];
+```
+
+**Code you need.** Import `Pair`, `pickRandom`, and the type `ShapeKind`. In the
+listener of [B]{.mark-given}, store the result of `pickRandom` in `preset`. If `preset` is
+`undefined`, `return` at once. Then call `addShape` with `preset.first` and
+`preset.second` as the kind and the color.
+
+**Try it.** Click **Surprise me** 20 times. Every click adds one shape. All circles are
+red or orange, and all rectangles are blue or green: kind and color always come from the
+same preset.
+
+::: {.hint title="Round 4: 'preset' is possibly 'undefined'"}
+For an empty array, `pickRandom` returns `undefined`, so TypeScript asks for a check.
+Store the result in a `const`, and write an `if` with a `return` before the line that
+reads `preset.first`.
+:::
+
+**Finish.** Add the `verify` script with its three checks (@sec-verify-ci-experiment) to
+`package.json`, run `npm run verify`, fix what it reports, and commit.
+
+### Make it yours {#sec-generics-yours .unnumbered}
+
+Use the colors of your favorite team or game, or add five shapes per click.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-generics-quiz}
 

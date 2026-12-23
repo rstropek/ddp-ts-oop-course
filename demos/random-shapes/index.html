@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shape generator</title>
+  <style>body{max-width:40rem;margin:2rem auto;font-family:system-ui,sans-serif}.toolbar{flex-wrap:wrap;align-items:flex-end;gap:.75rem;margin-bottom:1rem;display:flex}.field{flex-direction:column;gap:.25rem;display:flex}.toolbar button{padding:.4rem .9rem}#canvas{background-color:#fafafa;border:1px solid #ccc}.shape:hover{opacity:.7;cursor:pointer}#shapeStatus{margin-top:.75rem}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Shape generator</h1>
+    <div class="toolbar">
+      <div class="field">
+        <label for="shapeKind">Shape</label>
+        <select id="shapeKind">
+          <option value="circle">Circle</option>
+          <option value="rect">Rectangle</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeColor">Color</label>
+        <input id="shapeColor" type="color" value="#4f8cff">
+      </div>
+      <button id="addShape" type="button">Add shape</button>
+      <button id="clearAll" type="button">Clear all</button>
+      <button id="surpriseButton" type="button">Surprise me</button>
+    </div>
+    <svg id="canvas" viewBox="0 0 600 400" width="600" role="img" aria-label="Drawing area for the generated shapes"></svg>
+    <p id="shapeStatus"></p>
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=class e{first;second;constructor(e,t){this.first=e,this.second=t}swap(){return new e(this.second,this.first)}},t=(e,t)=>Math.floor(Math.random()*(t-e+1))+e,n=e=>e[Math.floor(Math.random()*e.length)],r=`http://www.w3.org/2000/svg`,i=document.querySelector(`#canvas`),a=document.querySelector(`#shapeKind`),o=document.querySelector(`#shapeColor`),s=document.querySelector(`#addShape`),c=document.querySelector(`#clearAll`),l=document.querySelector(`#surpriseButton`),u=document.querySelector(`#shapeStatus`);if(!i||!a||!o||!s||!c||!l||!u)throw Error(`An element is missing`);var d=[new e(`circle`,`#e63946`),new e(`rect`,`#457b9d`),new e(`circle`,`#f4a261`),new e(`rect`,`#2a9d8f`)],f=()=>{u.textContent=`${i.querySelectorAll(`.shape`).length} shapes on the canvas`},p=(e,n,a,o)=>{let s;a===`circle`?(s=document.createElementNS(r,`circle`),s.setAttribute(`cx`,String(e)),s.setAttribute(`cy`,String(n)),s.setAttribute(`r`,String(t(10,50)))):(s=document.createElementNS(r,`rect`),s.setAttribute(`x`,String(e)),s.setAttribute(`y`,String(n)),s.setAttribute(`width`,String(t(20,100))),s.setAttribute(`height`,String(t(20,80)))),s.setAttribute(`fill`,o),s.classList.add(`shape`),s.addEventListener(`click`,()=>{s.remove(),f()}),i.append(s),f()};s.addEventListener(`click`,()=>{p(t(60,540),t(60,340),a.value,o.value)}),c.addEventListener(`click`,()=>{i.replaceChildren(),f()}),l.addEventListener(`click`,()=>{let e=n(d);e&&p(t(60,540),t(60,340),e.first,e.second)}),f();</script></body>
+</html>
