@@ -58,18 +58,18 @@ questions:
   - id: research-caret
     title: "What the caret allows"
     question: |
-      `package.json` asks for `"vite": "^8.2.2"`. Which versions may npm
+      `package.json` asks for `"vite": "^8.4.4"`. Which versions may npm
       install for that, and which ones may it not?
     evaluation: |
-      Expected: `^8.2.2` allows every version from 8.2.2 up to (but not
-      including) 9.0.0, so 8.2.7 and 8.3.0 are fine while 9.0.0 and 8.2.1 are
+      Expected: `^8.4.4` allows every version from 8.4.4 up to (but not
+      including) 9.0.0, so 8.4.7 and 8.5.0 are fine while 9.0.0 and 8.4.3 are
       not. The rule: the first number (major) must stay the same, newer minor
       and patch versions are allowed.
       Required: (1) the major version may not change; (2) newer versions
       within that major are allowed.
       Partial: says "newer versions are allowed" without the major-version
       limit, or gives right examples with no rule.
-      Incorrect: says it means exactly 8.2.2, or that any newer version at all
+      Incorrect: says it means exactly 8.4.4, or that any newer version at all
       is allowed.
 
   - id: research-lock-file

@@ -12,15 +12,15 @@ questions:
     answers:
       - expect: correct
         answer: |
-          anything from 8.2.2 up to but not including 9.0.0. so 8.3.1 is ok,
+          anything from 8.4.4 up to but not including 9.0.0. so 8.5.1 is ok,
           9.0.0 is not, because the first number has to stay the same
       # Right direction, but the major-version limit is missing.
       - expect: partial
         answer: |
-          npm may take a newer version than 8.2.2
+          npm may take a newer version than 8.4.4
       - expect: incorrect
         answer: |
-          it means exactly version 8.2.2 and nothing else
+          it means exactly version 8.4.4 and nothing else
 
   - question: research-lock-file
     answers:

@@ -86,15 +86,15 @@ npm run build
 ```
 > tsc && vite build
 
-vite v8.2.2 building client environment for production...
+vite v8.4.4 building client environment for production...
 transforming...
 ✓ 5 modules transformed.
 rendering chunks...
 computing gzip size...
 dist/index.html                0.40 kB │ gzip: 0.28 kB
-dist/assets/index-B3kKJMcG.js  1.22 kB │ gzip: 0.79 kB
+dist/assets/index-DQx7wrGk.js  1.20 kB │ gzip: 0.78 kB
 
-✓ built in 37ms
+✓ built in 44ms
 ```
 
 A folder `dist` now sits in your project:
@@ -102,7 +102,7 @@ A folder `dist` now sits in your project:
 ```
 dist/
 ├── assets/
-│   └── index-B3kKJMcG.js
+│   └── index-DQx7wrGk.js
 └── index.html
 ```
 
@@ -111,7 +111,7 @@ program into one JavaScript file. And `dist/index.html` no longer names
 `./src/index.ts`, because Vite rewrote that line to point at the built file:
 
 ```html
-<script type="module" crossorigin src="/assets/index-B3kKJMcG.js"></script>
+<script type="module" crossorigin src="/assets/index-DQx7wrGk.js"></script>
 ```
 
 The letters after `index-` change whenever your code changes, and the research
@@ -137,7 +137,7 @@ that runs two programs in one line.
    double-clicking `dist/index.html` not show you the same page? Name the
    address scheme the browser uses then, and what it refuses to do with a
    `<script type="module">`.
-2. The built file is named something like `index-B3kKJMcG.js`, and the letters
+2. The built file is named something like `index-DQx7wrGk.js`, and the letters
    change whenever your code changes. What are they for, and what would go
    wrong for a visitor who came back to the page without them?
 3. A script runs `tsc --noEmit && biome check .`. What does `&&` do when `tsc`

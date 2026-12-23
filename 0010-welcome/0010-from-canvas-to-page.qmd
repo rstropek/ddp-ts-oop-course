@@ -35,7 +35,7 @@ copy for every exercise. Work through these steps now.
    server (version numbers may differ):
 
    ```text
-     VITE v8.2.2  ready in 107 ms
+     VITE v8.4.4  ready in 136 ms
 
      ➜  Local:   http://localhost:5173/
    ```
@@ -56,13 +56,13 @@ of code:
 ```ts
 const helloWorldHeader = document.getElementById('helloWorldHeader') as HTMLHeadingElement;
 
-helloWorldHeader.innerText += '!';
+helloWorldHeader.textContent += '!';
 ```
 
 Change the text in the second line to your own name and save the file:
 
 ```ts
-helloWorldHeader.innerText += ' from Lena!';
+helloWorldHeader.textContent += ' from Lena!';
 ```
 
 Do not switch to the browser and reload. Just look at it. The page has already
