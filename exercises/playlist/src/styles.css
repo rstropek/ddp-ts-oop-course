@@ -39,6 +39,7 @@ h2 {
 
 #songForm {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.75rem;
 }
@@ -84,4 +85,8 @@ h2 {
 #songs li button {
   margin-left: auto;
   padding: 0.2rem 0.6rem;
+}
+
+#songs li button + button {
+  margin-left: 0;
 }

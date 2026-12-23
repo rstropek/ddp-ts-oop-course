@@ -225,57 +225,92 @@ and that is a lot of new syntax to buy a loop you can already write with
 
 ## Exercise: a playlist that counts itself {#sec-iteration-exercise}
 
-Your `Playlist` class is tested and still knows nothing about the page. After
-the first step, everything below happens in `index.html` and `src/index.ts`.
+You continue the page of your `playlist` app from @sec-linked-list-exercise.
 
-1. Run `npm test`. It reports four tests more than at the end of the last
-   chapter: two for `forEach` and two for `length`.
+![The playlist without songs. Your code builds the orange parts.](images/playlist-count-map.png){fig-alt="The empty playlist with badges. 1 marks the text '0 songs' between the heading 'The chain' and the chain, labeled Show the number. 2 marks the gray dropdown 'Insert after', labeled Turn the dropdown gray. 3 marks the chain, labeled Use forEach."}
 
-2. Open `index.html` and add a paragraph for the count right above the element
-   that shows the chain:
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
-   ```html
-   <p id="songCount"></p>
-   ```
+**Get connected.** Run `npm test`. You have four more tests than at the end of the
+last chapter, two for `forEach` and two for `length`. `npm test` reports
+`Tests  19 passed (19)`, or 22 if you built the bonus round **To top**. Then run
+`npm start`. The rounds change only `index.html` and `src/index.ts`.
 
-3. In `src/index.ts`, look that paragraph up next to the elements that are
-   already there, and add it to the same null check.
+### [1]{.mark-todo} Show the number {#sec-iteration-count .unnumbered}
 
-4. Rewrite `renderChain()` so it asks `playlist.forEach(...)` instead of
-   looping over `playlist.toArray()`. The body of your old loop becomes the
-   body of the callback, mostly unchanged. Give `renderSongs()` the same
-   treatment.
+![](images/playlist-count-round1.png){fig-alt="Before: the text '2 songs' is above a chain of two songs. The form contains Yellow and Coldplay, and the mouse pointer is on the button 'Add song'. After: the chain has three songs, and the text is '3 songs'."}
 
-5. In `render()`, write the count into the new paragraph with a template
-   string: `` `${playlist.length} songs` ``. A page that has just loaded says
-   `0 songs`.
+The page shows how many songs are in the playlist.
 
-6. Also in `render()`, set `disabled` on the insert-after select to
-   `playlist.length === 0`. An empty playlist has nothing to insert after, and a
-   control that cannot do anything should look that way. The **Delete** buttons
-   need no such line, because they leave the page together with their songs.
+**Code you need.**
 
-7. Run `npm start` and check all of it. Expected results:
+* In `index.html`, add this paragraph directly before the element with the id `chain`:
 
-   * a fresh page shows `0 songs` and a gray insert-after control
-   * after adding two songs the line reads `2 songs`, the chain shows both, and
-     the insert-after control works
-   * after deleting both songs the line is back to `0 songs` and the control is
-     gray again
+  ```html
+  <p id="songCount"></p>
+  ```
 
-8. Run `npm run verify`, which this project already has from the last chapter,
-   fix what it reports, and commit.
+* In `src/index.ts`, look up `#songCount` like the other elements, and add it to the same
+  `null` check.
+* At the end of `render`, write the number into the paragraph with the template string
+  `` `${playlist.length} songs` ``.
 
-::: {.callout-tip}
-## When you finish early
+**Try it.** When the page loads, it shows `0 songs`. Add two songs, and the page shows
+`2 songs`. Delete both, and the page shows `0 songs` again.
 
-**One song, one word.** `1 songs` reads wrong. Make the line say `1 song` when
-`playlist.length` is 1 and `songs` for every other number, 0 included.
+::: {.hint title="Round 1: The number never changes"}
+The line that writes the number has to run after every change of the playlist. Put it
+inside `render`, which every listener calls.
+:::
 
-**The chain backwards.** Add a button that draws the chain from the last song to
-the first without changing the playlist itself. `forEach` cannot help, it only
-ever walks forward. `playlist.toArray()` hands you an array that belongs to you,
-`reverse()` flips that array, and the nodes stay exactly where they were.
+### [2]{.mark-todo} Turn the dropdown gray {#sec-iteration-disabled .unnumbered}
+
+![](images/playlist-count-round2.png){fig-alt="Before: the playlist has one song, Levitating, and the dropdown 'Insert after' is active. The mouse pointer is on the 'Delete' button of the song. After: the playlist is empty, and the dropdown is gray."}
+
+In an empty playlist, there is no song to choose, so the dropdown **Insert after** is
+gray and does not open. You do not need to disable the **Delete** buttons, because
+they disappear together with their songs.
+
+**Code you need.** In `render`, set `disabled` of `afterTitle` to `playlist.length === 0`.
+
+**Try it.** The dropdown is gray on a page that has just loaded. It works after you add a
+song, and it is gray again after you delete all songs.
+
+### [3]{.mark-todo} Use forEach {#sec-iteration-use-foreach .unnumbered}
+
+The helpers `renderChain`, `renderAfterOptions`, and `renderSongs` still build a new array
+for every loop. Now they ask the playlist to visit its songs, and the page looks the same
+as before.
+
+**Code you need.** In all three helpers, replace the loop over `playlist.toArray()`
+with a call of `playlist.forEach(...)`. The body of the loop becomes the body of the
+callback. The code before and after the loop stays.
+
+**Try it.** Search for `toArray` in `src/index.ts`: there is no match. Add three songs,
+insert one after the first song, and delete one. Everything works as before.
+
+::: {.hint title="Round 3: How do I turn a loop into a callback?"}
+Look at the test `visits every song from front to back` in @sec-iteration-foreach. The
+name of the loop variable becomes the parameter of the arrow function, and the closing
+brace of the loop becomes `});`.
+:::
+
+**Finish.** Run `npm run verify`, which this project already has, fix what it reports, and
+commit.
+
+### Make it yours {#sec-iteration-yours .unnumbered}
+
+Pick one, or use your own idea.
+
+* `1 songs` is wrong English. Show `1 song` when `playlist.length` is 1, and `songs` for
+  every other number, including 0.
+* Add a button that draws the chain from the last song to the first and does not change
+  the playlist. `forEach` only walks forward. `playlist.toArray()` gives you a new array,
+  and `reverse()` reverses the order of its items. The nodes stay in their order.
+* Show something else about your songs, such as the longest title.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-iteration-quiz}

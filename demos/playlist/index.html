@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlist</title>
+  <style>body{max-width:40rem;margin:2rem auto;font-family:system-ui,sans-serif}h2{margin-bottom:.4rem;font-size:1rem}.chain{background:#f2f2f2;border-radius:6px;flex-wrap:wrap;align-items:center;gap:.4rem;min-height:2.6rem;padding:.6rem;display:flex}.chain .node{color:#fff;background:#2a6ebb;border-radius:4px;padding:.3rem .6rem;font-size:.9rem}.chain .end{background:#8a8a8a;font-style:italic}.chain .arrow{color:#555}#songForm{flex-wrap:wrap;align-items:flex-end;gap:.75rem;display:flex}.field{flex-direction:column;gap:.25rem;display:flex}#songForm input,#songForm select{padding:.3rem}#songForm button{padding:.4rem .9rem}.message{color:#b3261e;min-height:1.4rem;margin:.75rem 0}#songs{padding:0;list-style:none}#songs li{border-bottom:1px solid #ddd;align-items:center;gap:.5rem;padding:.35rem 0;display:flex}#songs .song-title{font-weight:700}#songs li button{margin-left:auto;padding:.2rem .6rem}#songs li button+button{margin-left:0}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Playlist</h1>
+
+    <h2>The chain</h2>
+    <p id="chain" class="chain"></p>
+
+    <h2>Add a song</h2>
+    <form id="songForm" novalidate>
+      <div class="field">
+        <label for="songTitle">Title</label>
+        <input id="songTitle" type="text">
+      </div>
+      <div class="field">
+        <label for="songArtist">Artist</label>
+        <input id="songArtist" type="text">
+      </div>
+      <div class="field">
+        <label for="afterTitle">Insert after</label>
+        <select id="afterTitle"></select>
+      </div>
+      <button id="addSong" type="submit">Add song</button>
+    </form>
+
+    <p id="message" class="message"></p>
+
+    <h2>Songs</h2>
+    <ul id="songs"></ul>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=class{value;next=null;constructor(e){this.value=e}},t=class{head=null;findNode(e){let t=this.head;for(;t!==null;){if(t.value.title===e)return t;t=t.next}return null}find(e){let t=this.findNode(e);return t===null?null:t.value}insertAtBeginning(t,n){if(this.find(t)!==null)return!1;let r=new e({title:t,artist:n});return r.next=this.head,this.head=r,!0}insertAfter(t,n,r){if(this.find(n)!==null)return!1;let i=this.findNode(t);if(i===null)return!1;let a=new e({title:n,artist:r});return a.next=i.next,i.next=a,!0}delete(e){if(this.head===null)return!1;if(this.head.value.title===e)return this.head=this.head.next,!0;let t=this.head,n=this.head.next;for(;n!==null;){if(n.value.title===e)return t.next=n.next,!0;t=n,n=n.next}return!1}moveToFront(e){let t=this.find(e);return t!==null&&(this.delete(e),this.insertAtBeginning(t.title,t.artist))}toArray(){let e=[],t=this.head;for(;t!==null;)e.push(t.value),t=t.next;return e}},n=document.querySelector(`#chain`),r=document.querySelector(`#songForm`),i=document.querySelector(`#songTitle`),a=document.querySelector(`#songArtist`),o=document.querySelector(`#afterTitle`),s=document.querySelector(`#message`),c=document.querySelector(`#songs`);if(n===null||r===null||i===null||a===null||o===null||s===null||c===null)throw Error(`An element is missing`);var l=new t,u=()=>{n.replaceChildren();for(let e of l.toArray()){let t=document.createElement(`span`);t.classList.add(`node`),t.textContent=`${e.title} - ${e.artist}`;let r=document.createElement(`span`);r.classList.add(`arrow`),r.textContent=`→`,n.append(t,r)}let e=document.createElement(`span`);e.classList.add(`node`,`end`),e.textContent=`null`,n.append(e)},d=()=>{let e=o.value;o.replaceChildren();let t=document.createElement(`option`);t.value=``,t.textContent=`the beginning`,o.append(t);for(let e of l.toArray()){let t=document.createElement(`option`);t.value=e.title,t.textContent=e.title,o.append(t)}l.find(e)!==null&&(o.value=e)},f=()=>{c.replaceChildren();for(let e of l.toArray()){let t=document.createElement(`span`);t.classList.add(`song-title`),t.textContent=e.title;let n=document.createElement(`span`);n.textContent=e.artist;let r=document.createElement(`button`);r.textContent=`To top`,r.addEventListener(`click`,()=>{l.moveToFront(e.title),s.textContent=``,p()});let i=document.createElement(`button`);i.textContent=`Delete`,i.addEventListener(`click`,()=>{l.delete(e.title),s.textContent=``,p()});let a=document.createElement(`li`);a.append(t,n,r,i),c.append(a)}},p=()=>{u(),d(),f()};r.addEventListener(`submit`,e=>{e.preventDefault();let t=i.value.trim(),n=a.value.trim();if(t===``||n===``){s.textContent=`Please enter a title and an artist.`;return}let r=!1;if(r=o.value===``?l.insertAtBeginning(t,n):l.insertAfter(o.value,t,n),!r){s.textContent=`The playlist already has a song called "${t}".`;return}s.textContent=``,i.value=``,a.value=``,p()}),p();</script></body>
+</html>

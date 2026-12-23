@@ -10,8 +10,8 @@ exactly one arrow.
 
 Hand-built data structures are new for the coding buddy as well. Part 7 has one
 that knows about nodes, head pointers, and the tail pointer a queue needs, and
-its key replaces the Part 6 key in `~/.pi/agent/auth.json`
-(@sec-buddy-setup-new-part).
+its key replaces the Part 6 key in
+`~/.pi/agent/auth.json` (@sec-buddy-setup-new-part).
 
 {{< coding coding-buddy-data-structures >}}
 
@@ -136,7 +136,7 @@ called the **head**. An empty list has `head === null`.
 
 ![A playlist of three songs: the head points at the first node, every node
 points at the next one, and the last node has `null` in its `next`
-field.](list-chain.svg){width=720}
+field.](list-chain.svg){width=640}
 
 Every arrow in that picture is a **pointer**, the word programmers everywhere
 use for "this box knows where that box is". Nowhere in the picture is there an
@@ -149,9 +149,10 @@ Nobody outside the playlist ever holds a node, so nobody outside needs the class
 
 ::: {.research title="Three things the playlist needs from you"}
 The tests you write next check for a missing song, the wiring at the end of the
-chapter fills a dropdown from your playlist, and the arrows in the diagram above
-carry a name with a history. MDN and the Vitest documentation have all three
-answers, and nothing after this box gives any of them away.
+chapter fills a dropdown from your playlist, and the arrows in the diagram above carry
+a name with a history. You find the answers on MDN and in the Vitest documentation,
+and for C with a search for "pointer in C". Nothing after this box gives any of them
+away.
 
 1. Two of your playlist tests check that `find` gave nothing back. Which Vitest
    matcher checks that a value is exactly `null`? And what is the difference
@@ -211,8 +212,8 @@ store the songs.
          Tests  no tests
    ```
 
-   `Tests  no tests` at the bottom is the same failed suite you met in
-   @sec-undo-experiment. The import had nowhere to go, so Vitest never reached
+   `Tests  no tests` at the bottom is the same failed suite you met
+   in @sec-undo-experiment. The import had nowhere to go, so Vitest never reached
    your `it`.
 
 3. Write the smallest class that answers that one test, in `src/playlist.ts`:
@@ -442,7 +443,7 @@ was, and make it the new head:
 ```
 
 ![Inserting at the beginning: the new node takes over the arrow the head used to
-carry, and the head then points at the new node.](list-insert.svg){width=680}
+carry, and the head then points at the new node.](list-insert.svg){width=640}
 
 The order of those two lines matters. Set `this.head` first and the arrow to the
 old first node is gone, and the rest of the playlist goes with it. Watch out for
@@ -521,7 +522,7 @@ names instead of one, `previous` one node behind `current`, and hooks
 
 ![Deleting from the middle: the node in front of the deleted song points at the
 song behind it, and nothing points at the deleted node any
-more.](list-delete.svg){width=740}
+more.](list-delete.svg){width=640}
 
 Look at the lower box in that picture. The deleted node still holds its song and
 still points at the node behind it, and none of that matters, because no arrow
@@ -551,111 +552,239 @@ drawing, so you watch the arrows move.
 
 ## Exercise: the playlist on the page {#sec-linked-list-exercise}
 
-`Playlist` is tested and has never seen the DOM. Everything below happens in
-`src/index.ts`, the only file in this project that touches the page.
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Add, insert, and delete a few songs, and watch
+the chain.
 
-1. Open the `index.html` you copied in and find the seven elements the next steps
-   use: the paragraph with `id="chain"`, the form, the two text inputs for title
-   and artist, the empty `<select id="afterTitle">`, the paragraph with
-   `id="message"`, and the empty `<ul id="songs">`.
+{{< demo playlist title="The finished playlist, running" height="38rem" >}}
+:::
 
-2. Replace `src/index.ts`. It starts with two imports, the seven lookups with
-   `querySelector` and their element types, and one `if` with a
-   `throw new Error(...)` that stops the app when any of them is missing.
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version
+you can click.
+:::
 
-   ```ts
-   import './styles.css';
-   import { Playlist } from './playlist';
-   ```
+![The finished playlist. Blue parts are in the `index.html` you copied, orange parts are built by your code.](images/playlist-map.png){fig-alt="The finished playlist with badges. A marks the gray box with the chain, #chain. B marks the form, #songForm, with the fields 'Title' and 'Artist', the dropdown 'Insert after', and the button 'Add song'. C marks the message below the form, #message. D marks the list of songs, #songs. 1 marks the chain, labeled Draw the chain, 2 the button Add song, labeled Add a song, 3 the dropdown, labeled Insert after, 4 a row of the list with its Delete button, labeled List and delete, 5 a To top button, labeled Bonus: move to the top."}
 
-3. The whole state of this app is one line:
+**Letters are already there.** Your `index.html` has the paragraph [A]{.mark-given}
+`#chain`, the form [B]{.mark-given} `#songForm`, the paragraph [C]{.mark-given}
+`#message`, and the list [D]{.mark-given} `#songs`. The form holds the inputs
+`#songTitle` and `#songArtist` and the empty dropdown `#afterTitle`.
 
-   ```ts
-   const playlist = new Playlist();
-   ```
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
-4. Write `renderChain()` as an arrow function in a `const`, the shape every
-   render helper in this book has had since the bracelet:
+**Get connected.** Rounds 1 to 4 change only `src/index.ts` in your project
+`playlist`. Replace everything in this file with this:
 
-   ```ts
-   const renderChain = (): void => {
-   ```
+```ts
+import './styles.css';
+import { Playlist } from './playlist';
+```
 
-   The shape matters here. A `function renderChain() {...}` declaration is
-   hoisted, so as far as TypeScript can tell it might run before the `throw`
-   from step 2, and every element inside it goes back to being
-   `possibly 'null'`. An arrow function in a `const` only exists after the
-   check, so the narrowing survives.
+After the imports, look up the seven elements with `querySelector`, each with its
+element type, and name each constant like its id. One `if` with a
+`throw new Error(...)` stops the app when an element is missing. After the `if`, add
+the state of the app:
 
-   Empty the chain paragraph with `replaceChildren()`,
-   then walk `playlist.toArray()` and append two elements per song: a
-   `<span class="node">` with `${song.title} - ${song.artist}` in it and a
-   `<span class="arrow">` holding `→`. After the loop, append one
-   `<span class="node end">` reading `null`. An empty playlist therefore shows
-   `null` and nothing else, which is exactly what the diagrams say it is.
+```ts
+const playlist = new Playlist();
+```
 
-5. Write `renderSongs()`. Empty the `<ul>`, then build one `<li>` per song with
-   three children: a `<span class="song-title">` with the title, a plain `<span>`
-   with the artist, and a **Delete** button. Give each button a `click` listener
-   that calls `playlist.delete(song.title)`, clears the message paragraph, and
-   calls `render()`.
+Run `npm start`. You are ready when the page shows the form and an empty gray box, and
+the console shows no error from `index.ts`. VS Code reports `playlist` as unused until
+round 1.
 
-6. Write `renderAfterOptions()`. Read `afterTitle.value` into a `const` first,
-   empty the `<select>`, append one `<option>` with an empty value reading
-   `the beginning`, then one `<option>` per song, and put the saved value back
-   into `afterTitle.value` at the end. The research task has both properties an
-   `<option>` needs. Saving the value first keeps the user's choice from jumping
-   back to the top on every redraw.
+### [1]{.mark-todo} Draw the chain {#sec-linked-list-draw .unnumbered}
 
-7. Write `render()` with the three calls in it, and call it once at the end of
-   the file so the fresh page already shows an empty chain.
+![](images/playlist-chain.png){fig-alt="A new playlist: in the class, head is null. On the page there is one gray box with the text null. Below it, a playlist with three songs. In the class, head points at the node of Yellow. The field next of Yellow points at the node of Believer, the field next of Believer points at the node of Levitating, and the field next of Levitating is null. On the page there is one blue box per node, with the texts Yellow - Coldplay, Believer - Imagine Dragons, and Levitating - Dua Lipa, an arrow after each blue box, and a gray box with the text null at the end. The blue boxes have the class node, the arrows the class arrow, and the gray box the classes node and end."}
 
-8. Give the form a `submit` listener. Call `preventDefault()`, read both inputs
-   with `.trim()`, and write `'Please enter a title and an artist.'` into the
-   message paragraph when either is empty. Otherwise insert: an empty
-   `afterTitle.value` means `insertAtBeginning`, any other value means
-   `insertAfter` with that value as the first argument. When the insert answers
-   `false`, write
-   `` `The playlist already has a song called "${title}".` `` into the message
-   and leave the handler. When it answers `true`, clear the message, clear both
-   inputs, and call `render()`.
+The page draws a blue box for every node, an arrow for every `next`, and a gray box for
+the `null` at the end.
 
-9. Run `npm start` and check all of it. Expected results:
+**Code you need.**
 
-   * a fresh page shows a chain of one gray `null` box and nothing else
-   * adding *Levitating* by *Dua Lipa*, then *Believer* by *Imagine Dragons*,
-     then *Yellow* by *Coldplay*, each of them with **Insert after** on
-     *the beginning*, gives the chain
-     `Yellow - Coldplay → Believer - Imagine Dragons → Levitating - Dua Lipa → null`
-   * adding *Bad Guy* by *Billie Eilish* with **Insert after** on *Believer*
-     drops it between *Believer* and *Levitating*, and the dropdown grows a
-     *Bad Guy* entry in the same place
-   * adding *Yellow* a second time changes nothing on the page and writes
-     `The playlist already has a song called "Yellow".` into the message
-   * submitting with an empty artist field writes
-     `Please enter a title and an artist.` and adds nothing
-   * **Delete** on the *Believer* row removes it and closes the chain up
-     around it
+* `createElement`, `classList.add`, `textContent`, and `append`
+* The helper `const renderChain = (): void => { ... };`. It empties `#chain` with
+  `replaceChildren()`. Then a `for...of` loop over `playlist.toArray()` appends two
+  `span` elements per song: one with the class `node` and the text
+  `` `${song.title} - ${song.artist}` ``, and one with the class `arrow` and the text
+  `→`. After the loop, append one more `span` with the classes `node` and `end` and the
+  text `null`.
+* The helper `const render = (): void => { ... };`, which calls `renderChain()`.
+* Write the call `render();` as the last line of the file. In the next rounds, write every
+  new helper before the helper `render`.
 
-10. Run `npm test` and expect `Tests  15 passed (15)`. Add the `verify` script
-    with its three checks to `package.json` as in every new app, run
-    `npm run verify`, fix what it reports, and commit.
+Every helper is an arrow function in a `const`. A `function renderChain() { ... }`
+could run before your `if`, so TypeScript would report `'chain' is possibly 'null'`.
 
-::: {.callout-tip}
-## When you finish early
+**Try it.** The page shows one gray `null` box. Add three songs directly after
+`const playlist = new Playlist();`:
 
-**Move a song to the top.** Add `moveToFront(title: string): boolean` to
-`Playlist`. Write the tests first: moving the middle song puts it in front and
-keeps the other two in their old order, moving the first song changes nothing,
-and a title nobody added answers `false`. You already own both halves of the
-job, `delete` and `insertAtBeginning`, so the method can be four lines. Then put
-a **To top** button next to every **Delete** button.
+```ts
+playlist.insertAtBeginning('Levitating', 'Dua Lipa');
+playlist.insertAtBeginning('Believer', 'Imagine Dragons');
+playlist.insertAtBeginning('Yellow', 'Coldplay');
+```
 
-**Point backwards too.** Give each node a second pointer, `previous`, so the
-chain can be walked from either end. Every method that rewires `next` now
-rewires `previous` as well, and the head case of `delete` needs one more line.
-That structure is called a doubly linked list, and it is worth building once so
-you feel what the second pointer costs in every single method.
+The page shows the chain from the picture. Then delete these three lines.
+
+::: {.hint title="Round 1: There is a null box after every song"}
+The code for the gray box is inside your loop, so it runs once per song. Move it after
+the closing brace of the loop, where it runs once.
+:::
+
+::: {.hint title="Round 1: How do I build one box?"}
+Create the `span` with `createElement`, give it its class with `classList.add`, set its
+`textContent`, and append it to the paragraph. For the next `span`, do the same again
+with a new constant. `classList.add` also takes two class names, separated by a comma.
+:::
+
+### [2]{.mark-todo} Add a song {#sec-linked-list-add .unnumbered}
+
+![](images/playlist-round2.png){fig-alt="Before: the chain shows Believer and Levitating, Yellow and Coldplay are typed into the form, the mouse pointer is on the button 'Add song'. After: the chain shows Yellow, Believer, and Levitating, and both text fields are empty."}
+
+A click on **Add song** puts the song at the beginning of the chain. The picture in
+@sec-linked-list-insert shows the same insert with nodes.
+
+**Code you need.** A `submit` listener on the form, with these steps in this order:
+
+1. Call `event.preventDefault()`.
+2. Call `trim()` on the `value` of each input, and store the two results in `title` and
+   `artist`.
+3. If one of them is empty, write `'Please enter a title and an artist.'` into
+   `#message` and `return`.
+4. Store the result of `playlist.insertAtBeginning`. If it is `false`, write
+   `` `The playlist already has a song called "${title}".` `` into `#message` and
+   `return`.
+5. Empty the message and both inputs, and call `render()`.
+
+**Try it.** Add *Levitating* by *Dua Lipa*, *Believer* by *Imagine Dragons*, and
+*Yellow* by *Coldplay*:
+
+`Yellow - Coldplay → Believer - Imagine Dragons → Levitating - Dua Lipa → null`
+
+Add *Yellow* again. The chain stays the same, and the message is
+`The playlist already has a song called "Yellow".` Empty the artist field and click
+**Add song**: `Please enter a title and an artist.` Every reload of the page empties
+the playlist, and saving a file reloads the page. To save typing in the next rounds,
+you can write the three lines from round 1 into the file again. Delete them after the
+last round.
+
+::: {.hint title="Round 2: The song is in the playlist, but the page does not show it"}
+The class changes only its nodes, not the page. After your listener has inserted the song,
+it has to call `render()`, which draws the chain again.
+:::
+
+### [3]{.mark-todo} Insert after a song {#sec-linked-list-choose .unnumbered}
+
+![](images/playlist-round3.png){fig-alt="Before: the chain shows Yellow, Believer, and Levitating. The form contains Bad Guy and Billie Eilish. The dropdown 'Insert after' shows Believer. The mouse pointer is on the button 'Add song'. After: Bad Guy is between Believer and Levitating, both text fields are empty, and the dropdown still shows Believer."}
+
+The new song goes directly after the song selected in **Insert after**.
+
+**Code you need.**
+
+* Write the helper `renderAfterOptions`, and call it in `render`. First,
+  `renderAfterOptions` stores `afterTitle.value` in a constant. Then it empties the
+  dropdown and appends one `option` that shows `the beginning`, and one per song that
+  shows the title. At the end, it writes the stored value back into
+  `afterTitle.value`, but only if `playlist.find` still finds this song. Without the
+  last step, every `render()` would select `the beginning`.
+* The two properties from research question 2. When the user selects `the beginning`,
+  `afterTitle.value` has to be an empty string. When the user selects a song,
+  `afterTitle.value` has to be the title of this song.
+* In the `submit` listener, replace the call of `insertAtBeginning` with an `if`. If
+  `afterTitle.value` is empty, call `insertAtBeginning`. Otherwise, call `insertAfter`
+  with `afterTitle.value` as the first argument. Declare one variable with `let`
+  before the `if`, and store the result of the call in this variable in both branches.
+  The rest of the listener stays.
+
+**Try it.** Select `the beginning`, and add the three songs from round 2. Then select
+`Believer` and add *Bad Guy* by *Billie Eilish*:
+
+`Yellow - Coldplay → Believer - Imagine Dragons → Bad Guy - Billie Eilish → Levitating
+- Dua Lipa → null`
+
+The dropdown still shows `Believer`. Open it: `Bad Guy` is below `Believer`.
+
+::: {.hint title="Round 3: The message says that my new song is already in the playlist"}
+`insertAfter` also returns `false` when no song has the title in `afterTitle.value`. Write
+`console.log(afterTitle.value);` into your listener, select `the beginning`, and add a
+song. The console has to show an empty line. If it shows `the beginning`, your first
+option is missing one of the two properties from research question 2.
+:::
+
+### [4]{.mark-todo} List and delete {#sec-linked-list-list .unnumbered}
+
+![](images/playlist-round4.png){fig-alt="Before: the chain and the list show Yellow, Believer, and Levitating, and every row has a 'Delete' button. The mouse pointer is on the 'Delete' button of Believer. After: the chain and the list show Yellow and Levitating."}
+
+Every song also gets a row with a **Delete** button in the list. After you
+delete *Believer*, compare the chain with the picture in @sec-linked-list-delete: the
+arrow after *Yellow* leads to *Levitating*.
+
+**Code you need.** Write the helper `renderSongs`, and call it in `render`. `renderSongs`
+empties `#songs` and appends one `li` per song. Each `li` has three children:
+
+* a `span` with the class `song-title` and the title
+* a `span` with the artist
+* a `button` with the text `Delete` and a click listener. The listener calls
+  `playlist.delete(song.title)`, empties the message, and calls `render()`.
+
+**Try it.** Add the three songs, select `Believer` in the dropdown, and delete
+*Believer*:
+
+`Yellow - Coldplay → Levitating - Dua Lipa → null`
+
+The dropdown shows `the beginning`.
+
+::: {.hint title="Round 4: Can renderSongs call render, which comes later in the file?"}
+Yes. The call is inside the click listener, and the listener runs when the user clicks.
+At that time, the whole file has already run, so `render` exists.
+:::
+
+### [5]{.mark-todo} Bonus: move to the top {#sec-linked-list-top .unnumbered}
+
+![](images/playlist-round5.png){fig-alt="Before: the order is Yellow, Believer, and Levitating, and every row has the buttons 'To top' and 'Delete'. The mouse pointer is on the button 'To top' in the row of Levitating. After: the order in the chain and in the list is Levitating, Yellow, Believer."}
+
+A **To top** button moves its song to the beginning. For this, `Playlist` gets the
+method `moveToFront(title: string): boolean`. Write three tests first, each with
+`addThreeSongs()`:
+
+* For a song from the middle, `'Believer'`, `moveToFront` returns `true`, and `titles()`
+  returns `['Believer', 'Yellow', 'Levitating']`.
+* For the first song, `'Yellow'`, `moveToFront` returns `true`, and the order stays
+  the same.
+* For a title that is not in the playlist, `'Roar'`, `moveToFront` returns `false`,
+  and the order stays the same.
+
+**Code you need.**
+
+* In `moveToFront`, call `find`, `delete`, and `insertAtBeginning`, in this order. `find`
+  gives you the artist, and `insertAtBeginning` refuses a title that is still in the
+  playlist.
+* In `renderSongs`, add a button with the text `To top` before the **Delete** button.
+  The listener of the new button calls `moveToFront` instead of `delete`. The rest of the
+  listener is the same.
+
+**Try it.** `npm test` reports `Tests  18 passed (18)`. Add the three songs and click
+**To top** in the row of *Levitating*. It is now the first song.
+
+**Finish.** Run `npm test`: `Tests  15 passed (15)`, or 18 with the bonus. Add the
+`verify` script with its three checks (@sec-verify-ci-experiment) to `package.json`, run
+`npm run verify`, fix what it reports, and commit.
+
+### Make it yours {#sec-linked-list-yours .unnumbered}
+
+Pick one, or use your own idea. Keep the names of your helpers, because the next chapter
+uses them.
+
+* Turn the playlist into a chain of something you like, with your own colors.
+* A bigger challenge is a **doubly linked list**. Each node gets a second pointer,
+  `previous`, which points at the node before it. Every method that changes `next`
+  then has to change `previous` too, even when `delete` removes the first song. All
+  tests still pass.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-linked-list-quiz}

@@ -216,175 +216,324 @@ guess wrong.
 
 ## Exercise: the train builder {#sec-stacks-exercise}
 
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Build a train, and then try to break its rules.
+
+{{< demo train-builder title="The finished train builder, running" height="31rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version
+you can click.
+:::
+
+![The finished train builder. Blue parts are in the files you copy, orange parts are built by your code.](images/train-builder-map.png){fig-alt="The finished train builder with badges. A marks the train, #train, with five colored boxes: Locomotive 2400 kW, Passenger 48 seats, Cargo 70 t max, Cargo 70 t max, Caboose 2 crew. B marks the message below the train, #message, with the text 'The caboose must stay at the end of the train!'. C marks the five part buttons, #partButtons. D marks the button 'Remove last', #removeButton. 1 and 2 mark the train, labeled A tested stack and Draw the train. 3 marks the part buttons, labeled 'Add a part'. 4 marks the button 'Remove last', labeled 'Remove the last part'. 5 marks the message, labeled 'Refuse a wrong part'. 6 marks the second cargo wagon, labeled 'Warn about the cargo'."}
+
+**Letters are already there.** The files bring the empty train [A]{.mark-given} `#train`,
+the paragraph [B]{.mark-given} `#message`, the five buttons in [C]{.mark-given}
+`#partButtons`, the gray button [D]{.mark-given} `#removeButton`, and the abstract class
+[E]{.mark-given} `TrainPart`.
+
+**Numbers are your job.** Each orange number in the two pictures is one round, and the
+app runs after every round.
+
+![The classes behind the page.](images/train-builder-classes.png){fig-alt="A class diagram with badges. Train has - parts: Stack<TrainPart> from round 2, - hasWarned: boolean from round 6, + add(part: TrainPart): string | null from rounds 2, 5, and 6, + isEmpty(): boolean and + toArray(): TrainPart[] from round 2, and + removeLast(): void from round 4. An arrow labeled 'has' leads from Train to Stack<T>. Every member of Stack<T> is from round 1: - head: Node<T> | null, + push(item: T): void, + pop(): T | null, + peek(): T | null, + isEmpty(): boolean, + toArray(): T[]. The abstract class TrainPart is given, marked E, with kind, detail, restriction, and cargoWeightTons. Five classes extend TrainPart: Locomotive from round 2, CargoWagon from rounds 3 and 6, and PassengerWagon, DiningWagon, and Caboose from round 3. The function createPart from round 3 builds one of the five parts."}
+
 {{< exercise train-builder tests=true >}}
 
-You assemble a train by coupling parts to its end, and you take parts off that
-same end. That is a stack, so this app keeps its train in one, and the rules
-about what may go where turn out to be questions the stack can already answer.
+**Get connected.** Create a new app from our tests template inside `coursework/`, in a
+folder called `train-builder`. Delete `src/math.ts` and `src/math.test.ts`, and copy
+the files. Run `npm start`. You are ready when you click a part button and the console
+shows the kind of this part, such as `locomotive`. `src/index.ts` already looks up all
+elements. Your code replaces its `TODO` comments, round by round.
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `train-builder`. Delete `src/math.ts` and `src/math.test.ts`; the files
-   you copy in bring their own `src/index.ts`.
+### [1]{.mark-todo} A tested stack {#sec-stacks-tested .unnumbered}
 
-2. Build the stack test-first in `src/stack.test.ts` and `src/stack.ts`, one
-   sentence at a time as in @sec-undo-test-first. The class is
-   `export class Stack<T>` with a private `head` and a `Node<T>` typed in above
-   it, and these five members:
+You add and remove parts at the same end of the train, so the train keeps its parts in a
+stack.
 
-   ```ts
-     push(item: T): void
-     pop(): T | null
-     peek(): T | null
-     isEmpty(): boolean
-     toArray(): T[]      // newest item first
-   ```
+**New in the class.** In `src/stack.ts`, write `export class Stack<T>` below a copy of
+`Node<T>` from @sec-linked-list-node. `Stack<T>` has a private field `head` and these
+members:
 
-   Nine sentences to write and make true:
+```ts
+  push(item: T): void
+  pop(): T | null
+  peek(): T | null
+  isEmpty(): boolean
+  toArray(): T[]      // newest item first
+```
 
-   * a fresh stack is empty
-   * it is not empty after one push
-   * three pushed items come back newest first
-   * it is empty again once everything has been popped
-   * `pop()` on an empty stack gives `null`
-   * `peek()` gives the newest item twice in a row and removes nothing
-   * `peek()` on an empty stack gives `null`
-   * `toArray()` lists two pushed items with the newest first
-   * a `Stack<number>` holds numbers just as well as a `Stack<string>` holds
-     strings
+Write one test at a time in `src/stack.test.ts`, watch it fail, and make it pass, as
+in @sec-undo-test-first. These are the nine sentences:
 
-   This `pop` gives `null` where `UndoStack.pop()` gave `undefined`. Nothing has
-   changed its mind: `UndoStack` kept `undefined` because its tests were written
-   first and pinned it, while `Stack` is new today and follows the habit of this
-   part.
+* a fresh stack is empty
+* it is not empty after one push
+* after three pushes, three calls of `pop()` return the items newest first
+* it is empty again once everything has been popped
+* `pop()` on an empty stack gives `null`
+* two calls to `peek()` return the same newest item and remove nothing
+* `peek()` on an empty stack gives `null`
+* `toArray()` lists two pushed items with the newest first
+* a `Stack<number>` holds numbers just as well as a `Stack<string>` holds strings
 
-3. Open `src/train-part.ts`. The union literal types and the abstract
-   `TrainPart` are already there, and the five parts under the TODO comment are
-   yours. Each one names its `kind` and its `restriction` as `readonly` fields
-   and turns its constructor value into `detail`:
+**Code you need.** `toBe`, `toEqual` for arrays, and the matcher for `null` from research
+question 1 in @sec-linked-list-node. Here `pop` returns `null`, because no older test
+expects `undefined` from this new class.
 
-   ```ts
-   export class Locomotive extends TrainPart {
-     readonly kind: PartKind = 'locomotive';
-     readonly restriction: PartRestriction = 'must-be-first';
+**Try it.** `npm test` reports `Tests  9 passed (9)`.
 
-     constructor(private readonly powerKw: number) {
-       super();
-     }
+::: {.hint title="Round 1: How is Stack different from my UndoStack?"}
+`push` and `pop` work the same, without the line for `count`. `peek` checks for the
+empty stack like `pop`, but it does not move `head`. `toArray` walks the chain like
+the `items` getter, but it does not reverse the order.
+:::
 
-     get detail(): string {
-       return `${this.powerKw} kW`;
-     }
-   }
-   ```
+### [2]{.mark-todo} Draw the train {#sec-stacks-draw .unnumbered}
 
-   `PassengerWagon` (48 seats), `DiningWagon` (8 tables), and `Caboose` (2 crew)
-   follow that shape with `'none'`, `'none'`, and `'must-be-last'`.
-   `CargoWagon` (70 t max) is the one with something extra: it replaces the
-   `cargoWeightTons` getter it inherited so that it reports its own weight
-   instead of 0.
+![](images/train-builder-stack.png){fig-alt="In the stack, head points at the caboose, which is the part that peek() returns. The field next of the caboose points at the passenger wagon, the field next of the passenger wagon points at the locomotive, and the field next of the locomotive is null. On the page, the same three parts stand in the opposite order: Locomotive, Passenger, Caboose. A dashed box on the right of the caboose has the text 'the only place for a new part'."}
 
-   Then write `createPart(kind: PartKind): TrainPart` at the bottom of the file,
-   using the answer to the first research question. It is a **factory function**,
-   which is the name for a function whose whole job is deciding which object to
-   build for you.
+The page shows one box per part. The stack lists the newest part first, but the locomotive
+belongs on the left.
 
-4. Write `src/train.ts` test-first. `Train` keeps a `Stack<TrainPart>` and a
-   `boolean` that remembers whether the heavy-cargo warning has been shown:
+**New in the class.** Add the first part to `src/train-part.ts`:
 
-   ```ts
-     add(part: TrainPart): string | null   // the message to show, or null
-     removeLast(): void
-     isEmpty(): boolean
-     toArray(): TrainPart[]                // newest part first
-   ```
+```ts
+export class Locomotive extends TrainPart {
+  readonly kind: PartKind = 'locomotive';
+  readonly restriction: PartRestriction = 'must-be-first';
 
-   `add` is where the app lives. It starts with one `peek()`, which answers two
-   questions at the same time: `null` means the train is empty, and a part means
-   here is what a new part would be coupled behind. Then it decides in this
-   order.
+  constructor(private readonly powerKw: number) {
+    super();
+  }
 
-   * The train is empty and the part is not a `'must-be-first'` part: give back
-     `'You need to place a locomotive first!'` and add nothing.
-   * The train is not empty and the part is a `'must-be-first'` part: give back
-     `'A train can only have one locomotive!'` and add nothing.
-   * The part on top is a `'must-be-last'` part: give back
-     `'The caboose must stay at the end of the train!'` and add nothing.
-   * Otherwise push the part. Then add up `cargoWeightTons` over `toArray()`, and
-     if the total is above 100 and no warning has been shown yet, remember that
-     it has and give back
-     `'Warning: this train is carrying a lot of cargo!'`.
-   * Nothing to say: give back `null`.
+  get detail(): string {
+    return `${this.powerKw} kW`;
+  }
+}
+```
 
-   Notice what the third rule cost. The caboose rule sounds like a rule about the
-   shape of the whole train, and it is one `peek` at a single node, because the
-   only place a new part can land is the place `peek` shows you.
+Create `src/train.ts`:
 
-   Six sentences for `src/train.test.ts`:
+```ts
+import { Stack } from './stack';
+import type { TrainPart } from './train-part';
 
-   * a passenger wagon on an empty train is refused with the locomotive message,
-     and the train stays empty
-   * a locomotive on an empty train is accepted with no message
-   * a second locomotive is refused with the one-locomotive message
-   * a wagon behind a caboose is refused with the caboose message
-   * behind a locomotive, the second cargo wagon of 70 tons brings the warning,
-     a third one says nothing, and all four parts are on the train
-   * `removeLast` after locomotive, passenger wagon, and caboose leaves two
-     parts, and a passenger wagon is welcome again
+export class Train {
+  private readonly parts = new Stack<TrainPart>();
 
-5. Wire the page in `src/index.ts`, replacing the TODO comments. `src/styles.css`
-   is already written and expects exactly this markup, so match the class names:
+  add(part: TrainPart): string | null {
+    this.parts.push(part);
+    return null;
+  }
 
-   * `showMessage(message: string | null)` puts the text into the message
-     paragraph, and clears it for `null`
-   * `render()` empties the train element with `replaceChildren()`. While the
-     train is empty it appends one `<p class="hint">` reading
-     `No train yet. Start with a locomotive.` For each part it appends a
-     `<div>` carrying the classes `part` and the part's `kind`, holding a
-     `<span class="part-kind">` with the kind and a `<span class="part-detail">`
-     with the detail. Last, it disables the Remove-last button while the train is
-     empty.
-   * `toArray()` gives you the newest part first, and the locomotive belongs on
-     the left, so `render()` draws the parts the other way around
-   * the click listener of each part button builds the part for `option.kind`,
-     offers it to the train, shows the message that comes back, and redraws
-   * the Remove-last listener drops the newest part, clears the message, and
-     redraws
-   * `render()` runs once at the bottom of the file, so the fresh page shows its
-     empty state and a gray Remove-last button
+  // isEmpty and toArray go here
+}
+```
 
-6. Run `npm start` and work through it. Expected results:
+`add` returns the message for the user, or `null` for no message. Write
+`isEmpty(): boolean` and `toArray(): TrainPart[]` (newest part first). Both only call the
+method with the same name on `parts`.
 
-   * the empty page shows the hint and a gray Remove-last button
-   * a passenger wagon first: the locomotive message appears and the train stays
-     empty
-   * a locomotive: it appears on the left, the message clears, and Remove-last
-     wakes up
-   * a second locomotive: the one-locomotive message, and the train still has one
-     part
-   * three cargo wagons in a row: the second one brings the heavy-cargo warning,
-     and the third one says nothing
-   * a caboose, then a dining wagon: the caboose message, and the dining wagon
-     never appears
-   * Remove-last: the caboose goes, the message clears, and a dining wagon is
-     accepted now
+**Code you need.** In `src/index.ts`, import `Train` and write
+`const train = new Train();`. Then write the helper `const render = (): void => { ... };`
+with these steps:
 
-7. Run `npm test` and expect `Tests  15 passed (15)`. Add the `verify` script
-   with its three checks to `package.json` as in every new app, run
-   `npm run verify`, fix what it reports, and commit.
+1. Empty `trainElement` with `replaceChildren()`.
+2. If the train is empty, append a `p` with the class `hint` and the text
+   `No train yet. Start with a locomotive.`
+3. Append one `div` per part. Use `reverse()` to get the parts in the right order. Give
+   the `div` two classes, `part` and the `kind` of the part. Inside the `div`, put the
+   kind into a `span` with the class `part-kind`, and the detail into a `span` with the
+   class `part-detail`.
 
-::: {.callout-tip}
-## When you finish early
+Call `render();` at the end of the file.
 
-**Undo the removal.** Keep a second `Stack<TrainPart>` next to the train. Every
-part that Remove-last takes off goes onto it, and a Put-back button pops from
-there and offers the part to the train again. Adding a fresh part clears the
-second stack, because the train just took a different turn. That is the same
-shape as the redo stack of the counter app, built on the class you wrote today.
+**Try it.** The page shows the hint. Import `Locomotive`, and add two parts directly after
+`const train = new Train();`:
 
-**A weight the user picks.** Give the cargo button a number input next to it and
-build the `CargoWagon` from what the user typed, refusing anything that is not a
-whole number of at least 1. The heavy-cargo warning gets a lot more interesting
-once the wagons stop weighing 70 tons each.
+```ts
+train.add(new Locomotive(2400));
+train.add(new Locomotive(1200));
+```
+
+You see two black boxes, `2400 kW` on the left and `1200 kW` on the right. Delete the two
+lines and the import of `Locomotive` again.
+
+::: {.hint title="Round 2: The boxes have no color"}
+Look at the `div` in the **Elements** tab. Its `class` has to be `part locomotive`.
+`classList.add` takes two class names, separated by a comma.
+:::
+
+::: {.hint title="Round 2: The box with 1200 kW is on the left"}
+`toArray()` returns the newest part first. Call `reverse()` on this array before your loop
+draws the boxes.
+:::
+
+### [3]{.mark-todo} Add a part {#sec-stacks-add .unnumbered}
+
+![](images/train-builder-round3.png){fig-alt="Before: the train is one locomotive, and the mouse pointer is on the button 'Cargo wagon (70 t)'. After: a brown box, Cargo 70 t max, is on the right of the locomotive."}
+
+A click on a part button adds this part to the train. The app has no rules yet.
+
+**New in the class.** Write the other four classes like `Locomotive`. The number in
+`detail` is the value from the constructor.
+
+| Class | `kind` | `restriction` | `detail` |
+|------------------|---------------|------------------|--------------|
+| `PassengerWagon` | `'passenger'` | `'none'` | `48 seats` |
+| `CargoWagon` | `'cargo'` | `'none'` | `70 t max` |
+| `DiningWagon` | `'dining'` | `'none'` | `8 tables` |
+| `Caboose` | `'caboose'` | `'must-be-last'` | `2 crew` |
+
+At the end of `src/train-part.ts`, write `export const createPart = (kind: PartKind):
+TrainPart => { ... };`. It returns a new part of this kind, with the number from the
+table or 2400 for the locomotive. This is a **factory function**: its job is to decide
+which object to build.
+
+**Code you need.**
+
+* In `createPart`, use a `switch` as in research question 1, with one `case` per kind,
+  a `return` in every `case`, and no `default`.
+* In the click listener of the part buttons, pass `createPart(option.kind)` to
+  `train.add`, and call `render()`.
+
+**Try it.** Click the five part buttons from left to right. Five boxes in five colors
+appear in the same order. Research question 2 asks why every button adds its own part.
+
+::: {.hint title="Round 3: A click changes nothing on the page"}
+The train and the page are separate. `train.add` changes only the train. The listener also
+has to call `render()`, which draws the boxes again.
+:::
+
+### [4]{.mark-todo} Remove the last part {#sec-stacks-remove .unnumbered}
+
+![](images/train-builder-round4.png){fig-alt="Before: the train is a locomotive, a passenger wagon, and a caboose. The mouse pointer is on the button 'Remove last'. After: the caboose is gone."}
+
+**New in the class.** The method `removeLast(): void` of `Train` removes the newest part.
+Write its test first, in the new file `src/train.test.ts`:
+
+* after adding a locomotive, a passenger wagon, and a caboose, `removeLast` leaves two
+  parts, and the train accepts a passenger wagon again
+
+`add` returns `null` when the train accepts a part.
+
+**Code you need.**
+
+* In the listener of `removeButton`, call `train.removeLast()` and `render()`.
+* As the last line of `render`, set `disabled` of `removeButton` to
+  `train.isEmpty()`.
+
+**Try it.** `npm test` reports `Tests  10 passed (10)`. Add two parts, and remove
+both. The hint appears again, and the button is gray.
+
+::: {.hint title="Round 4: The button stays gray after I add a part"}
+The line with `disabled` has to run after every change of the train. Put it into `render`,
+after the loop and not inside the loop or the `if`.
+:::
+
+### [5]{.mark-todo} Refuse a wrong part {#sec-stacks-refuse .unnumbered}
+
+![](images/train-builder-round5.png){fig-alt="Before: the train is a locomotive, a passenger wagon, and a caboose. The mouse pointer is on the button 'Dining wagon (8 tables)'. After: the train is the same, and below it is the message 'The caboose must stay at the end of the train!'."}
+
+`Train` refuses a part in the wrong place, and the page shows the reason. Write four
+tests:
+
+* a passenger wagon on an empty train is refused with the locomotive message, and the
+  train stays empty
+* a locomotive on an empty train is accepted with no message
+* a second locomotive is refused with the one-locomotive message
+* a wagon behind a caboose is refused with the caboose message
+
+**Code you need.** At the start of `add`, call `peek()` once, and store the result.
+For an empty train, the result is `null`. Otherwise, it is the last part. Before the
+line with `push`, check these rules in this order. When a rule applies, `return` its
+message, so the part is not added.
+
+1. The train is empty, and the `restriction` of the new part is not `'must-be-first'`:
+   `'You need to place a locomotive first!'`
+2. The train is not empty, and the `restriction` of the new part is `'must-be-first'`:
+   `'A train can only have one locomotive!'`
+3. The train is not empty, and the `restriction` of the last part is `'must-be-last'`:
+   `'The caboose must stay at the end of the train!'`
+
+The caboose rule sounds like a rule about the whole train, but it is only one `peek`.
+A new part can only go behind the last part, so no other part matters.
+
+In `src/index.ts`, write the helper `const showMessage = (message: string | null):
+void => { ... };`. It writes the text into `messageElement`, or empties
+`messageElement` for `null`. In the listener of the part buttons, pass the result of
+`train.add` to `showMessage`. In the listener of `removeButton`, call
+`showMessage(null)`.
+
+**Try it.** `npm test` reports `Tests  14 passed (14)`. On the page, click these buttons:
+
+1. **Passenger wagon**: the locomotive message appears, and the train stays empty.
+2. **Locomotive**: one box appears, and the message disappears.
+3. **Locomotive** again: the one-locomotive message appears, but no second box.
+4. **Caboose**, then **Dining wagon**: the caboose message appears, but no dining wagon.
+5. **Remove last**: the caboose and the message disappear. Now you can add a dining wagon.
+
+::: {.hint title="Round 5: The message appears, but the part is added too"}
+The line with `push` runs before your rules. Move this line after the three rules. A
+`return` ends the method, so `push` then runs only for a part that no rule refuses.
+:::
+
+::: {.hint title="Round 5: TypeScript says that the last part is possibly null"}
+Your constant from `peek()` can be `null`, and `null` has no `restriction`. In the third
+rule, first check that the constant is not `null`, then compare its `restriction`. Connect
+the two conditions with `&&`.
+:::
+
+### [6]{.mark-todo} Warn about the cargo {#sec-stacks-cargo .unnumbered}
+
+![](images/train-builder-round6.png){fig-alt="Before: the train is a locomotive and one cargo wagon. The mouse pointer is on the button 'Cargo wagon (70 t)'. After: the train has two cargo wagons, and below it is the message 'Warning: this train is carrying a lot of cargo!'."}
+
+The train warns the user once when its cargo weighs more than 100 tons. Write one test:
+
+* after a locomotive, the second cargo wagon of 70 tons triggers the warning, a third
+  cargo wagon does not trigger it again, and all four parts are on the train
+
+**New in the class.**
+
+* `CargoWagon` replaces the inherited getter `cargoWeightTons` and returns its own weight
+  instead of 0.
+* `Train` gets the private `boolean` field `hasWarned`, which starts with `false`.
+
+**Code you need.** In `add`, the new lines go between `push` and `return null`,
+because the heavy wagon is added too. Add up `cargoWeightTons` of all parts in a loop
+over `this.parts.toArray()`. If the total is above 100 and `hasWarned` is `false`, set
+`hasWarned` to `true` and return `'Warning: this train is carrying a lot of cargo!'`.
+
+**Try it.** `npm test` reports `Tests  15 passed (15)`. Reload the page, and add a
+locomotive and three cargo wagons. The warning appears with the second cargo wagon and
+disappears with the third one.
+
+::: {.hint title="Round 6: The test for the cargo is still red"}
+Read which `expect` failed. If the second cargo wagon brings no warning, check that
+`CargoWagon` has its own `cargoWeightTons`. The getter from `TrainPart` returns 0 for
+every part. If the warning appears again for the third cargo wagon, check that you set
+`hasWarned` before the `return`.
+:::
+
+**Finish.** Add the `verify` script with its three checks (@sec-verify-ci-experiment) to
+`package.json`, run `npm run verify`, fix what it reports, and commit.
+
+### Make it yours {#sec-stacks-yours .unnumbered}
+
+Pick one, or use your own idea.
+
+* **Undo the removal.** Keep a second `Stack<TrainPart>` in `src/index.ts`, like the
+  redo stack of the counter app. The listener of **Remove last** pushes the newest
+  part onto the second stack, before it calls `removeLast`. A new button **Put back**
+  pops a part from the second stack and passes the part to `train.add`. A click on a
+  part button replaces the second stack with an empty one.
+* Build something else that grows at one end, such as a burger or a tower, with your own
+  labels, details, and colors.
+* Let the user type the weight of a cargo wagon into a number input next to the cargo
+  button. Accept only whole numbers of at least 1.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-stacks-quiz}

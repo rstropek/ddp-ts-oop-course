@@ -165,8 +165,8 @@ when there is nobody to serve:
   }
 ```
 
-The playlist counted its songs by walking the chain on every read
-(@sec-iteration-length). This class keeps a `count` field instead. Only two
+The playlist counted its songs by walking the chain on every
+read (@sec-iteration-length). This class keeps a `count` field instead. Only two
 methods ever change the line, so keeping the number honest costs one line in
 each of them, and the page reads `length` every single time it redraws.
 
@@ -224,96 +224,75 @@ turning it into an object is the first half of half the exercises you will get.
 
 ## Exercise: the salon waiting line {#sec-queues-exercise}
 
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Add a human and a dog, and serve them.
+
+{{< demo hairdresser title="The finished salon waiting line, running" height="44rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version
+you can click.
+:::
+
+![The result of every round. Blue parts are in the files you copy, orange parts are your job.](images/hairdresser-map.png){fig-alt="Two lines from the terminal above the finished page, with badges. In the terminal, 1, labeled Write the queue, marks the line 'Tests 3 failed | 13 passed (16)', and 2, labeled Write three tests, marks the line 'Tests 16 passed (16)'. On the page, A marks the form #humanForm with the fields 'First name' and 'Last name', the checkbox 'Long hair', and the button 'Add human'. B marks the form #dogForm with the fields 'Name' and 'Breed' and the button 'Add dog'. C marks the box #line with the texts 'Now serving: 🧑 Mia Berger (long hair)' and 'Next up: 🐕 Rex (Beagle)'. 3, labeled Add a human, marks the button 'Add human'. 4, labeled Add a dog, marks the button 'Add dog'. 5, labeled Serve next, marks the button 'Serve next'. 6, labeled Bonus: served today, marks the text 'Served today: 0' below 'Customers in line: 3'."}
+
+**Letters are already there.** The files bring the forms [A]{.mark-given}
+`#humanForm` and [B]{.mark-given} `#dogForm` and the box [C]{.mark-given} `#line`. In
+`src/index.ts`, the element lookups and the checks for empty fields are finished.
+
+**Numbers are your job.** Each orange number in the picture is one round. Every round
+says which `TODO` comments you replace with code.
+
 {{< exercise hairdresser tests=true >}}
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `hairdresser`. Part 8 comes back to this app, so give the folder
-   exactly that name.
+**Get connected.** Create the app in `coursework/hairdresser`. Part 8 needs exactly this
+folder name. Delete `src/math.ts` and `src/math.test.ts`, and run `npx tsc --noEmit`:
 
-2. Delete `src/math.ts` and `src/math.test.ts`. The files you copy in bring
-   their own `index.html` and their own `src/index.ts`.
+```text
+src/waiting-line.ts(13,11): error TS6133: 'head' is declared but its value is never read.
+src/waiting-line.ts(15,11): error TS6133: 'tail' is declared but its value is never read.
+src/waiting-line.ts(21,11): error TS6133: 'item' is declared but its value is never read.
+```
 
-3. Run `npx tsc --noEmit` and read what it says:
+These errors are your to-do list for round 1. Every method in this file only throws
+`new Error('Method not implemented.')`, so no code reads the two pointers or `item` yet.
 
-   ```text
-   src/waiting-line.ts(13,11): error TS6133: 'head' is declared but its value is never read.
-   src/waiting-line.ts(15,11): error TS6133: 'tail' is declared but its value is never read.
-   src/waiting-line.ts(21,11): error TS6133: 'item' is declared but its value is never read.
-   ```
+Run `npm start`. You are ready when the page shows both forms, and the console shows
+the error `Method not implemented.`
 
-   Those three complaints are your to-do list. Every method in
-   `src/waiting-line.ts` throws `new Error('Method not implemented.')`, so
-   nothing in the file uses the two pointers yet, and TypeScript refuses to let
-   a field or a parameter sit there unread.
+### [1]{.mark-todo} Write the queue {#sec-queues-class .unnumbered}
 
-4. Write `Human` and `Dog` in `src/customer.ts`. Both extend the `Customer`
-   class that is already there, both implement `describe()`, and the strings
-   have to match to the character:
+![](images/hairdresser-round1.png){fig-alt="A terminal with the output of Vitest after round 1. The file src/waiting-line.test.ts has 16 tests. Thirteen tests have a green check mark. 2, labeled you, in round 2, marks three red tests with a cross: puts the first item at the front and at the back of the line, makes the line non-empty, keeps the first item at the front while the newest joins the back. D, labeled how many, marks the last line: Tests 3 failed | 13 passed (16)."}
 
-   * `🧑 Mia Berger (long hair)` for a human with long hair
-   * `🧑 Tom Novak (short hair)` for a human without
-   * `🐕 Rex (Beagle)` for a dog
+**Code you need.** In `src/waiting-line.ts`, add the field `private count = 0;` after the
+two pointers. Then replace the `throw` line in each of the five members:
 
-   A human is built from a first name, a last name, and whether the hair is
-   long. A dog is built from a name and a breed. Parameter properties keep both
-   classes down to a constructor and one method.
+* `enqueue(item: T): void` and `dequeue(): T | null` are printed in @sec-queues-tail, with
+  a picture of the chain.
+* `get length(): number` returns the counter.
+* `isEmpty(): boolean` returns `true` when `head` is `null`.
+* `toArray(): T[]` returns an array with all values, front first. Start at the head, and
+  follow `next` until it is `null`.
 
-5. Write the five members of `WaitingLine<T>`. `enqueue` and `dequeue` are in
-   @sec-queues-tail. `isEmpty()` asks the head. `toArray()` starts at the head
-   and follows `next` until it runs out, pushing every value into an array, front
-   first. `length` gives back the counter.
+**Try it.** `npx tsc --noEmit` reports no problems. Run `npm test`. The picture
+leaves out the reports about the three red tests:
 
-6. Run `npm test`:
+```text
+       × puts the first item at the front and at the back of the line
+       × makes the line non-empty
+       × keeps the first item at the front while the newest joins the back
 
-   ```text
-    ❯ src/waiting-line.test.ts (16 tests | 3 failed) 8ms
-          × puts the first item at the front and at the back of the line 2ms
-          × makes the line non-empty 0ms
-          × keeps the first item at the front while the newest joins the back 0ms
-   ```
+      Tests  3 failed | 13 passed (16)
+```
 
-   ```text
-    Test Files  1 failed (1)
-         Tests  3 failed | 13 passed (16)
-   ```
+If one of the other 13 tests is red, fix the class before you go on. The page shows
+`The line is empty.`, `Customers in line: 0`, and a gray **Serve next** button.
 
-   Thirteen tests already pass against the class you just wrote. If any of them
-   is red, fix the class before you go on.
-
-7. Write the three missing tests in `src/waiting-line.test.ts`. Each one has a
-   comment above it saying what it has to show. `head` and `tail` are private,
-   so a test cannot look at them and does not need to: `toArray()`, `length`,
-   and `isEmpty()` say everything about the line from the outside. When all
-   three are written you get:
-
-   ```text
-    Test Files  1 passed (1)
-         Tests  16 passed (16)
-   ```
-
-8. Open `src/index.ts` and replace the six `TODO` comments. Two of them ask the
-   customer at the front and the one behind them to `describe()` themselves, two
-   build a `Human` and a `Dog` from the form and enqueue them, one clears the
-   checkbox after a human joined, and the last one dequeues when Serve next is
-   clicked. The element lookups, the render helper, and the two `submit`
-   listeners with their empty-field checks are already wired.
-
-9. Run `npm start` and walk through the salon. Expected results:
-
-   * the fresh page shows `The line is empty.`, `Customers in line: 0`, and a
-     gray Serve next button
-   * add Mia Berger with Long hair ticked, then Rex the Beagle, then Tom Novak
-     with the box empty: the page shows
-     `Now serving: 🧑 Mia Berger (long hair)`, `Next up: 🐕 Rex (Beagle)`, and
-     `Customers in line: 3`
-   * click Serve next: `Now serving: 🐕 Rex (Beagle)` and
-     `Next up: 🧑 Tom Novak (short hair)`
-   * click it twice more: the line is empty again and the button turns gray
-   * click Add human with both name fields empty:
-     `Please enter a first name and a last name.` appears and nobody joins
-
-10. Add the `verify` script with its three checks to `package.json` as in every
-    new app, run `npm run verify`, fix what it reports, and commit.
+::: {.hint title="Round 1: The test 'takes new items again' is red too"}
+This test empties the line and then adds two more items. Compare the second `if` in your
+`dequeue` with the text in @sec-queues-edge-cases.
+:::
 
 ::: {.callout-tip}
 ## From last year's exam sheet
@@ -322,27 +301,132 @@ turning it into an object is the first half of half the exercises you will get.
 chain yourself. And the class stays generic: `WaitingLine` never mentions
 `Customer`."
 
-The second sentence is the one people lose points on. It is tempting to type
-`enqueue(item: Customer)` when the only app you can see holds customers, and the
-test file settles the question for you: it fills the same class with strings and
-with numbers, and a `WaitingLine` that knows about haircuts fails all of it.
+Many students lose points on the second sentence because they write
+`enqueue(item: Customer)`. The tests call `enqueue` with strings and numbers.
+With this parameter type, `npx tsc --noEmit` reports an error for each call.
 :::
 
-::: {.callout-tip}
-## When you finish early
+### [2]{.mark-todo} Write three tests {#sec-queues-tests .unnumbered}
 
-**Test the customers too.** `src/customer.test.ts`, three `it` blocks, one per
-line of text from step 4. They are the cheapest tests in the project and they
-catch the missing space in `(long hair)`.
+Write the three red tests in `src/waiting-line.test.ts`. In each of them, replace the
+comment and the line from research question 2.
 
-**Show the whole line.** `toArray()` already hands you every customer in order.
-Render the ones behind the first two into an `<ol>` under Next up, and give the
-list item of the last customer a class so you can gray it out in CSS.
+| Name | Calls on `line` | Expected result |
+|------------------------|--------------------------|--------------------|
+| `puts the first item at the front and at the back of the line` | `enqueue('a')` | only `'a'` is in the line |
+| `makes the line non-empty` | `enqueue('a')` | the line is not empty |
+| `keeps the first item at the front while the newest joins the back` | `enqueue('a')`, `enqueue('b')`, `enqueue('c')` | `'a'`, `'b'`, `'c'`, in this order |
 
-**Count the served customers.** Keep a number next to the line, add one to it in
-the Serve next listener, and show `Served today: 4` under the count. Nothing in
-`WaitingLine` changes for this, which is the point: the queue hands out
-customers and has no opinion about what you do with them.
+**Code you need.** `line.toArray()` with `toEqual`, and `line.isEmpty()` with `toBe`.
+`head` and `tail` are private, and the tests do not need them.
+
+**Try it.** `npm test` shows:
+
+```text
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+```
+
+### [3]{.mark-todo} Add a human {#sec-queues-human .unnumbered}
+
+![](images/hairdresser-round3.png){fig-alt="Before: Mia and Berger are typed into the form, 'Long hair' is checked, and the mouse pointer is on the button 'Add human'. The page shows 'The line is empty.', 'Customers in line: 0', and a gray button 'Serve next'. After: the text fields are empty, and 'Long hair' is not checked. The page shows 'Now serving: 🧑 Mia Berger (long hair)' and 'Customers in line: 1', and the button 'Serve next' is not gray."}
+
+**New in the class.** Write `Human` in `src/customer.ts`. It extends `Customer`.
+
+* The constructor has three parameter properties: the first name, the last name, and
+  whether the hair is long. For the third one, use the type from research question 1. The
+  body is only `super();`.
+* For example, `describe(): string` returns `🧑 Mia Berger (long hair)` or
+  `🧑 Tom Novak (short hair)`. Every character counts, because Part 8 tests these
+  texts. Copy the emoji from the comment in the file.
+
+**Code you need.** In `src/index.ts`, add this line directly after the `import type` line:
+
+```ts
+import { Human } from './customer';
+```
+
+Then replace the first four `TODO` comments, counted from the top of the file:
+
+* The first two are in `render`. In both texts, replace the word `TODO` with the result of
+  `describe()`. The customers are `nowServing` and `nextUp`.
+* At the third, create a `Human`, and pass it to `line.enqueue`. Use the property from
+  research question 1 for the hair.
+* At the fourth, use the same property to clear the checkbox.
+
+**Try it.** Add *Mia Berger* with **Long hair** checked. Add *Tom Novak* with **Long
+hair** unchecked. The page shows `Now serving: 🧑 Mia Berger (long hair)`,
+`Next up: 🧑 Tom Novak (short hair)`, and `Customers in line: 2`. Click **Add human**
+with empty name fields: the message is `Please enter a first name and a last name.`,
+and nobody joins.
+
+::: {.hint title="Round 3: Every human has long hair"}
+Look at what you pass as the third argument to `new Human(...)`. The property `.value`
+of this checkbox is the string `'on'`, with or without the check mark. Read research
+question 1 again.
+:::
+
+### [4]{.mark-todo} Add a dog {#sec-queues-dog .unnumbered}
+
+![](images/hairdresser-round4.png){fig-alt="Before: the page shows 'Now serving: 🧑 Mia Berger (long hair)' and 'Customers in line: 1'. Rex and Beagle are typed into the form 'Add a dog', and the mouse pointer is on the button 'Add dog'. After: both text fields are empty. The page also shows 'Next up: 🐕 Rex (Beagle)', and the count is 'Customers in line: 2'."}
+
+**New in the class.** Write `Dog` in `src/customer.ts`. It also extends `Customer`.
+Its constructor has two parameter properties, name and breed, and the body `super();`.
+For Rex, `describe(): string` returns `🐕 Rex (Beagle)`.
+
+**Code you need.** In `src/index.ts`, add `Dog` to the import of `Human`. At the
+`TODO` comment in the `submit` listener of `dogForm`, create a `Dog`, and pass it to
+`line.enqueue`.
+
+**Try it.** Saving a file reloads the page and empties the waiting line. Add
+Mia as in round 3, the dog *Rex* with the breed *Beagle*, and Tom. The page shows
+`Next up: 🐕 Rex (Beagle)` and `Customers in line: 3`.
+
+### [5]{.mark-todo} Serve next {#sec-queues-serve .unnumbered}
+
+![](images/hairdresser-round5.png){fig-alt="Before: the page shows 'Now serving: 🧑 Mia Berger (long hair)', 'Next up: 🐕 Rex (Beagle)', and 'Customers in line: 3'. The mouse pointer is on the button 'Serve next'. After: the page shows 'Now serving: 🐕 Rex (Beagle)', 'Next up: 🧑 Tom Novak (short hair)', and 'Customers in line: 2'."}
+
+A click on **Serve next** takes the customer at the front out of the waiting line.
+
+**Code you need.** At the last `TODO` comment, call `line.dequeue()`.
+
+**Try it.** Add Mia, Rex, and Tom again. Click **Serve next**. The page shows
+`Now serving: 🐕 Rex (Beagle)` and `Next up: 🧑 Tom Novak (short hair)`. Click twice more.
+The page shows `The line is empty.`, and the button is gray.
+
+### [6]{.mark-todo} Bonus: served today {#sec-queues-served .unnumbered}
+
+![](images/hairdresser-round6.png){fig-alt="Before: Mia, Rex, and Tom are in the line, and the page shows 'Customers in line: 3' and 'Served today: 0'. The mouse pointer is on the button 'Serve next'. After: the page shows 'Now serving: 🐕 Rex (Beagle)', 'Customers in line: 2', and 'Served today: 1'."}
+
+The page counts the served customers. `WaitingLine` does not change.
+
+**Code you need.** Add this line to `index.html`, directly after `#countLine`:
+
+```html
+<p id="served" class="count"></p>
+```
+
+* Look up `#served`, and add it to the `if` that checks the elements.
+* After the constant `line`, use `let` to declare a variable with the value 0.
+* In the **Serve next** listener, add 1 to this variable before you call `render()`.
+* At the end of `render`, show the number in `#served`, for example `Served today: 4`.
+
+**Try it.** Serve three customers: `Served today: 3`.
+
+**Finish.** Add the `verify` script with its three checks (@sec-verify-ci-experiment) to
+`package.json`, run `npm run verify`, fix what it reports, and commit.
+
+### Make it yours {#sec-queues-yours .unnumbered}
+
+Pick one, or use your own idea. Keep all ids and texts for Part 8.
+
+* Give the salon your own colors in `src/styles.css`.
+* Write `src/customer.test.ts` with three `it` blocks, one for each text from rounds 3
+  and 4. The tests find a missing space before `(long hair)`.
+* Show all other customers in an `<ol>` below `Next up`. Give the last one a class, and
+  make it gray in CSS.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-queues-quiz}

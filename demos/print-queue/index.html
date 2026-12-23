@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print queue</title>
+  <style>body{max-width:30rem;margin:2rem auto;font-family:system-ui,sans-serif}.controls{flex-wrap:wrap;align-items:center;gap:.5rem;display:flex}#documentName{flex:1;padding:.3rem}#pages{width:5rem;padding:.3rem}.controls button{padding:.4rem .9rem}.controls button:disabled{opacity:.4;cursor:not-allowed}.printing-line{font-size:1.3rem}#printing{font-weight:700}#queue li{padding:.15rem 0}.message{color:#555;min-height:1.4rem}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Print queue</h1>
+
+    <form id="jobForm" class="controls">
+      <label for="documentName">Document</label>
+      <input id="documentName" type="text" placeholder="essay.txt" required>
+      <label for="pages">Pages</label>
+      <input id="pages" type="number" min="1" step="1" value="1" required>
+      <button type="submit">Add job</button>
+    </form>
+
+    <p class="controls">
+      <button id="printButton" type="button" disabled>Print next</button>
+    </p>
+
+    <p class="printing-line">Printing: <output id="printing">nothing</output></p>
+
+    <h2>Waiting</h2>
+    <p id="message" class="message"></p>
+    <ol id="queue"></ol>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=class{value;next=null;constructor(e){this.value=e}},t=class{head=null;tail=null;count=0;enqueue(t){let n=new e(t);this.tail===null?this.head=n:this.tail.next=n,this.tail=n,this.count++}dequeue(){if(this.head===null)return null;let e=this.head;return this.head=e.next,this.head===null&&(this.tail=null),this.count--,e.value}get length(){return this.count}isEmpty(){return this.head===null}toArray(){let e=[],t=this.head;for(;t!==null;)e.push(t.value),t=t.next;return e}},n=document.querySelector(`#jobForm`),r=document.querySelector(`#documentName`),i=document.querySelector(`#pages`),a=document.querySelector(`#printButton`),o=document.querySelector(`#printing`),s=document.querySelector(`#message`),c=document.querySelector(`#queue`);if(!n||!r||!i||!a||!o||!s||!c)throw Error(`The page is missing an element the app needs.`);var l=new t,u=e=>e.pages===1?`${e.documentName} (1 page)`:`${e.documentName} (${e.pages} pages)`,d=()=>{s.textContent=l.isEmpty()?`Nothing is waiting.`:l.length===1?`1 job waiting`:`${l.length} jobs waiting`},f=()=>{c.replaceChildren();for(let e of l.toArray()){let t=document.createElement(`li`);t.textContent=u(e),c.append(t)}d(),a.disabled=l.isEmpty()};n.addEventListener(`submit`,e=>{e.preventDefault(),l.enqueue({documentName:r.value,pages:i.valueAsNumber}),r.value=``,f()}),a.addEventListener(`click`,()=>{let e=l.dequeue();e!==null&&(o.textContent=u(e),f())}),f();</script></body>
+</html>

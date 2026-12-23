@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salon waiting line</title>
+  <style>body{max-width:40rem;margin:2rem auto;font-family:system-ui,sans-serif}.forms{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.5rem;display:grid}.forms section{border:1px solid #ddd;border-radius:.5rem;padding:.75rem 1rem 1rem}.forms h2{margin-top:0}.field{flex-direction:column;gap:.25rem;margin-bottom:.6rem;display:flex}.checkbox-field{align-items:center;gap:.4rem;margin-bottom:.8rem;display:flex}.forms input[type=text]{padding:.3rem}button{padding:.4rem .9rem}button:disabled{opacity:.4;cursor:not-allowed}.message{color:#b3261e;min-height:1.4rem}#line{border-left:4px solid #4a7dff;padding-left:.9rem}.now-serving{font-size:1.3rem;font-weight:700}.next-up{color:#444}.empty{color:#666;font-style:italic}.count{color:#444}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Salon waiting line</h1>
+
+    <div class="forms">
+      <section>
+        <h2>Add a human</h2>
+        <form id="humanForm">
+          <div class="field">
+            <label for="humanFirstName">First name</label>
+            <input id="humanFirstName" type="text">
+          </div>
+          <div class="field">
+            <label for="humanLastName">Last name</label>
+            <input id="humanLastName" type="text">
+          </div>
+          <div class="checkbox-field">
+            <input id="humanLongHair" type="checkbox">
+            <label for="humanLongHair">Long hair</label>
+          </div>
+          <button type="submit">Add human</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Add a dog</h2>
+        <form id="dogForm">
+          <div class="field">
+            <label for="dogName">Name</label>
+            <input id="dogName" type="text">
+          </div>
+          <div class="field">
+            <label for="dogBreed">Breed</label>
+            <input id="dogBreed" type="text">
+          </div>
+          <button type="submit">Add dog</button>
+        </form>
+      </section>
+    </div>
+
+    <p id="message" class="message"></p>
+
+    <section>
+      <h2>Waiting line</h2>
+      <p>
+        <button id="serveButton" type="button" disabled>Serve next</button>
+      </p>
+      <div id="line"></div>
+      <p id="countLine" class="count"></p>
+      <p id="served" class="count"></p>
+    </section>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=class{},t=class extends e{firstName;lastName;longHair;constructor(e,t,n){super(),this.firstName=e,this.lastName=t,this.longHair=n}describe(){let e=this.longHair?`long hair`:`short hair`;return`🧑 ${this.firstName} ${this.lastName} (${e})`}},n=class extends e{name;breed;constructor(e,t){super(),this.name=e,this.breed=t}describe(){return`🐕 ${this.name} (${this.breed})`}},r=class{value;next=null;constructor(e){this.value=e}},i=new class{head=null;tail=null;count=0;enqueue(e){let t=new r(e);this.tail===null?this.head=t:this.tail.next=t,this.tail=t,this.count++}dequeue(){if(this.head===null)return null;let e=this.head;return this.head=e.next,this.head===null&&(this.tail=null),this.count--,e.value}get length(){return this.count}isEmpty(){return this.head===null}toArray(){let e=[],t=this.head;for(;t!==null;)e.push(t.value),t=t.next;return e}},a=0,o=document.querySelector(`#humanForm`),s=document.querySelector(`#humanFirstName`),c=document.querySelector(`#humanLastName`),l=document.querySelector(`#humanLongHair`),u=document.querySelector(`#dogForm`),d=document.querySelector(`#dogName`),f=document.querySelector(`#dogBreed`),p=document.querySelector(`#serveButton`),m=document.querySelector(`#line`),h=document.querySelector(`#countLine`),g=document.querySelector(`#served`),_=document.querySelector(`#message`);if(!o||!s||!c||!l||!u||!d||!f||!p||!m||!h||!g||!_)throw Error(`The page is missing an element`);var v=()=>{let e=i.toArray(),t=e[0],n=e[1];if(m.replaceChildren(),t){let e=document.createElement(`p`);if(e.className=`now-serving`,e.textContent=`Now serving: ${t.describe()}`,m.append(e),n){let e=document.createElement(`p`);e.className=`next-up`,e.textContent=`Next up: ${n.describe()}`,m.append(e)}}else{let e=document.createElement(`p`);e.className=`empty`,e.textContent=`The line is empty.`,m.append(e)}h.textContent=`Customers in line: ${i.length}`,g.textContent=`Served today: ${a}`,p.disabled=i.isEmpty()};o.addEventListener(`submit`,e=>{e.preventDefault();let n=s.value.trim(),r=c.value.trim();if(n===``||r===``){_.textContent=`Please enter a first name and a last name.`;return}_.textContent=``,i.enqueue(new t(n,r,l.checked)),s.value=``,c.value=``,l.checked=!1,v()}),u.addEventListener(`submit`,e=>{e.preventDefault();let t=d.value.trim(),r=f.value.trim();if(t===``||r===``){_.textContent=`Please enter a name and a breed.`;return}_.textContent=``,i.enqueue(new n(t,r)),d.value=``,f.value=``,v()}),p.addEventListener(`click`,()=>{i.dequeue(),a++,v()}),v();</script></body>
+</html>

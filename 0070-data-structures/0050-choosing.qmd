@@ -39,12 +39,12 @@ small to argue in.
 
 | Structure | Good at | Expensive or impossible | In this book |
 |---|---|---|---|
-| Array | Reaching item number 5 in one step, keeping a fixed order you loop over | Inserting or removing at the front, which shifts everything behind it | The aquarium's `private fishes: Fish[]` |
+| Array | Reaching item number 5 in one step, keeping a fixed order you loop over | Inserting or removing at the front, which shifts everything behind it | The fish in the aquarium |
 | Linked list | Inserting and removing wherever you already stand, growing without copying | Reaching item number 5, because you walk there node by node | The playlist |
 | Stack | Handing back the newest item, over and over | Reaching anything but the top; there is no item number 5 | The undo history of the counter |
 | Queue | Serving the oldest item, so nobody jumps the line | Reaching into the middle, same as the stack | The hairdresser's waiting line |
-| `Map` | Finding a value by a key you already have | Anything you cannot phrase as a key, such as "which one is highlighted" | Paint's `Map<ToolType, HTMLButtonElement>` |
-| `Set` | Answering "is this in here", and removing the value itself with no index | Positions and keys; a duplicate silently disappears | Paint's `Set<Shape>` |
+| `Map` | Finding a value by a key you already have | Anything you cannot phrase as a key, such as "which one is highlighted" | The buttons by tool in the paint app |
+| `Set` | Answering "is this in here", and removing the value itself with no index | Positions and keys; a duplicate silently disappears | The shapes on the canvas of the paint app |
 
 The array is still the one you reach for first, and that is not laziness. An
 array reaches item number 5 in a single step because the items sit next to each
@@ -58,12 +58,12 @@ couple of assignments no matter how long the chain is. What you give up is the
 index. Song number 5 costs five steps, song number 500 costs 500, and every
 `length` that walks the chain costs the same again.
 
-A stack and a queue are linked lists with a rule attached, and the rule is the
-whole point. `Stack<T>` has no method that reaches into the middle, so a bug
-cannot take the wrong action back. `WaitingLine<T>` serves the head and appends
-at the tail, so nobody jumps the line even when you are careless. Choosing one
-of these two tells the next reader of your code something no comment can
-promise: this collection is only ever touched at one end.
+A stack and a queue are linked lists with a rule attached, and the rule is the whole
+point. `Stack<T>` has no method that reaches into the middle, so a bug cannot take the
+wrong action back. `WaitingLine<T>` serves the head and appends at the tail, so nobody
+jumps the line even when you are careless. Choosing one of these two tells the next
+reader of your code something no comment can promise: items are added and removed only
+at fixed ends of the collection.
 
 `Map` and `Set` are not about order at all. They are about the question you
 ask. Paint keeps its buttons in a `Map` because a button has a name you look it
@@ -110,151 +110,324 @@ that can go out of sync with the thing it is supposed to describe.
 
 ## Exercise: pick one {#sec-choosing-exercise}
 
-Two apps, and you build exactly one of them. The browser history needs two
-stacks working against each other. The print queue needs one queue and a form.
-Read both, then pick the one whose structure you can already explain out loud.
+You build exactly one of these two apps.
 
-Both of them start by copying a class you wrote earlier in this part, tests
-included. That is the payoff for having kept the logic out of `index.ts` since
+![Both finished apps. Below each app is the structure that stores its data.](images/browser-history-choice.png){fig-alt="Two finished apps side by side. Left, option A, the browser history, needs two stacks. The page has a field for a page name, the buttons Go, Back, and Forward, and the text 'You are on sports.example'. Below the page, backStack contains news.example, currentPage is sports.example, and forwardStack contains weather.example. Right, option B, the print queue, needs one queue. The page has fields for a document and its pages, the buttons Add job and Print next, the text 'Printing: essay.txt (3 pages)', and the two waiting jobs photo.png and ticket.pdf. Below the page is the queue with the same two jobs. The 'Print next' button takes a job from the left end. The 'Add job' button adds one at the right end."}
+
+In the browser history, **Back** and **Forward** move pages between two stacks. The
+print queue needs one queue and a form. Choose the app whose structure you can already
+explain out loud.
+
+Both apps start with a copy of a class you wrote earlier in this part and its tests.
+You can reuse the class because you have kept the logic separate from `index.ts` since
 Part 5.
+
+**Numbers are your job.** In both options, each orange number in the picture is one round,
+and the app runs after every round.
+
+::: {.content-visible when-format="pdf"}
+The online book has running versions of both apps.
+:::
 
 ### Option A: the browser history {#sec-choosing-history}
 
+::: {.content-visible when-format="html"}
+Visit three pages, and then click **Back** and **Forward**.
+
+{{< demo browser-history title="The finished browser history, running" height="15rem" >}}
+:::
+
+![The finished page, and the class behind it. Blue parts are given, orange parts are your job.](images/browser-history-map.png){fig-alt="The finished browser history with badges. A marks the form #addressForm, B the text field #address, C the button 'Back', #backButton, D the button 'Forward', #forwardButton, and E the name of the current page, #currentPage, which is sports.example. Below the page is the class BrowserHistory. F marks its private fields, which are given in the text: backStack: Stack<string>, forwardStack: Stack<string>, and currentPage: string | null. 1, labeled Visit a page, marks the public members current: string | null, canGoBack: boolean, canGoForward: boolean, and visit(page: string): void. 2, labeled Go back, marks back(): void. 3, labeled Go forward, marks forward(): void. 4, labeled Forget the forward pages, marks visit again."}
+
+**Letters are already there.** The files include the form [A]{.mark-given}
+`#addressForm` and the text field [B]{.mark-given} `#address`. The buttons are
+[C]{.mark-given} `#backButton` and [D]{.mark-given} `#forwardButton`. The `<output>`
+is [E]{.mark-given} `#currentPage`. The fields [F]{.mark-given} are printed below.
+
 {{< exercise browser-history tests=true title="Files for the browser history" >}}
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `browser-history`. Delete `src/math.ts` and `src/math.test.ts`, and
-   cut `src/index.ts` down to one line, `import './styles.css';`.
+**Get connected.** Create the app in `coursework/browser-history`. Delete
+`src/math.ts` and `src/math.test.ts`. Copy `src/stack.ts` and `src/stack.test.ts` from
+`coursework/train-builder` into the new `src/` folder. `npm test` reports
+`Tests  9 passed (9)` without any changes to the copied files. You can reuse a tested
+class in its own file in any app.
 
-2. Copy `src/stack.ts` and `src/stack.test.ts` out of `coursework/train-builder`
-   into this project's `src/` folder and run `npm test`. Every test that was
-   green in the train builder is green here, and you changed nothing: a tested
-   class in its own file is the thing you get to carry from app to app.
+Create `src/browser-history.ts`:
 
-3. Write `src/browser-history.ts` test first, in the rhythm you know by now.
-   One `it`, watch it fail, make it pass. `BrowserHistory` keeps two
-   `Stack<string>` fields and a `currentPage: string | null`, and it offers
-   `visit(page)`,
-   `back()`, `forward()`, and the getters `current`, `canGoBack`, and
-   `canGoForward`. Four sentences to write as tests:
+```ts
+import { Stack } from './stack';
 
-   * a fresh history has no current page, and it can go neither back nor
-     forward
-   * after visiting two pages, `back()` puts the first page back on screen and
-     Forward becomes possible
-   * calling `forward()` right after that `back()` returns to the second page
-   * visiting a new page after a `back()` throws the forward pages away
+export class BrowserHistory {
+  private readonly backStack = new Stack<string>();
+  private forwardStack = new Stack<string>();
+  private currentPage: string | null = null;
 
-   The rules behind those four: `visit` pushes the page you are leaving onto
-   the back stack and then replaces the forward stack with a fresh one, `back`
-   pops the back stack and pushes the page you are leaving onto the forward
-   stack, and `forward` is the same two lines with the stacks swapped. Your
-   `Stack<T>` has no `clear`, so throwing the forward history away is
-   `this.forwardStack = new Stack<string>();`.
+  // getters and methods go here
+}
+```
 
-4. Wire `src/index.ts`. Look up the form, the address input, the two buttons,
-   and the `<output>`, and stop the app with one `if` and a `throw` when any of
-   them is missing. Keep one `const pageHistory = new BrowserHistory();` next
-   to them. Write a `render()` that puts `pageHistory.current` into the output,
-   shows `nothing yet` while there is none, and disables each button when its
-   getter says `false`. The form's `submit` listener calls `preventDefault()`,
-   visits what the user typed, empties the input, and renders. Call `render()`
-   once at the end of the file.
+Replace everything in `src/index.ts` with this:
 
-5. Run `npm start` and walk through it. Expected results:
+```ts
+import './styles.css';
+import { BrowserHistory } from './browser-history';
+```
 
-   * the fresh page shows `nothing yet` with both buttons gray
-   * after `news.example`, Back is still gray, because there is nowhere to go
-     back to
-   * after `sports.example` and then `weather.example`, Back is active and
-     Forward is gray
-   * Back twice shows `sports.example`, then `news.example`, with Back gray
-     again and Forward active
-   * Forward once returns to `sports.example`
-   * typing `maps.example` and pressing Go turns Forward gray again, because a
-     new visit throws the forward history away
+After the imports, look up the elements [A]{.mark-given} to [E]{.mark-given}. Use one
+`if` and a `throw` for a missing element. After the `if`, write
+`const pageHistory = new BrowserHistory();`.
 
-6. Add the `verify` script to `package.json` as in every new app, run
-   `npm run verify`, fix what it reports, and commit.
+Run `npm start`. You are ready when the console shows no error from `index.ts`. VS Code
+reports names as unused until round 1 uses them.
+
+#### [1]{.mark-todo} Visit a page {#sec-choosing-history-visit .unnumbered}
+
+![](images/browser-history-round1.png){fig-alt="Before: the current page is news.example, and both stacks are empty. The text field contains sports.example, and the mouse pointer is on the button 'Go'. After: news.example is in backStack, the current page is sports.example, and the text field is empty. Both buttons are gray."}
+
+Every round starts with one test in `src/browser-history.test.ts`. Write the test,
+watch it fail, and make it pass. The tests check only the three getters from this
+round.
+
+**Test first:** a new history has no current page, and you cannot go back or forward
+
+**New in the class.**
+
+* `get current(): string | null` returns the current page, or `null` before the first
+  visit.
+* `get canGoBack(): boolean` returns `true` when `backStack` contains a page.
+  `get canGoForward(): boolean` does the same for `forwardStack`.
+* `visit(page: string): void` first pushes the page that the user leaves onto `backStack`,
+  but only if `currentPage` is not `null`. Then it makes `page` the current page.
+
+**Code you need.**
+
+* For the test, the matcher for `null` from research question 1 in @sec-linked-list-node.
+* In `src/index.ts`, write the helper `const render = (): void => { ... };`. It writes
+  `pageHistory.current` into [E]{.mark-given}, or `nothing yet` for `null`. Call
+  `render();` in the last line of the file.
+* Add a `submit` listener to [A]{.mark-given}. It calls `event.preventDefault()`, visits
+  the `value` of [B]{.mark-given}, empties [B]{.mark-given}, and calls `render()`.
+
+**Try it.** `npm test` reports `Tests  10 passed (10)`. The page shows `nothing yet`.
+Visit `news.example` and then `sports.example`. The page shows each name, and both
+buttons stay gray.
+
+#### [2]{.mark-todo} Go back {#sec-choosing-history-back .unnumbered}
+
+![](images/browser-history-round2.png){fig-alt="Before: backStack contains sports.example on top of news.example, the current page is weather.example, and forwardStack is empty. The mouse pointer is on the button 'Back'. After: backStack contains only news.example, the current page is sports.example, and forwardStack contains weather.example."}
+
+**Test first:** after two visits, `back()` makes the first page the current page
+again, and going forward becomes possible
+
+**New in the class.** `back(): void` goes back one page. It has these steps, in this
+order:
+
+1. Pop a page from `backStack`, and store it in a constant.
+2. If this constant or `currentPage` is `null`, `return`.
+3. Push `currentPage`, the page that the user leaves, onto `forwardStack`.
+4. Make the page from step 1 the current page.
+
+**Code you need.** At the end of `render`, disable [C]{.mark-given} when `canGoBack` is
+`false`. A click listener on [C]{.mark-given} calls `pageHistory.back()` and `render()`.
+
+**Try it.** `npm test` reports `Tests  11 passed (11)`. Saving a file reloads the page and
+empties the history.
+
+1. Visit `news.example`. **Back** is gray, because there is no page to go back to.
+2. Visit `sports.example` and `weather.example`. **Back** is active.
+3. Click **Back** twice. The page shows `sports.example`, then `news.example`, and **Back** is
+   gray. **Forward** stays gray until round 3.
+
+::: {.hint title="Round 2: The test is green, but a click on Back changes nothing"}
+`back()` changes only the object `pageHistory`. The page changes when `render()` runs, so
+the listener has to call `render()` after `back()`.
+:::
+
+#### [3]{.mark-todo} Go forward {#sec-choosing-history-forward .unnumbered}
+
+![](images/browser-history-round3.png){fig-alt="Before: backStack contains news.example, the current page is sports.example, and forwardStack contains weather.example. The mouse pointer is on the button 'Forward'. After: backStack contains sports.example on top of news.example, the current page is weather.example, forwardStack is empty, and the button 'Forward' is gray."}
+
+**Test first:** calling `forward()` right after that `back()` returns to the second page
+
+This test starts with the same three calls as the test from round 2.
+
+**New in the class.** `forward(): void` has the same steps as `back`, with the two stacks
+swapped.
+
+**Code you need.** As in round 2, add one line to `render` and one click listener.
+For [D]{.mark-given}, use `canGoForward` and `forward`.
+
+**Try it.** `npm test` reports `Tests  12 passed (12)`. Visit the three pages from
+round 2 again. **Forward** is gray. Click **Back** twice, and **Forward** is active.
+Click **Forward** once, and the page shows `sports.example`.
+
+Now visit `maps.example`, and click **Forward**. The page shows `weather.example`. This is
+wrong, because you never went back from `maps.example`. You repair it in round 4.
+
+::: {.hint title="Round 3: Forward shows the same page again"}
+Look at the order in `back`. If step 4 runs before step 3, `currentPage` already contains
+the new page. Then `back` pushes the wrong page onto `forwardStack`.
+:::
+
+#### [4]{.mark-todo} Forget the forward pages {#sec-choosing-history-forget .unnumbered}
+
+![](images/browser-history-round4.png){fig-alt="Before: backStack contains news.example, the current page is sports.example, and forwardStack contains weather.example. The text field contains maps.example, and the mouse pointer is on the button 'Go'. After: backStack contains sports.example on top of news.example, the current page is maps.example, forwardStack is empty, and the button 'Forward' is gray."}
+
+**Test first:** a visit to a new page after a `back()` deletes the forward pages
+
+**Code you need.** Your `Stack<T>` has no `clear`. So the last line of `visit`
+replaces the forward stack with a new one:
+
+```ts
+this.forwardStack = new Stack<string>();
+```
+
+**Try it.** `npm test` reports `Tests  13 passed (13)`. Repeat all clicks from round 3.
+After the visit to `maps.example`, **Forward** is gray.
+
+**Finish.** Add the `verify` script from @sec-verify-ci-experiment to `package.json`, run
+`npm run verify`, fix what it reports, and commit.
+
+#### Make it yours {#sec-choosing-history-yours .unnumbered}
+
+Pick one, or use your own idea.
+
+* **Show the stacks.** Fill two `<ul>` elements, one per stack, and watch how **Back**
+  moves the page names. The stacks are private, so `BrowserHistory` needs one new
+  getter per stack that returns `toArray()`. This array starts with the top of the
+  stack.
+* Use rooms of a game as pages, with one button per room instead of the text field.
+
+::: {.print-hints}
+:::
 
 ### Option B: the print queue {#sec-choosing-printer}
 
+::: {.content-visible when-format="html"}
+Add two jobs, and then print them.
+
+{{< demo print-queue title="The finished print queue, running" height="30rem" >}}
+:::
+
+![The result of every round. Blue parts are in the files you copy, orange parts are your job.](images/print-queue-map.png){fig-alt="One line from the terminal above the finished page, with badges. 1, labeled Test with print jobs, marks the line 'Tests 17 passed (17)'. On the page, A marks the form #jobForm, B the text field #documentName, C the number field #pages, D the button 'Print next', #printButton, E the text 'essay.txt (3 pages)' after 'Printing:', #printing, F the text '2 jobs waiting', #message, and G the list with photo.png (1 page) and ticket.pdf (2 pages), #queue. 2, labeled Add a job, marks the button 'Add job'. 3, labeled Count the jobs, marks the message. 4, labeled Print the next job, marks the button 'Print next'."}
+
+**Letters are already there.** The files include the form [A]{.mark-given} `#jobForm`
+with the fields [B]{.mark-given} `#documentName` and [C]{.mark-given} `#pages`. The
+button is [D]{.mark-given} `#printButton`, and the `<output>` is [E]{.mark-given}
+`#printing`. The paragraph is [F]{.mark-given} `#message`, and the empty `<ol>` is
+[G]{.mark-given} `#queue`.
+
 {{< exercise print-queue tests=true title="Files for the print queue" >}}
 
-1. Create a new app from our tests template inside `coursework/`, in a folder
-   called `print-queue`. Delete `src/math.ts` and `src/math.test.ts`, and cut
-   `src/index.ts` down to one line, `import './styles.css';`.
+**Get connected.** Create the app in `coursework/print-queue`. Delete `src/math.ts`
+and `src/math.test.ts`, and replace everything in `src/index.ts` with
+`import './styles.css';`. Copy `src/waiting-line.ts` and `src/waiting-line.test.ts`
+from `coursework/hairdresser` into the new `src/` folder. `npm test` reports
+`Tests  16 passed (16)`, because the class never mentions a customer.
 
-2. Copy `src/waiting-line.ts` and `src/waiting-line.test.ts` out of
-   `coursework/hairdresser` into this project's `src/` folder and run
-   `npm test`. Everything is green here too, because `T` never mentioned a
-   customer.
+Run `npm start`. You are ready when the console shows no error from `index.ts`.
 
-3. Create `src/print-job.ts` with one type:
+#### [1]{.mark-todo} Test with print jobs {#sec-choosing-printer-test .unnumbered}
 
-   ```ts
-   export type PrintJob = {
-     documentName: string;
-     pages: number;
-   };
-   ```
+Create `src/print-job.ts` with one type:
 
-   Then write `src/print-job.test.ts` with a single `it`: a
-   `new WaitingLine<PrintJob>()` that got two jobs hands back the one added
-   first, and its `length` is 1 afterwards. This test is green the moment you
-   save it, and that is exactly what it is there to prove. The queue you wrote
-   for people at a hairdresser works for print jobs without a single edit.
+```ts
+export type PrintJob = {
+  documentName: string;
+  pages: number;
+};
+```
 
-4. Wire `src/index.ts`. Look up the form, both inputs, the Print next button,
-   the `<output>`, the `<ol>`, and the message paragraph in one `if`, and keep
-   one `const jobs = new WaitingLine<PrintJob>();` next to them. The `submit`
-   listener calls `preventDefault()`, enqueues a job built from the two inputs,
-   and clears the document name. The Print next listener dequeues, leaves right
-   away when the answer is `null`, writes the job into the output, and renders.
-   `render()` does three things:
+**Code you need.** Write one `it` in the new file `src/print-job.test.ts`:
 
-   * empty the list with `replaceChildren()` and add one `<li>` per entry of
-     `jobs.toArray()`, each showing the document name and its page count
-   * disable Print next while `jobs.isEmpty()`
-   * write `Nothing is waiting.` into the message paragraph, or the number of
-     jobs that are
+* a `WaitingLine<PrintJob>` with two jobs returns the job that was added first, and
+  its `length` is 1 afterwards
 
-   Watch your plural in both places. One page is `1 page` and three are
-   `3 pages`, one job is `1 job waiting` and two are `2 jobs waiting`.
+Compare the job with `toEqual`.
 
-5. Both inputs sit inside a `<form>` on this page, so `required`, `min="1"`,
-   and `step="1"` do more work than they did for the counter's Add button: the
-   browser checks them before it fires `submit`. Run `npm start`. Expected
-   results:
+**Try it.** `npm test` reports `Tests  17 passed (17)`. The test passes as soon as you
+save the file. This shows that the queue from the hairdresser app works for print jobs
+without any changes.
 
-   * the fresh page shows `Printing: nothing`, an empty list, `Nothing is
-     waiting.`, and a gray Print next
-   * add `essay.txt` with 3 pages and then `photo.png` with 1 page: two lines
-     in that order, `2 jobs waiting`, and Print next active
-   * Print next shows `essay.txt (3 pages)`, drops it from the list, and leaves
-     `1 job waiting`, because the job that waited longest goes first
-   * Print next again shows `photo.png (1 page)`, empties the list, and turns
-     itself gray
-   * typing `2.5` into Pages and pressing Add job gets you the browser's own
-     complaint, and nothing joins the queue
+#### [2]{.mark-todo} Add a job {#sec-choosing-printer-add .unnumbered}
 
-6. Add the `verify` script to `package.json` as in every new app, run
-   `npm run verify`, fix what it reports, and commit.
+![](images/print-queue-round2.png){fig-alt="Before: the list has one job, essay.txt (3 pages). The form contains photo.png and 1, and the mouse pointer is on the button 'Add job'. After: photo.png (1 page) is the second job in the list, and the field for the document is empty. The button 'Print next' is gray in both states."}
 
-::: {.callout-tip}
-## When you finish early
+**Code you need.** In `src/index.ts`, import `WaitingLine` and `type PrintJob`. Look
+up the elements [A]{.mark-given} to [G]{.mark-given}. Use one `if` and a `throw` for a
+missing element. After the `if`, write `const jobs = new WaitingLine<PrintJob>();` and
+these parts:
 
-**Show the stacks.** In the browser history, put two `<ul>` elements on the
-page and fill them from `toArray()` on each stack, so you can watch a page name
-move from one stack to the other when you press Back. `toArray()` hands you the
-top first, which is the order Back would visit them in.
+* The helper `const describeJob = (job: PrintJob): string => { ... };`. It returns a text
+  such as `essay.txt (3 pages)`, but `photo.png (1 page)` for one page.
+* The helper `const render = (): void => { ... };`. It empties [G]{.mark-given} with
+  `replaceChildren()`. Then it appends one `li` per job in `jobs.toArray()`, with the text
+  from `describeJob`.
+* A `submit` listener on [A]{.mark-given}. It calls `event.preventDefault()`, enqueues
+  a job with the `value` of [B]{.mark-given} and the `valueAsNumber` of
+  [C]{.mark-given}, empties [B]{.mark-given}, and calls `render()`.
+* The call `render();` in the last line of the file.
 
-**Cancel a job.** In the print queue, put a Cancel button next to every waiting
-job, and try to make it work. `WaitingLine<T>` only ever removes at the head,
-so canceling the third job is not something its methods can do. Decide what to
-change: a `delete` that walks the chain and unhooks one node, the way the
-playlist does it, or a different structure entirely. Whichever you pick, you
-just did the thing this chapter is about.
+**Try it.** Add `essay.txt` with 3 pages, and then `photo.png` with 1 page. The list shows
+both jobs in this order, as in the picture.
+
+Type `notes.txt` and `2.5`, and click **Add job**. The browser shows its own message,
+and the list stays the same. In a `<form>`, the browser checks `required`, `min="1"`,
+and `step="1"` before it fires `submit`. The **Add** button of the counter app was not
+in a form.
+
+::: {.hint title="Round 2: The list shows essay.txt twice"}
+`render` draws all jobs every time. It has to empty the list before the loop,
+otherwise the old lines stay on the page.
+:::
+
+#### [3]{.mark-todo} Count the jobs {#sec-choosing-printer-count .unnumbered}
+
+![](images/print-queue-round3.png){fig-alt="Before: the page shows '1 job waiting' above the job essay.txt (3 pages). The form contains photo.png and 1, and the mouse pointer is on the button 'Add job'. After: the page shows '2 jobs waiting' above two jobs."}
+
+**Code you need.** At the end of `render`, use `jobs.length` to show `Nothing is waiting.`
+or `1 job waiting` in [F]{.mark-given}. For 2 or more jobs, show the count as in
+`2 jobs waiting`.
+
+**Try it.** Saving a file reloads the page and empties the queue. The page shows
+`Nothing is waiting.` Add the two jobs from round 2: the text is `1 job waiting`, then
+`2 jobs waiting`.
+
+#### [4]{.mark-todo} Print the next job {#sec-choosing-printer-next .unnumbered}
+
+![](images/print-queue-round4.png){fig-alt="Before: the page shows 'Printing: nothing', '2 jobs waiting', and the jobs essay.txt (3 pages) and photo.png (1 page). The mouse pointer is on the button 'Print next'. After: the page shows 'Printing: essay.txt (3 pages)', '1 job waiting', and only the job photo.png (1 page)."}
+
+**Code you need.**
+
+* At the end of `render`, disable [D]{.mark-given} when `jobs.isEmpty()` is `true`.
+* Add a click listener to [D]{.mark-given}. Store the result of `jobs.dequeue()` in a
+  constant. If it is `null`, `return`. Otherwise, write the text from `describeJob` into
+  [E]{.mark-given}, and call `render()`.
+
+**Try it.** **Print next** is gray. Add the two jobs from round 2, and **Print next** is
+active. Click it twice:
+
+1. `Printing: essay.txt (3 pages)` and `1 job waiting` appear, and only `photo.png` is in the
+   list. The job that has waited longest goes first.
+2. `Printing: photo.png (1 page)` and `Nothing is waiting.` appear. The list is empty, and
+   **Print next** is gray.
+
+**Finish.** Add the `verify` script from @sec-verify-ci-experiment to `package.json`, run
+`npm run verify`, fix what it reports, and commit.
+
+#### Make it yours {#sec-choosing-printer-yours .unnumbered}
+
+Pick one, or use your own idea.
+
+* **Cancel a job.** Put a **Cancel** button next to every waiting job, and try to make
+  it work. `WaitingLine<T>` removes only the first item, so none of its methods can
+  cancel the third job. Choose a different structure or write a `delete` method that
+  follows the links and removes one node, as in the playlist. The `delete` method must
+  also keep `tail` and `count` correct. Start with the two questions
+  from @sec-choosing-questions.
+* Build a queue for something else, such as the orders in a snack bar, with your own type.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-choosing-quiz}

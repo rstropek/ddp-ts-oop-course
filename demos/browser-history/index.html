@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser history</title>
+  <style>body{max-width:28rem;margin:2rem auto;font-family:system-ui,sans-serif}.controls{align-items:center;gap:.5rem;display:flex}#address{flex:1;padding:.3rem}.controls button{padding:.4rem .9rem}.controls button:disabled{opacity:.4;cursor:not-allowed}.current-line{font-size:1.3rem}#currentPage{font-weight:700}
+body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}</style></head>
+  <body>
+    <h1>Browser history</h1>
+
+    <form id="addressForm" class="controls">
+      <label for="address">Page</label>
+      <input id="address" type="text" placeholder="news.example" required>
+      <button type="submit">Go</button>
+    </form>
+
+    <p class="controls">
+      <button id="backButton" type="button" disabled>Back</button>
+      <button id="forwardButton" type="button" disabled>Forward</button>
+    </p>
+
+    <p class="current-line">You are on <output id="currentPage">nothing yet</output></p>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=class{value;next=null;constructor(e){this.value=e}},t=class{head=null;push(t){let n=new e(t);n.next=this.head,this.head=n}pop(){if(this.head===null)return null;let e=this.head;return this.head=e.next,e.value}peek(){return this.head===null?null:this.head.value}isEmpty(){return this.head===null}toArray(){let e=[],t=this.head;for(;t!==null;)e.push(t.value),t=t.next;return e}},n=class{backStack=new t;forwardStack=new t;currentPage=null;visit(e){this.currentPage!==null&&this.backStack.push(this.currentPage),this.currentPage=e,this.forwardStack=new t}back(){let e=this.backStack.pop();e!==null&&this.currentPage!==null&&(this.forwardStack.push(this.currentPage),this.currentPage=e)}forward(){let e=this.forwardStack.pop();e!==null&&this.currentPage!==null&&(this.backStack.push(this.currentPage),this.currentPage=e)}get current(){return this.currentPage}get canGoBack(){return!this.backStack.isEmpty()}get canGoForward(){return!this.forwardStack.isEmpty()}},r=document.querySelector(`#addressForm`),i=document.querySelector(`#address`),a=document.querySelector(`#backButton`),o=document.querySelector(`#forwardButton`),s=document.querySelector(`#currentPage`);if(!r||!i||!a||!o||!s)throw Error(`The page is missing an element the app needs.`);var c=new n,l=()=>{s.textContent=c.current===null?`nothing yet`:c.current,a.disabled=!c.canGoBack,o.disabled=!c.canGoForward};r.addEventListener(`submit`,e=>{e.preventDefault(),c.visit(i.value),i.value=``,l()}),a.addEventListener(`click`,()=>{c.back(),l()}),o.addEventListener(`click`,()=>{c.forward(),l()}),l();</script></body>
+</html>

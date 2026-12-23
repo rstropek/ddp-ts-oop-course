@@ -7,6 +7,7 @@ body {
 
 .train {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.4rem;
   min-height: 6rem;
