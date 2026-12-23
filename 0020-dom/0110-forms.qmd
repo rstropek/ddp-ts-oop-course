@@ -24,7 +24,7 @@ that, and the wrapper comes with a surprise built in. Meet it first.
 
 3. Delete both lines in `src/index.ts`. The heading they talked to is gone,
    so the file stays empty for a moment.
-4. Type your name into the field in the browser and click **Send**.
+4. Run `npm start`, type your name into the field, and click **Send**.
 
 The page blinks and comes back with the field empty. Your name is not lost, it
 moved: look at the address bar, which now reads
@@ -120,8 +120,8 @@ the `</form>` in `index.html`:
 <p id="signupError"></p>
 ```
 
-Then look up that paragraph next to the other two elements and grow the
-handler:
+Then look up that paragraph next to the other two elements and replace the
+handler with this bigger one:
 
 ```ts
 const signupError = document.querySelector<HTMLParagraphElement>('#signupError');
@@ -163,8 +163,9 @@ follow along while the user types. The `change` event fires once the field is
 finished, when the user leaves it or picks a value in a color or date picker.
 
 `disabled` is an attribute in HTML and a property in TypeScript, and setting it
-dims a button and stops it from firing clicks. Look the **Send** button up the
-way you looked the other elements up, then keep it in step with the field:
+dims a button and stops it from firing clicks. Look the **Send** button up like
+the other elements, add it to the `if` check too, and then keep it in step with
+the field:
 
 ```ts
 visitorName.addEventListener('input', () => {
@@ -198,71 +199,228 @@ and no AI next to you.
 
 ## Exercise: the guest list {#sec-forms-exercise}
 
-Build a form that collects guests for a party and rejects bad entries: no
-empty names, no name twice, and no age of 700.
+::: {.content-visible when-format="html"}
+This is the app you are going to build: a guest list for a party. The app refuses
+bad entries. Add two guests, then try to add one of them again, or somebody who
+is 700 years old.
+
+{{< demo guest-list title="The finished guest list, running" height="25rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build: a guest list for a party. The app refuses
+bad entries. The online book has a running version you can click.
+:::
+
+![The finished guest list. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/guest-list-map.png){fig-alt="The finished guest list with badges. A is the form with the inputs B for the name and C for the age and the button G, Add guest. D is the error line, E the list, F the line that reads 3 guests. 1 marks an entry, 2 its Remove button, 3 the guest count, 4 the red message Please enter an age between 0 and 120, 5 the Add guest button."}
+
+**Letters are already there.** The `index.html` you copy brings the form
+[A]{.mark-given} `#guestForm` with the inputs [B]{.mark-given} `#guestName` and
+[C]{.mark-given} `#guestAge` and the button [G]{.mark-given} `#addGuest`. Below
+the form are the empty error paragraph [D]{.mark-given} `#guestError`, the empty
+list [E]{.mark-given} `#guests`, and the empty paragraph [F]{.mark-given}
+`#guestCount`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
 {{< exercise guest-list >}}
+
+**Get connected.** Delete the starter's code in `src/index.ts`, because the
+heading it looks for is not on this page. Import the stylesheet in the first
+line and look up [A]{.mark-given} to [F]{.mark-given} with `querySelector`, each
+with its element type. One `if` that throws an error covers all six. The button
+[G]{.mark-given} waits for the bonus round. Run `npm start`. You are ready when
+the page shows the form and the console shows no error from `index.ts`. A click
+on **Add guest** still reloads the page.
+
+### [1]{.mark-todo} Add a guest {#sec-forms-add .unnumbered}
+
+![](images/guest-list-round1.png){fig-alt="Before: Lena (17) is on the list, Jonas and 16 are typed into the form, the mouse on Add guest. After: Jonas (16) is the second entry and both fields are empty."}
+
+A click on **Add guest** or the Enter key puts the guest at the end of the list,
+and the page no longer reloads. After that, both fields are empty and the cursor
+is back in the name field. The rules for bad entries come in round 4. This is
+what one entry looks like on the inside:
+
+![](images/guest-list-entry.png){fig-alt="A box labeled li holds three boxes: a span with the class guest-name and the text Lena, a span with the text (17), and a button with the text Remove. The button is marked: comes in round 2."}
+
+The entry is an `li` with two `span` elements. The one for the name has the class
+`guest-name`, which the stylesheet makes bold. The other one holds the age in
+parentheses.
+
+**Code you need.** A `submit` listener on the form with
+`event.preventDefault()` as its first line, `value` of both inputs, and `trim()`
+for the name. Then `createElement`, `textContent`, `classList`, and `append` for
+the entry. At the end, `reset()` on the form and `focus()` on the name field.
+
+**Try it.** Type `Lena` and `17` and click **Add guest**. The list shows
+`Lena (17)`. Without touching the mouse, type `Jonas`, press Tab, type `16`, and
+press Enter. `Jonas (16)` appears below Lena.
+
+::: {.hint title="Round 1: In which order do I build an entry?"}
+Work from the inside out, all of it inside the `submit` listener. Create the
+two `span` elements and give each its text. Then create the `li`, append both
+`span` elements to it, and append the `li` to the list. Empty the form last,
+because `reset()` also empties the two fields you read the texts from.
+:::
+
+::: {.hint title="Round 1: The page still blinks"}
+Look into the console first. An error above the line with `addEventListener`
+means that the listener was never added, so the browser does what it always
+does. If there is no error, check that you listen for `submit` on the form and
+that the arrow function has the parameter `event`.
+:::
+
+### [2]{.mark-todo} Remove a guest {#sec-forms-remove .unnumbered}
+
+![](images/guest-list-round2.png){fig-alt="Before: Lena, Jonas, and Mia are on the list, each with a Remove button, the mouse on the button of Jonas. After: Lena and Mia are left."}
+
+Every entry gets a button with the text `Remove` after the age. A click on it
+removes this one guest from the list.
+
+**Code you need.** `createElement` for the button, `append`, a click listener on
+the button, and `remove()`.
+
+**Try it.** Add three guests and remove the one in the middle.
+
+::: {.hint title="Round 2: Where does the click listener go?"}
+Into the `submit` listener, right after the code that creates the button. Every
+entry has its own button, so every button gets its own listener. Inside it, call
+`remove()` on the variable that holds the `li`, so the name and the age disappear together
+with the button.
+:::
+
+### [3]{.mark-todo} Count the guests {#sec-forms-count .unnumbered}
+
+![](images/guest-list-round3.png){fig-alt="Before: three entries and the line 3 guests, the mouse on the Remove button of Jonas. After: two entries and the line 2 guests."}
+
+The paragraph [F]{.mark-given} says how many guests are on the list, for example
+`3 guests`. It says `0 guests` when the page loads, and the number stays
+correct when the user adds or removes a guest. The word is always `guests`, even
+for one guest.
+Three places need this code, so put it into a function of your own and call it
+in each of them.
 
 ::: {.callout-tip}
 ## Helper functions and the null check
 
-Write every helper of your own as `const showError = (message: string) => {
-... };`. TypeScript keeps the null check from the top of the file alive inside
-an arrow function stored in a `const`. Write the same helper as
-`function showError(...) { ... }` and your elements are `possibly 'null'`
-again, because such a function could also run before the check did.
+Write every helper of your own as an arrow function in a `const`, for example
+`const showGuestCount = () => { ... };`. Inside it, TypeScript remembers that
+you checked your elements for `null` at the top of the file. Inside a
+`function showGuestCount() { ... }` it does not, and your elements are
+`possibly 'null'` again, because such a function could also run before the check
+did. Write the helper below your `null` check and above the line that first
+calls it.
 :::
 
-1. Open `index.html` and read it: a form with two labeled inputs, and below
-   it an empty error paragraph, an empty `<ul>`, and an empty counter
-   paragraph. Run `npm start` and click **Add guest**. The page reloads,
-   exactly like the experiment at the start of this chapter.
-2. In `src/index.ts`, import the stylesheet with `import './styles.css';`.
-   Then look up the seven elements you need with `querySelector<...>`:
-   `#guestForm`, `#guestName`, `#guestAge`, `#guestError`, `#guests`,
-   `#guestCount`, and `#addGuest`. One `if` that throws covers all seven. The
-   steps below call them `guestForm`, `nameInput`, `ageInput`, `errorText`,
-   `guestList`, `countText`, and `addButton`.
-3. Listen for `submit` on the form, call `event.preventDefault()` as the first
-   line, and `console.log` the name for now. Expected result: clicking **Add
-   guest** no longer reloads the page, and the name shows up in the console.
-4. Refuse an empty name. Read `value`, cut the spaces off with `trim()`, and
-   when nothing is left, write `Please enter a name.` into the error paragraph,
-   focus the name field, and `return`.
-5. Refuse a name that is already on the list, ignoring upper and lower case,
-   so `lena` does not get in while `Lena` is there. Two ways work: keep an
-   array of the names you added, or loop over the entries already in the list
-   and compare their text. Pick whichever you find clearer.
-6. Refuse an impossible age. Read the number with `valueAsNumber`, catch the
-   empty field with `Number.isNaN`, and refuse anything below 0 or above 120.
-   One message such as `Please enter an age between 0 and 120.` covers all
-   three cases.
-7. Now the good case. Clear the error paragraph, then build the entry: an `li`
-   that holds a `span` with the class `guest-name` for the name, a second
-   `span` with the age in parentheses, and a **Remove** button whose click
-   listener removes the `li`. Append the `li` to `guestList`. Expected result:
-   a line reading `Lena (17) Remove`, with the name in bold. If you chose to
-   loop over the list in step 5, the class `guest-name` is what your loop looks
-   for.
-8. Keep the counter honest. Write a helper that puts the number of entries and
-   the word `guests` into `countText`, such as `3 guests`, and call it when the
-   page loads, after adding an entry, and after removing one. Expected result:
-   the page says `0 guests` before you add anything.
-9. Finish the good case with `reset()` on the form and `focus()` on the name
-   field, so the next guest can be typed without touching the mouse.
-10. Bonus: keep **Add guest** disabled while the name field is empty. Listen
-    for `input` on the name field and set `addButton.disabled` from
-    `nameInput.value.trim() === ''`. Do not forget the moment the page loads
-    and the moment after a successful add.
-11. Run `npm run check` and fix what Biome complains about.
+**Code you need.** The arrow function and `textContent`. Inside the function, use
+`querySelectorAll` with the selector `#guests li`, and the `length` of the result.
 
-The stylesheet keeps a line of height free for the error paragraph, so the
-list does not jump while you test. Try every rule once: an empty name, a
-duplicate, an empty age, an age of 700, and a good guest.
+**Try it.** Reload the page, and it says `0 guests`. Add three guests, and it
+says `3 guests`. Remove one, and it says `2 guests`.
 
-That form is the shape of the one waiting in the next part, where the fields
-pick a color, a position, and a size, and what grows below them is a chart
-instead of a list.
+::: {.hint title="Round 3: Where do I call the function?"}
+Call it once at the end of the file for the moment the page loads, once in the
+`submit` listener after you appended the `li`, and once in the click listener of
+the **Remove** button after `remove()`.
+:::
+
+### [4]{.mark-todo} Refuse bad entries {#sec-forms-refuse .unnumbered}
+
+![](images/guest-list-round4.png){fig-alt="Before: Lena and Jonas are on the list, lena and 15 are typed into the form, the mouse on Add guest. After: the red message This name is already on the list. appears, the fields still hold lena and 15, and the list is unchanged."}
+
+A bad entry gets a message in the error paragraph [D]{.mark-given} instead of a
+place on the list:
+
+| The user enters | The message |
+| --- | --- |
+| no name, or only spaces | Please enter a name. |
+| a name that is already on the list, even with different capital letters, such as `lena` or `LENA` for `Lena` | This name is already on the list. |
+| no age, an age below 0, or an age above 120 | Please enter an age between 0 and 120. |
+
+Check the rules in this order and stop at the first broken one. The fields keep
+what the user typed, and the cursor jumps into the field with the problem. A good
+entry clears the message.
+
+**Code you need.** One `if` with a `return` per rule, as in @sec-forms-errors,
+all of them above the code that builds the entry.
+
+* For the name that is there already: `querySelectorAll` with the selector
+  `#guests .guest-name`, `for...of`, `textContent`, and `toLowerCase()` from year
+  one for both names.
+* For the age: `valueAsNumber`, two comparisons, and `Number.isNaN`, joined with
+  `||`. Your answer to research question 2 tells you which entry needs
+  `Number.isNaN`.
+
+**Try it.** Reload the page, add `Lena` with `17`, and then try every rule:
+
+* Click **Add guest** with empty fields, then with three spaces as the name. Both
+  times the page says `Please enter a name.`
+* Enter `lena` with `15`. The page says `This name is already on the list.`
+* Enter `Mia` without an age, then with `700`. Both times you see the message
+  about the age, and the cursor is in the age field.
+* Change the age to `18` and press Enter. Mia is on the list and the message is
+  gone.
+* Remove Lena and add `lena` with `15` again. This time she gets in.
+
+::: {.hint title="Round 4: The message appears, but the guest gets in anyway"}
+Writing a message does not stop your code. The `return` has to be the last line
+inside the same `if`. Check also that all rules are above the line that creates
+the `li`.
+:::
+
+::: {.hint title="Round 4: How do I find a name that is already there?"}
+Loop over the elements with the class `guest-name`. If the text of one of them
+equals the new name, both in lower case, write the message, set the focus, and
+`return`, right there inside the loop. A `return` in a `for...of` loop leaves the
+whole listener. When the loop ends without a match, the name is new and the code
+below the loop runs.
+:::
+
+::: {.hint title="Round 4: A guest without an age gets in"}
+The value you get for an empty field is not smaller than 0 and not bigger than
+120, so your two comparisons let it pass. In the same `if`, check the age with
+`Number.isNaN` before the two comparisons, and join the checks with `||`.
+:::
+
+### [5]{.mark-todo} Bonus: disable the button {#sec-forms-disable .unnumbered}
+
+![](images/guest-list-round5.png){fig-alt="Before: the name field is empty and the Add guest button is pale. After: Mia is typed into the name field and the button has its normal color."}
+
+The button **Add guest** is disabled while the name field is empty or contains only
+spaces. This is also the case when the page loads and after the user adds a guest.
+
+**Code you need.** Look up the button [G]{.mark-given} and add it to your `null`
+check. You also need an `input` listener on the name field and `disabled` on the
+button, both from @sec-forms-input-change. Put the code into a second helper
+function and call it in three places: when the page loads, in the `input`
+listener, and after `reset()`, because `reset()` causes no `input` event.
+
+**Try it.** Reload the page: the button is pale and a click does nothing. Type
+`L`, and the button is enabled. Type the rest of `Lena`, enter the age `17`, and add
+her. The button is pale again. While the button is disabled, the Enter key does not
+send the form either, so the message `Please enter a name.` no longer appears.
+
+::: {.hint title="Bonus: The button stays enabled after I add a guest"}
+Call the helper in the `submit` listener as well, after `reset()`. If you call it
+before, the name is still in the field and the button stays enabled.
+:::
+
+**Finish.** Run `npm run check` and fix what Biome reports.
+
+### Make it yours {#sec-forms-yours .unnumbered}
+
+Your guest list works. Change one thing about it, with an idea from here or your
+own:
+
+* The page says `1 guest` when there is only one.
+* Nobody under 16 gets in, and the message says so.
+* It becomes a list for something you care about, such as the players of a team,
+  with a third field that fits and your own colors in `src/styles.css`.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-forms-quiz}
 

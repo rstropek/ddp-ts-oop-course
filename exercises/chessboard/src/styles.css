@@ -9,7 +9,7 @@ h1 {
   font-size: 1.5rem;
 }
 
-/* Ready for the last step of the exercise: a cell that carries the class
+/* Ready for round 4 of the exercise: a cell that carries the class
    `selected` gets a yellow ring drawn inside its own square, so the board
    layout does not move when the ring appears. */
 .cell.selected {

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather dashboard</title>
+    <script>if (self !== top) document.documentElement.style.fontSize = '75%';</script>
+<style>body{color:#1f2933;background-color:#eef3f8;margin:0;padding:2rem;font-family:system-ui,sans-serif}h1{text-align:center;font-size:1.75rem}#nextConditionButton{color:#fff;cursor:pointer;background-color:#1f2933;border:none;border-radius:6px;margin:0 auto 2rem;padding:.5rem 1rem;font-size:1rem;display:block}#cards{flex-wrap:wrap;gap:1rem;display:flex}.card{border-radius:12px;flex-direction:column;justify-content:center;align-items:center;width:11rem;padding:1rem;transition:transform .15s;display:flex;box-shadow:0 4px 12px #00000040}.card:hover{transform:translateY(-4px)}.sunny{color:#4a3000;background-color:#ffd166}.rainy{color:#fff;background-color:#3a6ea5}.cloudy{color:#111;background-color:#8d99a6}.snowy{color:#17405e;background-color:#d6ecfa}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>Weather dashboard</h1>
+
+    <button id="nextConditionButton" type="button">Next condition</button>
+
+    <div id="cards">
+      <div class="card sunny">
+        <h2>Vienna</h2>
+        <p class="temperature">24&deg;C</p>
+        <p class="condition">Sunny</p>
+      </div>
+
+      <div class="card rainy">
+        <h2>Linz</h2>
+        <p class="temperature">17&deg;C</p>
+        <p class="condition">Rainy</p>
+      </div>
+
+      <div class="card cloudy">
+        <h2>Salzburg</h2>
+        <p class="temperature">19&deg;C</p>
+        <p class="condition">Cloudy</p>
+      </div>
+
+      <div class="card snowy">
+        <h2>Innsbruck</h2>
+        <p class="temperature">-2&deg;C</p>
+        <p class="condition">Snowy</p>
+      </div>
+
+      <div class="card sunny">
+        <h2>Graz</h2>
+        <p class="temperature">26&deg;C</p>
+        <p class="condition">Sunny</p>
+      </div>
+
+      <div class="card rainy">
+        <h2>Bregenz</h2>
+        <p class="temperature">14&deg;C</p>
+        <p class="condition">Rainy</p>
+      </div>
+    </div>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=[{className:`sunny`,label:`Sunny`},{className:`rainy`,label:`Rainy`},{className:`cloudy`,label:`Cloudy`},{className:`snowy`,label:`Snowy`}],t=document.querySelector(`#nextConditionButton`);if(!t)throw Error(`Element #nextConditionButton not found`);t.addEventListener(`click`,()=>{for(let t of document.querySelectorAll(`.card`)){let n=0;for(let r=0;r<e.length;r++){let i=e[r];i&&t.classList.contains(i.className)&&(n=r)}for(let n of e)t.classList.remove(n.className);let r=e[(n+1)%e.length],i=t.querySelector(`.condition`);r&&i&&(t.classList.add(r.className),i.textContent=r.label)}});</script></body>
+</html>

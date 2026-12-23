@@ -198,55 +198,161 @@ in your head: the empty field is the case students get wrong every year.
 
 ## Exercise: a calculator {#sec-types-for-elements-exercise}
 
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Calculate something, then leave a field
+empty, then divide by 0.
+
+{{< demo calculator title="The finished calculator, running" height="20.5rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version.
+:::
+
+![The finished calculator. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/calculator-map.png){fig-alt="The finished calculator with badges. A is the input for the first number, B the select for the operation, C the input for the second number, D the Calculate button, E the line that reads 3.5 + 2 = 5.5, F an empty line for errors. 1 marks adding two numbers, at the result line. 2 marks all four operations and 5 the bonus with the remainder, both at the select. 3 marks refusing bad input and 4 refusing a division by 0, both at the error line."}
+
+**Letters are already there:** the text inputs [A]{.mark-given} `#leftNumber` and
+[C]{.mark-given} `#rightNumber`, the `<select>` [B]{.mark-given} `#operator`, the
+button [D]{.mark-given} `#calculateButton`, and the empty paragraphs
+[E]{.mark-given} `#result` and [F]{.mark-given} `#error`. The stylesheet
+makes the text in `#error` red.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
+
 {{< exercise calculator >}}
 
-The page is ready: two text inputs with the ids `leftNumber` and `rightNumber`,
-a `<select>` with the id `operator` holding the four options `+`, `-`, `*`, and
-`/`, a button with the id `calculateButton`, an empty paragraph `result`, and
-an empty paragraph `error` that the stylesheet paints red. The inputs are plain
-text inputs on purpose, so that your check has something to catch.
+**Get connected.** Replace the starter's code in `src/index.ts` with
+`import './styles.css';`. Look up all six elements with `querySelector`,
+each with its kind of element. Name the two paragraphs
+(`HTMLParagraphElement`) `resultParagraph` and `errorParagraph`, because you need
+the name `result` for a number. One `if` with six conditions joined by `||` checks
+for `null` and throws an error. Its message can name the page instead of an id.
 
-You write `src/index.ts` from nothing. Delete what the starter put there.
+Run `npm start`. You are ready when the stylesheet has lined up the three fields
+and the console shows no error from `index.ts`.
 
-1. Import the stylesheet as the first line: `import './styles.css';`. Run
-   `npm start` and open the page. The labels sit in a column and the fields are
-   in one narrow block, which tells you the CSS arrived.
-2. Fetch all six elements with `document.querySelector<...>('#theId')`, each
-   with the kind of element it is. The result and error paragraphs are
-   `HTMLParagraphElement`.
-3. Check for `null` and `throw` when an element is missing. One `if` with all
-   six conditions joined by `||` is enough, and its message can name the page
-   rather than a single id.
-4. Add a `click` listener to the button. Inside it, read the two input values,
-   convert them with `Number`, and read the chosen operator from the select
-   element. Log all three with `console.log` and check in the browser console
-   that a click gives you what you expect.
-5. Refuse bad input. When a field is empty or holds something that is not a
-   number, write a message such as `Please type a number into both fields.`
-   into the error paragraph. Clear the result paragraph, then leave the
-   function with `return`. Test an empty field and `12abc` before you go on,
-   because they fail for different reasons.
-6. Refuse division by zero. When the operator is `/` and the second number is
-   `0`, write `You cannot divide by zero.` into the error paragraph, clear the
-   result, and `return`.
-7. Compute the result with a `switch` over the operator and show it in the
-   result paragraph as a full line, for example `3.5 + 2 = 5.5`. Clear the
-   error paragraph on the way, so a good calculation after a bad one leaves no
-   red text behind. One thing TypeScript will insist on: the `<select>` gives
-   you a `string`, and the compiler cannot know that the string is always one
-   of your four operators. Give the `switch` a `default` branch and `throw`
-   there, the same way you did for a missing element.
-8. Run `npm run check` and fix what Biome reports.
+### [1]{.mark-todo} Add two numbers {#sec-types-for-elements-add .unnumbered}
 
-Type `10 / 0`, then `3.5 + 2`. The red message must be gone when the result
-appears. Try `12abc * 2` last, and watch the error come back.
+![](images/calculator-round1.png){fig-alt="Before: 3.5 and 2 are typed into the fields, the operation is +, the mouse is on Calculate. After: the line 3.5 + 2 = 5.5 appears in bold below the button."}
 
-::: {.callout-tip}
-## When you finish early
+A click on **Calculate** adds the two numbers and shows the full line in
+[E]{.mark-given}. For now the app always adds.
 
-Add a fifth option to the `<select>` for the remainder operator `%`, and make
-the calculator refuse a remainder by zero the same way it refuses a division by
-zero.
+**Code you need.** A click listener on the button, `value`, `Number`, a template
+string, and `textContent`. Write the listener as an arrow function inside the
+`addEventListener` call. In a `function` with a name, TypeScript forgets your check,
+and the elements are `possibly 'null'` again.
+
+**Try it.** Type `3.5` and `2` and click **Calculate**. You see `3.5 + 2 = 5.5`.
+
+::: {.hint title="Round 1: The page says 3.5 + 2 = 3.52"}
+You added two texts, and `+` glues texts together. Convert each `value` with
+`Number` first, keep the two numbers in variables of their own, and add those.
+:::
+
+::: {.hint title="Round 1: The result is wrong, whatever I type"}
+Read the two values inside the click listener. Outside of it, your code reads
+them once when the page loads, and at that moment both fields are empty.
+:::
+
+### [2]{.mark-todo} All four operations {#sec-types-for-elements-operations .unnumbered}
+
+![](images/calculator-round2.png){fig-alt="Before: the page shows 3.5 + 2 = 5.5, the operation is now *, the mouse is on Calculate. After: the page shows 3.5 * 2 = 7."}
+
+The app uses the operation the user picked, and the result line shows its operator.
+
+**Code you need.** The property from research question 3, `let result: number;`,
+and a `switch` over the operator that sets `result`. The `<select>` gives you a
+`string`, and TypeScript cannot know that it is always one of your four operators.
+So add a `default` branch with a `throw`. Without it, TypeScript reports
+`Variable 'result' is used before being assigned`.
+
+**Try it.** `3.5 - 2` gives `1.5`, `3.5 * 2` gives `7`, and `3.5 / 2` gives `1.75`.
+
+::: {.hint title="Round 2: The operation never changes"}
+Read the operator inside the click listener, next to the two numbers. Log it with
+`console.log` and compare what the console shows with the texts in your `case`
+lines. Then check the code for the result line: its operator has to come from the
+`<select>` too.
+:::
+
+### [3]{.mark-todo} Refuse bad input {#sec-types-for-elements-refuse .unnumbered}
+
+![](images/calculator-round3.png){fig-alt="Before: the page shows 3.5 * 2 = 7, the first field now holds 12abc, the mouse is on Calculate. After: the result is gone and the red message Please type a number into both fields. is in its place."}
+
+The inputs are plain text inputs on purpose, so users can type anything. When a
+field is empty or holds something that is not a number, [F]{.mark-given} says
+`Please type a number into both fields.` and the old result disappears. A good
+calculation clears the message.
+
+**Code you need.** An `if` above the `switch`, with `return` as the last line of
+its block. The condition needs `Number.isNaN`, a comparison with the empty string
+`''`, and `||`. An empty field
+and `12abc` fail for different reasons (research questions 1 and 2), so check for
+both. To clear a paragraph, set its text to `''`.
+
+**Try it.** `3.5 + 2` shows the result. Empty the first field, and you see only the
+message. `0 + 5` shows only `0 + 5 = 5`. You also see
+only the message when the second field is empty, and when you try `12abc * 2`.
+
+::: {.hint title="Round 3: An empty field still gives me a result"}
+`Number.isNaN` looks at the number you get from the conversion. For the empty
+field, look at the text instead: compare the `value` of the input with `''`. Do
+that for both inputs.
+:::
+
+::: {.hint title="Round 3: The old result or the old message stays"}
+Each path through your listener writes to both paragraphs. One gets the new text,
+and the other gets the empty string `''`. In the `if`, both lines belong above the
+`return`, because nothing below it runs.
+:::
+
+### [4]{.mark-todo} Refuse a division by zero {#sec-types-for-elements-zero .unnumbered}
+
+![](images/calculator-round4.png){fig-alt="Before: the page shows 10 / 4 = 2.5, the second field now holds 0, the mouse is on Calculate. After: the result is gone and the red message You cannot divide by zero. is in its place."}
+
+A division by `0` gets the message `You cannot divide by zero.` and the old result
+disappears.
+
+**Code you need.** A second `if` with a `return`, above the `switch`, and `&&`.
+
+**Try it.** `10 / 0` shows the message. `3.5 + 2` clears it and shows the result.
+`10 * 0` still gives `0`.
+
+### [5]{.mark-todo} Bonus: the remainder {#sec-types-for-elements-remainder .unnumbered}
+
+![](images/calculator-round5.png){fig-alt="Before: the page shows 17 / 5 = 3.4, the operation is now %, the mouse is on Calculate. After: the page shows 17 % 5 = 2."}
+
+Add a fifth option to the `<select>` in `index.html`: the remainder operator `%`. A
+remainder by zero gets the same message as a division by zero.
+
+**Code you need.** One more `case` and a bigger condition in your `if` from round 4,
+with `||` between the checks for `/` and `%`, and parentheses around these two
+checks.
+
+**Try it.** `17 % 5` gives `2`. `17 % 0` shows the red message. `17 / 5` still gives
+`3.4`.
+
+::: {.hint title="Bonus: Every division is refused now"}
+In one condition, `&&` goes before `||`, so your check for `0` belongs to only one
+of the two operations. Put parentheses around the two checks for `/` and `%`, and
+the check for `0` belongs to both.
+:::
+
+**Finish.** Run `npm run check` and fix what Biome reports. `npm run format` repairs
+spaces and line breaks for you.
+
+### Make it yours {#sec-types-for-elements-yours .unnumbered}
+
+Pick one or invent your own:
+
+* Fields with only spaces in them still pass your check. Refuse them, with a string
+  method you find on MDN.
+* Add an operation for your favorite game or sport, such as the average of two
+  scores.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-types-for-elements-quiz}

@@ -39,7 +39,9 @@ the audience and the research-box contract, and this guide owns the form.
 3. **Letters are already there.** Names each letter with its id. When the
    exercise has files, they come through `{{< exercise <name> >}}`. When the
    student types the markup, print it here as a block to copy.
-4. **Numbers are your job.** One or two sentences.
+4. **Numbers are your job.** Always the same sentence: "Each orange number in the
+   picture is one round, and the app runs after every round." ("Build one number"
+   reads as producing a numeric value, above all in translation.)
 5. **Get connected.** What happens to the starter's `src/index.ts` (its two
    lines crash on a page without `#helloWorldHeader`), imports and lookups,
    `npm start`, and how the student knows that it worked. A fresh page always
@@ -66,7 +68,18 @@ what they see.
 * **Code you need names everything.** Known constructs as a list. Whatever the
   book has not used before gets "New:", its name, and one sentence on what it
   does. A construct that belongs to a research question is named by the
-  question's number, never by its answer.
+  question's number, never by its answer. A tool from an earlier chapter that
+  the solution needs is named even when it is close to an answer
+  (`Number.isNaN`): say which tools a round takes and leave open what each is for.
+* **Shorter than it wants to be.** The parts add up, and the students read in a
+  second language. Aim for at most one and a half times the words of the old
+  version, hints and printed code not counted. First to go: a sentence that a
+  picture, a heading, or a "Try it" already says, a look back or ahead, and
+  praise.
+* **The order is part of the job.** When steps inside a listener only work in one
+  order, or code belongs in more than one place, the visible text says so ("Call
+  it above the loop that removes the class from every cell"). In 2.11 the test student got
+  stuck in exactly the three rounds where only a hint named the order.
 * **Say it before it bites.** A trap that follows from your own wording belongs in
   the visible text with its reason. Example: "put the counting into a function"
   leads to a `function` declaration, which loses the `null` check of the
@@ -82,6 +95,16 @@ what they see.
 * **Later chapters read this exercise.** `grep` the repo for its section id, for
   the exercise name, and for its class names, ids, and texts. Tests in Part 5
   and Part 8 and reused files depend on them, so they stay exactly as they are.
+* **Write for a translator.** Many students read the page through the browser's
+  translation, sentence by sentence. Say what literally happens: "removes the line
+  through the text" where "brings it back" could mean a deleted item, "the number
+  stays correct" where "is right after" reads as a position. Repeat the noun when
+  "it" or "that one" has two candidates. Give a sentence its own verb as soon as it
+  carries an order or a condition; only a plain list of tools may stay a fragment.
+  Keep the chapter's term (`remove`, disabled, match, operator) and name the Enter
+  key as "the Enter key", because "Enter" alone reads as a verb.
+* **The first exercise explains the form.** 2.1 says what the orange numbers and
+  the hints are. Later chapters rely on it and do not repeat it.
 * **Pictures repeat the text.** Every requirement is in the text or in a printed
   table too, and every picture has a full `fig-alt`.
 
@@ -93,7 +116,8 @@ what they see.
 2. **Build the finished app** in a scratch folder outside the repo, from the
    starter and `exercises/<name>/`. Use only what the book has taught up to this
    chapter. Done when `npx tsc --noEmit` and `npm run check` are clean and
-   every demand from step 1 works in the browser.
+   every demand from step 1 works in the browser. Use a fresh clone of the
+   starter: when it has moved on, the outputs the book prints may be out of date.
 3. **Make the demo and the pictures.**
    `node scripts/exercise-pictures/build-demo.mjs <app folder> <name>` writes
    the demo. Then write `scripts/exercise-pictures/<name>.mjs` on top of
@@ -107,8 +131,9 @@ what they see.
 5. **Compare.** Mark every line from step 1 as visible, in a hint, or dropped on
    purpose with a reason. A demand that is only in a hint moves into the visible
    text.
-6. **Audit.** Run the three greps from `student-technical-writing`, and render the
-   chapter as HTML and PDF.
+6. **Audit.** Run the three greps from `student-technical-writing`, count the
+   words, and render the chapter as HTML and PDF, in a copy of the repo while
+   others are working in it.
 
 You own the exercise's section, its demo, its pictures, and its picture script.
 Other chapters, `tools.mjs`, `_extensions/`, and `AGENTS.md` are shared: when

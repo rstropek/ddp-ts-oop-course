@@ -39,6 +39,7 @@ Here is the whole starter, seen from above:
 ```
 starter-tour/
 ├── .agents/skills/     instructions for AI coding agents
+├── .claude             points to .agents
 ├── .vscode/            settings for VS Code
 ├── assets/             images and SVG files you add later
 ├── src/
@@ -65,12 +66,12 @@ in the browser tab. Its `<body>` holds one heading with the id
 ```ts
 const helloWorldHeader = document.getElementById('helloWorldHeader') as HTMLHeadingElement;
 
-helloWorldHeader.innerText += '!';
+helloWorldHeader.textContent += '!';
 ```
 
-The starter writes `innerText` here. This course writes `textContent`, and on a
-heading that holds plain text the two do the same thing. Everything you build
-in the next chapters starts in this file.
+The last line reads the text of the heading, adds a `!`, and writes the result
+back into the heading. Everything you build in the next chapters starts in this
+file.
 
 ## package.json, the project's ID card {#sec-starter-project-package}
 
@@ -97,14 +98,15 @@ finished page into a folder named `dist`.
 
 ```json
 "devDependencies": {
-  "@biomejs/biome": "^2.5.10",
+  "@biomejs/biome": "^2.6.11",
   "typescript": "^7.0.2",
-  "vite": "^8.2.2"
+  "vite": "^8.4.4"
 }
 ```
 
-Each of those three version strings starts with a `^`. The research box below
-asks what that character allows npm to do.
+The starter gets regular updates, so your numbers may be higher. Each of those
+three version strings starts with a `^`. The research box below asks what that
+character allows npm to do.
 
 `npm install` reads this list and builds `node_modules` from it. That folder
 passes 100 MB in a fresh starter, because every tool brings its own program
@@ -176,7 +178,7 @@ npm run check
 npm run check:fix
 ```
 
-`npm run check` reports and changes nothing. `npm run check:fix` writes the
+`npm run check` reports problems and does not change any file. `npm run check:fix` writes the
 fixes it can make safely, which covers everything the formatter owns. A rule
 that needs a decision from you is still only reported.
 
@@ -220,13 +222,14 @@ things Vite allows, such as importing a CSS file. Leave it alone.
 
 `.agents/skills/` and `skills-lock.json` are instructions for AI coding agents,
 shipped with the project so every agent that opens the folder gets the same
-briefing. The chapter on your coding buddy sets one up.
+briefing. Some agents look for a folder named `.claude` instead, so that name
+points to `.agents`. The chapter on your coding buddy sets one up.
 
 ::: {.research title="What package.json says between the lines"}
 The exercise below asks you to compare what `package.json` requested with what
 npm actually installed, so you need to be able to read both files.
 
-1. `package.json` asks for `"vite": "^8.2.2"`. Which versions may npm install
+1. `package.json` asks for `"vite": "^8.4.4"`. Which versions may npm install
    for that, and which ones may it not?
 2. `package-lock.json` is written by npm and kept in git. What does npm use it
    for, and what goes wrong for a team that deletes it?
@@ -240,29 +243,36 @@ strings without a search engine.
 
 ## Exercise: break it on purpose {#sec-starter-project-exercise}
 
-The first four steps below break the project on purpose, and a different tool
-answers each break. Work in the `starter-tour` folder from the experiment, with
-`npm start` running in the terminal.
+In the first four steps, you break the project on purpose. The picture shows which
+tool reports each problem. Work in the `starter-tour` folder from the
+experiment, with `npm start` running in the terminal. The other commands go
+into a second terminal.
+
+![The four problems and the tools that respond to them. The numbers are the numbers of the steps.](images/break-it-tools.png){fig-alt="Four problems, each with an arrow to the tool that responds to it. 1, delete the script line: the browser console shows only vite connected, and you explain why this is not an error. 2, rename index.ts: the terminal of npm start prints Pre-transform error, Failed to load url /src/index.ts. 3, leave a variable unused: npx tsc --noEmit prints error TS6133, clickCount is declared but its value is never read, and npm run check prints Found 1 warning. 4, write two messy lines: npm run check prints your line with a minus and its own line with a plus."}
 
 1. **Cut the connection.** Delete the `<script>` line from `index.html` again,
    save, and reload the page with the browser console open. Read what the
-   console shows and explain to yourself why none of it is an error. Put the
-   line back.
+   console shows and explain to yourself why none of it is an error.
+
+   Put the line back.
 
 2. **Rename the program.** Rename `src/index.ts` to `src/main.ts` and reload
-   the page. The terminal where `npm start` runs prints:
+   the page. It loses its exclamation mark again, and the terminal where
+   `npm start` runs prints the message below. Yours is one long line that starts
+   with the time and has the full path in place of the `...`:
 
    ```
-   [vite] (client) Pre-transform error: Failed to load url /src/index.ts (resolved id: /src/index.ts). Does the file exist?
+   [vite] (client) Pre-transform error: Failed to load url /src/index.ts
+   (resolved id: .../starter-tour/src/index.ts). Does the file exist?
    ```
 
-   The page loses its exclamation mark again. Two fixes work here: rename the
-   file back, or point the `src` attribute in `index.html` at `./src/main.ts`.
-   Try the second one, watch the page come back, then undo it and rename the
-   file to `index.ts` again.
+   You can repair this in two ways: give the file its old name again, or change the
+   `src` attribute in `index.html` to `./src/main.ts`. Change `src`, and the
+   exclamation mark is back. Then undo the change of `src` and rename the file to
+   `index.ts` again.
 
-3. **Leave something unused.** Add this line at the end of `src/index.ts` and
-   save:
+3. **Leave something unused.** Add an empty line and this line at the end of
+   `src/index.ts`, and save:
 
    ```ts
    const clickCount = 0;
@@ -282,9 +292,11 @@ answers each break. Work in the `starter-tour` folder from the experiment, with
    ```
 
    Biome answers with a whole block that points at the variable and ends in
-   `Found 1 warning.` Find out which `tsconfig.json` option asked for the
-   compiler's error, and notice that the two tools disagree about how serious
-   an unused variable is. Then delete the line.
+   `Found 1 warning.` Notice that the two tools disagree about how serious an
+   unused variable is, and find out which `tsconfig.json` option asked for the
+   compiler's error.
+
+   Delete the line, and the empty line above it.
 
 4. **Write it badly.** Add these two lines at the end of `src/index.ts`,
    exactly as they stand, with the wrong indentation, the double quotes, and no
@@ -297,35 +309,41 @@ answers each break. Work in the `starter-tour` folder from the experiment, with
 
    Run `npm run check`. It prints the file as it thinks the file should look,
    with `-` in front of your lines, `+` in front of its own, and a small dot for
-   every space. Now run `npm run check:fix` and open the file. Both lines are
-   indented like the rest of the file now. The double quotes have become single
-   quotes, and each line ends in a semicolon. Delete the two lines when you are
-   done.
+   every space.
+
+   Now run `npm run check:fix` and open the file. Both lines are indented like
+   the rest of the file now. The double quotes have become single quotes, and
+   each line ends in a semicolon.
+
+   Delete the two lines when you are done.
 
 5. **Turn on format on save.** Install the recommended Biome extension if you
-   have not already, create `.vscode/settings.json` with the two settings from
-   this chapter, and restart VS Code. Now put four random spaces in front of a
-   line in `src/index.ts` and save. The spaces disappear.
+   have not already. Create `.vscode/settings.json` with the two settings from
+   @sec-starter-project-vscode, and restart VS Code.
+
+   Now put four random spaces in front of a line in `src/index.ts` and save. The
+   spaces disappear.
 
 6. **Read what npm did.** Open `package-lock.json` and search for
-   `"node_modules/vite"`. The `version` right below it is what actually landed
-   in your `node_modules`. Compare it with the `^8.2.2` in `package.json`, then
-   add one comment at the top of `src/index.ts` naming both numbers and saying
-   why the `^` allowed this one:
+   `"node_modules/vite"`. The `version` right below it is the version npm
+   installed in `node_modules`. Compare it with the version of `vite` in `package.json`.
+
+   Then add one comment at the top of `src/index.ts` that names both
+   versions and says why the `^` allowed npm to install the second one:
 
    ```ts
-   // package.json asks for vite ^8.2.2, npm installed ..., because ^ allows ...
+   // package.json asks for vite ^8.4.4, npm installed ..., because ^ allows ...
    ```
 
-   Finish with `npm run check` and `npx tsc --noEmit`. Both stay quiet, and
-   your page shows `Hello World!` again.
+   Finish with `npm run check` and `npx tsc --noEmit`. Neither reports a
+   problem, and your page shows `Hello World!` again.
 
 ::: {.callout-tip}
-## Breaking things is cheap here
+## You can break things safely here
 
-Every break here is one save away from being repaired, and none of them can
-damage anything outside the folder. Read each message slowly now and it will be
-obvious in three months, when it turns up in a project you care about.
+You can repair each of these problems in a few seconds, and none of them can
+damage anything outside the folder. Read each message slowly now. In three months,
+you will understand it immediately when you see it in a project you care about.
 :::
 
 ## Check your understanding {#sec-starter-project-quiz}

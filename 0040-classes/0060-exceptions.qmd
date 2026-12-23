@@ -262,7 +262,7 @@ that refuses bad input by throwing, and `index.ts` catches what it throws.
 
 Open your calculator project from `homework/`. If it is not there any more,
 build it again: the files below are the ones that chapter shipped, and its
-exercise steps say what `src/index.ts` has to do.
+exercise says what `src/index.ts` has to do.
 
 {{< exercise calculator >}}
 

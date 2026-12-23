@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest list</title>
+  <style>body{max-width:32rem;margin:2rem auto;font-family:system-ui,sans-serif}#guestForm{flex-wrap:wrap;align-items:flex-end;gap:.75rem;display:flex}.field{flex-direction:column;gap:.25rem;display:flex}#guestForm input{padding:.3rem}#guestForm button{padding:.4rem .9rem}#guestForm button:disabled{opacity:.4;cursor:not-allowed}.error{color:#b3261e;min-height:1.4rem;margin:.75rem 0}#guests{padding:0;list-style:none}#guests li{border-bottom:1px solid #ddd;align-items:center;gap:.5rem;padding:.35rem 0;display:flex}#guests .guest-name{font-weight:700}#guests li button{margin-left:auto}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>Guest list</h1>
+    <form id="guestForm" novalidate>
+      <div class="field">
+        <label for="guestName">Name</label>
+        <input id="guestName" type="text">
+      </div>
+      <div class="field">
+        <label for="guestAge">Age</label>
+        <input id="guestAge" type="number" min="0" max="120" step="1">
+      </div>
+      <button id="addGuest" type="submit">Add guest</button>
+    </form>
+    <p id="guestError" class="error"></p>
+    <ul id="guests"></ul>
+    <p id="guestCount"></p>
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=document.querySelector(`#guestForm`),t=document.querySelector(`#guestName`),n=document.querySelector(`#guestAge`),r=document.querySelector(`#guestError`),i=document.querySelector(`#guests`),a=document.querySelector(`#guestCount`),o=document.querySelector(`#addGuest`);if(!e||!t||!n||!r||!i||!a||!o)throw Error(`The guest list page is missing an element`);var s=()=>{a.textContent=`${document.querySelectorAll(`#guests li`).length} guests`},c=()=>{o.disabled=t.value.trim()===``};e.addEventListener(`submit`,a=>{a.preventDefault();let o=t.value.trim();if(o===``){r.textContent=`Please enter a name.`,t.focus();return}for(let e of document.querySelectorAll(`#guests .guest-name`))if(e.textContent.toLowerCase()===o.toLowerCase()){r.textContent=`This name is already on the list.`,t.focus();return}let l=n.valueAsNumber;if(Number.isNaN(l)||l<0||l>120){r.textContent=`Please enter an age between 0 and 120.`,n.focus();return}r.textContent=``;let u=document.createElement(`li`),d=document.createElement(`span`);d.classList.add(`guest-name`),d.textContent=o;let f=document.createElement(`span`);f.textContent=`(${l})`;let p=document.createElement(`button`);p.textContent=`Remove`,p.addEventListener(`click`,()=>{u.remove(),s()}),u.append(d,f,p),i.append(u),s(),e.reset(),t.focus(),c()}),t.addEventListener(`input`,c),s(),c();</script></body>
+</html>

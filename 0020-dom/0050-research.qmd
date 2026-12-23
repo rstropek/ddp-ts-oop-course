@@ -130,29 +130,71 @@ For the exam, the rule for user text has to stick without looking it up.
 
 ## Exercise: show what the user typed {#sec-research-exercise}
 
-1. Create a new app from our template.
-2. Replace the `<h1>` in `index.html` with this markup:
+This page shows whatever a user types. You try both properties from the research
+box, then decide which one stays.
 
-   ```html
-   <label for="messageInput">Your message</label>
-   <input id="messageInput" type="text">
-   <button id="showButton" type="button">Show</button>
-   <p id="output"></p>
-   ```
+![The page before your code does anything.](images/show-message-map.png){fig-alt="The starting page with badges. A is the text input behind the label Your message, B the Show button, C the empty paragraph below them."}
 
-3. Delete the starter's two lines in `src/index.ts`. Look up the input,
-   the button, and the paragraph with `document.querySelector`, each with its
-   element type, and throw an error when one of them is missing.
-4. Add a click listener to the button. In the listener, write the input's
-   `value` into the paragraph using `innerHTML`.
-5. Run the app, type `<b>hi</b>` into the input, and click the button. Look
-   at what stands in the paragraph.
-6. Change that one line to use `textContent` instead. Type `<b>hi</b>` again
-   and click. Compare what stands in the paragraph now.
-7. Keep the property that belongs in this app. Above that line, write one
-   comment naming the property and saying why this app uses it. Your research
-   answers are the reason.
-8. Run `npm run check` before you call the exercise done.
+**Letters mark the elements in this HTML.** Create a new app from our template. In
+`index.html`, replace the `<h1>` line with these four lines and keep the
+`<script>` tag:
+
+```html
+<label for="messageInput">Your message</label>
+<input id="messageInput" type="text">
+<button id="showButton" type="button">Show</button>
+<p id="output"></p>
+```
+
+**Get connected.** Delete the starter's code in `src/index.ts`, because the
+heading it looks for is gone. Look up [A]{.mark-given}, [B]{.mark-given}, and
+[C]{.mark-given} with `document.querySelector`, each with its element type, and
+throw an error when one of them is missing. Run `npm start`. You are ready when
+the console shows no error from `index.ts`.
+
+### [1]{.mark-todo} Show the message {#sec-research-round-show .unnumbered}
+
+![](images/show-message-round1.png){fig-alt="Before: Hello from Ann typed into the input, the mouse on Show, nothing below. After: the line Hello from Ann stands below the input."}
+
+A click on **Show** writes the text from [A]{.mark-given} into [C]{.mark-given}.
+
+**Code you need.** A click listener on [B]{.mark-given} as in the calculator. Inside
+it, use `value` and, for now, `innerHTML`. Write the listener as an arrow function. In a
+`function` with a name, TypeScript forgets your check, and the elements are
+`possibly 'null'` again.
+
+**Try it.** Type `Hello from Ann` and click **Show**. The paragraph reads
+`Hello from Ann`.
+
+::: {.hint title="Round 1: I click and the paragraph stays empty"}
+Read `value` inside the click listener. Outside of it, the line runs once when
+the page loads, and at that moment the input is still empty.
+:::
+
+### [2]{.mark-todo} Type some tags {#sec-research-round-tags .unnumbered}
+
+Type `<b>hi</b>` and click **Show**. What does the paragraph show?
+
+**Code you need.** Replace `innerHTML` with `textContent` in the line that writes
+into the paragraph.
+
+**Try it.** Type `<b>hi</b>` again and click **Show**. What does the paragraph
+show now? Compare both results with your answer to research question 1.
+
+### [3]{.mark-todo} Choose and say why {#sec-research-round-choose .unnumbered}
+
+Keep the property that belongs in this app. Above the line that uses it, write
+one comment that names the property and says why this app uses it.
+
+**Code you need.** Your answers to research questions 2 and 3 are the reason.
+
+**Try it.** Type `<b>hi</b>` and click **Show** once more. The page does what your
+comment says.
+Then run `npm run check` and fix what Biome reports. `npm run format` repairs
+spaces and line breaks for you.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-research-quiz}
 

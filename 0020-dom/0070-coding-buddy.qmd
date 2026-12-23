@@ -27,8 +27,9 @@ Two things never change:
 
 ## First run {#sec-buddy-first-run}
 
-Open a terminal in your to-do list project from the previous chapters and
-start the agent. If `pi` does not start, go back to the setup chapter in
+Make a copy of your to-do list project from the previous chapters, so you can
+compare later. Then open a terminal in the project and start the agent. If `pi`
+does not start, go back to the setup chapter in
 Part 1 before you read on.
 
 ```bash
@@ -48,24 +49,31 @@ Could you have written them? Could you explain them to the person next to
 you? If not, ask the agent to walk you through them. That conversation is the
 real exercise of this chapter.
 
-## Exercise: take it back {#sec-buddy-exercise}
+## Exercise: write it yourself {#sec-buddy-exercise}
 
-The agent's code is only useful if it could have been yours. Prove it:
+The agent's code only helps you if you could have written it yourself. Show that
+you can.
 
-1. Read what `pi` changed. The agent lists the files it touched; open each
-   one and compare it with what you remember writing. If you made a copy of
-   the project before starting, compare the two folders.
-2. Write down, in one sentence each, what every new line does. A line you
-   cannot explain is a question for the agent: "Explain line 12 to me, I don't
-   understand why it loops backwards."
-3. Delete the agent's change and write the button yourself, without `pi`.
-   Use what you already have: `querySelectorAll` is not in your toolbox yet,
-   so loop over `list.children` and collect the items whose `classList`
-   contains `done` before you remove them. The order matters: `children`
-   is live, it shrinks the moment you remove an item, and a loop that
-   removes while it walks skips every second one.
-4. Compare your version with the agent's. Different is fine. Wrong is not,
-   so test both the same way.
+![What **Clear done** does.](images/clear-done.png){fig-alt="Before: four items, Walk the dog and Call Grandma next to each other are crossed out, the mouse on the Clear done button below the list. After: Buy milk and Learn createElement are left."}
+
+1. **Read what `pi` changed.** The agent lists the files it touched. Open each
+   one and compare it with the same file in the copy you made before you
+   started.
+2. **Explain it.** Write down, in one sentence each, what every new line does. A
+   line you cannot explain is a question for the agent: "Explain line 12 to me,
+   I don't understand why it loops backwards."
+3. **Write it yourself.** Make another copy of the project folder, so you keep the
+   agent's version. Then go back to your project folder, delete the agent's
+   change, and write the code for the button without `pi`.
+
+   Use what you already know. You have not learned `querySelectorAll` yet, so loop
+   over `list.children` and collect the items whose `classList` contains `done`.
+   Remove them only after this loop. The order matters because `children` is live:
+   it gets shorter as soon as you remove an item. If you remove items inside the
+   loop, the loop skips the item after each one you remove.
+4. **Compare both versions.** The code can be different, but both versions have to
+   work correctly. Test both the same way, with two crossed-out items next to each
+   other as in the picture.
 
 ::: {.callout-tip}
 ## When the agent is the wrong tool

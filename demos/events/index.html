@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startercode</title>
+  <style>body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>A page that reacts</h1>
+    <button id="counterButton" type="button">Clicks: 0</button>
+    <div id="colorBox">Hover me, click me</div>
+    <p id="keyEcho">Press any key</p>
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=document.getElementById(`counterButton`),t=document.getElementById(`colorBox`),n=document.getElementById(`keyEcho`),r=0,i=[`tomato`,`gold`,`palegreen`,`skyblue`],a=0;e.addEventListener(`click`,()=>{r+=1,e.textContent=`Clicks: ${r}`}),t.addEventListener(`click`,()=>{let e=i[a];e&&(t.style.backgroundColor=e),a+=1,a===i.length&&(a=0)}),t.addEventListener(`mouseenter`,()=>{t.textContent=`Ready`}),t.addEventListener(`mouseleave`,()=>{t.textContent=`Hover me, click me`}),document.addEventListener(`keydown`,e=>{n.textContent=e.key===`Enter`?`Press any key`:`You pressed: ${e.key}`});</script></body>
+</html>

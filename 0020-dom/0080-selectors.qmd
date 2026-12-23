@@ -258,75 +258,199 @@ without looking anything up.
 
 ## Exercise: the class blog {#sec-selectors-exercise}
 
+::: {.content-visible when-format="html"}
+This is the page you are going to build. Move the mouse along the tags below a
+post, then click the four buttons.
+
+{{< demo blog-selectors title="The finished class blog, running" height="32rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the page you are going to build. The online book has a running version
+you can click.
+:::
+
 {{< exercise blog-selectors >}}
 
-Open `index.html` and read it once. There are three articles. Each one has a
-heading, three paragraphs inside a `div` with the class `post`, a list of
-tags, and a line of sources. Four buttons sit above the articles and do
-nothing yet. `src/styles.css` already styles the page and ends with six
-comments, one per task of part A.
+Open `index.html` and read it once. Each of the three articles has a heading,
+three paragraphs inside a `div` with the class `post`, a list of tags, and a line
+of sources. Above them are four buttons that do nothing yet.
 
 ## Part A: style the blog {#sec-selectors-css}
 
-First open `src/index.ts`, delete what is in it, and put
-`import './styles.css';` there, the same line the to-do list started with.
-Without it the page never loads the stylesheet, and none of your rules shows
-up. Then work in `src/styles.css` and replace each comment with a rule.
-Every task needs one of the selector kinds from this chapter, and no task
-needs a new class in `index.html`. Run `npm start` and keep the page open
-while you work.
+![One finished article. Each number is one rule you write.](images/blog-selectors-article.png){fig-alt="The first article with badges. 1 marks the dark blue title Our first web page. 3 marks the first paragraph, which has bigger text than the others. 2 marks the highlighted paragraph with a yellow background. 4 marks the gray-green tags html and starter. 6 marks the tag vite, which is orange because the mouse is on it. 5 marks the pink link the HTML pages on MDN. The link our lesson notes has no mark and is blue."}
 
-1. Give every heading inside an article the color `#1d3557`. The three post
-   titles turn dark blue, and the "Class blog" heading at the top keeps its
-   color.
-2. Give every highlighted paragraph the background color `#fff3b0`. One
-   paragraph in each article gets a yellow band.
-3. Give the first paragraph of every post the font size `1.15rem`. Only the
-   paragraph directly under each heading grows.
-4. Give every odd tag the background color `#d8e2dc`. In each tag list the
-   first and the third tag change, the middle one does not.
-5. Give every link that points to another website the color `#b5179e`. The
-   three MDN links change, and the links to `/notes/...` and `/imprint.html`
-   stay as they are.
-6. Give a tag under the mouse pointer the background color `#ffb703`. Move the
-   pointer along a tag list and watch them light up one by one.
+**Get connected.** Delete the starter's code in `src/index.ts`, because the
+heading it looks for is not on this page. Write `import './styles.css';` into the
+empty file. Without this import, the page never loads the stylesheet. Run `npm start`.
+
+**Numbers are your job.** `src/styles.css` ends with six comments, one per
+number. Replace each comment with a rule:
+
+| | Elements to style | Style | Elements that do not change |
+| -- | ----------- | --------------- | ---------- |
+| [1]{.mark-todo} | every heading inside an article | `color: #1d3557` | "Class blog" at the top |
+| [2]{.mark-todo} | every highlighted paragraph, one per article | `background-color: #fff3b0` | the other paragraphs |
+| [3]{.mark-todo} | the first paragraph of every post | `font-size: 1.15rem` | the others, including the last line of the page |
+| [4]{.mark-todo} | every odd tag: first and third in each list | `background-color: #d8e2dc` | the middle tag |
+| [5]{.mark-todo} | every link to another website: the three MDN links | `color: #b5179e` | the links to `/notes/...` and `/imprint.html` |
+| [6]{.mark-todo} | the tag under the mouse pointer | `background-color: #ffb703` | the tags next to it |
+
+**Code you need.** The selector kinds from @sec-selectors-kinds, often several of
+them in one selector. No rule needs a new class in `index.html`.
+
+Rules 4 and 6 can match the same tag. Then the more specific selector wins. If both
+selectors are equally specific, the rule further down in the file wins. So begin
+both selectors the same way and leave rule 6 at the bottom.
+
+**Try it.** Check every row of the table on all three articles. Move the mouse
+along a tag list, and all three tags light up one by one.
+
+::: {.hint title="Part A: My rule changes nothing"}
+The browser reports no error for a selector that matches nothing. Compare every
+name in it with `index.html`, letter by letter. Then check that a class has its
+dot, and that there is a space exactly where you mean "inside".
+:::
+
+::: {.hint title="Rule 3: The last line of the page grows too"}
+That line is also the first paragraph inside its parent, the `footer`. Your
+selector has to say where the paragraph sits. Look up in `index.html` which
+element is around the three paragraphs of a post.
+:::
+
+::: {.hint title="Rule 5: What is different about the MDN links?"}
+Compare the `href` values in `index.html`. The links to other websites all start
+with the same characters, and the links to our own pages start with something
+else.
+:::
+
+::: {.hint title="Rule 6: Only the tag in the middle lights up"}
+On the first and the third tag, rule 4 wins. Write everything in front of the
+colon in rule 6 exactly as you wrote it in rule 4.
+:::
 
 ## Part B: count and change from TypeScript {#sec-selectors-typescript}
 
-Back in `src/index.ts`, below the import, wire up the four buttons one at
-a time. Reload the page after each step and try the button you just wrote.
+![The four buttons. Blue parts are in the `index.html` you copied, orange parts are built by your code.](images/blog-selectors-buttons.png){fig-alt="The buttons in a row with badges. A is Count highlights with the id countButton, B is Toggle highlights with the id toggleButton, C is Shout with the id shoutButton, D is List tags with the id tagsButton. Below them, E is the paragraph with the id status, which reads 3 highlighted paragraphs. The number 7, count, is on button A, 8, toggle, on B, 9, upper case, on C, and 10, write the tags, on D."}
 
-1. **Count highlights.** When `#countButton` is clicked, count the paragraphs
-   with the class `highlight` and write the number into the paragraph
-   `#status`, for example `3 highlighted paragraphs`. Right after loading the
-   page the answer is 3.
-2. **Toggle highlights.** When `#toggleButton` is clicked, flip the class
-   `highlight` on every paragraph inside an article. The first click takes the
-   yellow away from three paragraphs and gives it to the other nine. The
-   paragraph under the page heading and the `#status` paragraph never change,
-   because neither of them sits inside an article.
-3. Click "Count highlights" again. It has to say 9 now. If your program still
-   says 3, read question 3 of the research box again and look at where you
-   call `querySelectorAll`.
-4. **Shout.** When `#shoutButton` is clicked, turn the text of every article
-   heading into upper case with a loop.
-5. **List tags.** When `#tagsButton` is clicked, write the text of all nine
-   tags into `#status`, separated by a comma and a space:
-   `html, vite, starter, css, colors, teamwork, debugging, devtools, html`.
-   Do this one without writing a loop. Turn the collection into a real array
-   first, as you found out in question 4 of the research box. Then `map`
-   builds an array of the texts, and `join(', ')` glues that array into one
-   string.
+**Letters are already there.** The buttons are [A]{.mark-given} `#countButton`,
+[B]{.mark-given} `#toggleButton`, [C]{.mark-given} `#shoutButton`, and
+[D]{.mark-given} `#tagsButton`, and the paragraph is [E]{.mark-given} `#status`.
 
-Finish with `npm run check`. Biome formats your file and reports anything it
-does not like.
+**Get connected.** In `src/index.ts`, below the import, look up
+[A]{.mark-given} to [E]{.mark-given} with `querySelector`, each with its element
+type. One `if` that throws an error covers all five. Check that the console shows
+no error from `index.ts`.
 
 ::: {.callout-tip}
 ## Name your selector strings
 
-Put each selector string into a `const` at the top of the file and use the
-name inside the handler. When you rename a class in `index.html` later, your
-TypeScript has one line to fix.
+Put each selector string into a `const` below the import and use its name
+everywhere else. When you rename a class in `index.html` later, your TypeScript
+has one line to fix.
+:::
+
+### [7]{.mark-todo} Count highlights {#sec-selectors-count .unnumbered}
+
+![](images/blog-selectors-round7.png){fig-alt="Before: the status line reads Nothing counted yet., the mouse on Count highlights. After: the line reads 3 highlighted paragraphs."}
+
+A click on [A]{.mark-given} counts the paragraphs with the class `highlight` and
+writes the result into [E]{.mark-given}.
+
+**Code you need.** A click listener written as an arrow function,
+`querySelectorAll`, `length`, and `textContent`.
+
+**Try it.** Click the button. The page says `3 highlighted paragraphs`.
+
+### [8]{.mark-todo} Toggle highlights {#sec-selectors-toggle .unnumbered}
+
+![](images/blog-selectors-round8.png){fig-alt="Before: in the first article only the second paragraph is yellow, the mouse on Toggle highlights. After: the second paragraph is white, and the first, the third, and the line with the sources are yellow. The paragraph under the page heading and the status line look the same in both."}
+
+A click on [B]{.mark-given} switches the class `highlight` on or off for every
+paragraph inside an article, including the lines with the sources. The paragraph
+under "Class blog" and the paragraph [E]{.mark-given} never change, because they
+are not inside an article.
+
+**Code you need.** `querySelectorAll`, a `for...of` loop, and the `classList`
+method from your to-do list that crosses out an item and removes the line again.
+
+**Try it.** Reload and click **Toggle highlights**. Three paragraphs lose their
+yellow background, and the other nine turn yellow. Now click **Count highlights**.
+The page has to show `9 highlighted paragraphs`. If it still shows 3, read research
+question 3 again and check where you call `querySelectorAll`.
+
+::: {.hint title="Round 8: The count is still 3"}
+You probably call `querySelectorAll` for the highlighted paragraphs once, outside
+the click listener of **Count highlights**. Move the call into that listener, so
+your code asks the page again on every click. Your answer to research question 3
+says why the old result does not help.
+:::
+
+::: {.hint title="Round 8: The count is 6"}
+Your selector reaches only the paragraphs inside the `div` with the class `post`.
+The line with the sources is a paragraph too, and it sits next to that `div`.
+Start the selector at the element that is around both.
+:::
+
+### [9]{.mark-todo} Shout {#sec-selectors-shout .unnumbered}
+
+![](images/blog-selectors-round9.png){fig-alt="Before: the post title reads Our first web page, the mouse on Shout. After: the title reads OUR FIRST WEB PAGE in capital letters. The heading Class blog is unchanged."}
+
+A click on [C]{.mark-given} turns the text of every article heading into upper
+case.
+
+**Code you need.** `querySelectorAll`, a loop, `textContent`, and
+`toUpperCase()`, which gives you a new text in upper case and leaves the old one
+alone.
+
+**Try it.** Click **Shout**. All three post titles change, "Class blog" does not.
+
+::: {.hint title="Round 9: Nothing happens when I click"}
+`toUpperCase()` does not change the page. Assign its result to the `textContent`
+of the same heading, inside the loop.
+:::
+
+### [10]{.mark-todo} List tags {#sec-selectors-tags .unnumbered}
+
+![](images/blog-selectors-round10.png){fig-alt="Before: the status line reads Nothing counted yet., the mouse on List tags. After: the line lists all nine tags, separated by commas."}
+
+A click on [D]{.mark-given} writes the text of all nine tags into
+[E]{.mark-given}, separated by a comma and a space. Do this without a loop.
+
+**Code you need.** `querySelectorAll`, and your answer to research question 4 for
+a real array. New: `map` runs a function on every entry and builds a new array
+from the results. `join` glues an array into one string:
+
+```ts
+const names = ['Ada', 'Grace'];
+const lengths = names.map((name) => name.length); // [3, 5]
+const line = names.join(' and '); // 'Ada and Grace'
+```
+
+**Try it.** Click **List tags**. The page shows:
+
+```text
+html, vite, starter, css, colors, teamwork, debugging, devtools, html
+```
+
+::: {.hint title="Round 10: In which order do the pieces go?"}
+First turn the collection into an array and give it a name. Then use `map` to get
+the `textContent` of every tag. Call `join` on the array that `map` gives you,
+and write the string into the status paragraph.
+:::
+
+**Finish.** Run `npm run check` and fix what Biome reports.
+
+### Make it yours {#sec-selectors-yours .unnumbered}
+
+Change one thing about your blog, with an idea from here or your own:
+
+* Write a fourth article about something you care about, with the same classes
+  as the others. Your rules and buttons work for it too.
+* Add a fifth button that counts the links to other websites.
+* Find a selector kind on MDN that is new to you, and write a rule with it.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-selectors-quiz}

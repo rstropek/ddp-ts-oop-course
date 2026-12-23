@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+  <style>body{max-width:24rem;margin:2rem auto;font-family:system-ui,sans-serif}label{width:8rem;display:inline-block}#result{font-weight:700}.error{color:#b22222}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>Calculator</h1>
+
+    <p>
+      <label for="leftNumber">First number</label>
+      <input id="leftNumber" type="text">
+    </p>
+
+    <p>
+      <label for="operator">Operation</label>
+      <select id="operator">
+        <option value="+">+</option>
+        <option value="-">-</option>
+        <option value="*">*</option>
+        <option value="/">/</option>
+        <option value="%">%</option>
+      </select>
+    </p>
+
+    <p>
+      <label for="rightNumber">Second number</label>
+      <input id="rightNumber" type="text">
+    </p>
+
+    <button id="calculateButton" type="button">Calculate</button>
+
+    <p id="result"></p>
+    <p id="error" class="error"></p>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=document.querySelector(`#leftNumber`),t=document.querySelector(`#operator`),n=document.querySelector(`#rightNumber`),r=document.querySelector(`#calculateButton`),i=document.querySelector(`#result`),a=document.querySelector(`#error`);if(!e||!t||!n||!r||!i||!a)throw Error(`The calculator page is missing an element`);r.addEventListener(`click`,()=>{let r=Number(e.value),o=Number(n.value),s=t.value;if(e.value===``||n.value===``||Number.isNaN(r)||Number.isNaN(o)){a.textContent=`Please type a number into both fields.`,i.textContent=``;return}if((s===`/`||s===`%`)&&o===0){a.textContent=`You cannot divide by zero.`,i.textContent=``;return}let c;switch(s){case`+`:c=r+o;break;case`-`:c=r-o;break;case`*`:c=r*o;break;case`/`:c=r/o;break;case`%`:c=r%o;break;default:throw Error(`Unknown operator ${s}`)}a.textContent=``,i.textContent=`${r} ${s} ${o} = ${c}`});</script></body>
+</html>

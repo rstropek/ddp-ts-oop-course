@@ -40,6 +40,7 @@ export async function pictures({ demo, part }) {
   //   badge   'A' (given, blue square) or '1' (todo, orange circle)
   //   label   text next to the badge
   //   side    'left', 'right', or 'top'
+  //   dx      for 'top': distance of the line from the left edge (default 26)
   //   pad     space between the element and its frame (default 3)
   //   y       height of the line, when two lines would meet
   //   noBox   no frame, for an element that already has one
@@ -69,7 +70,7 @@ export async function pictures({ demo, part }) {
         const text = (x, y, anchor) => el('text', { x, y, 'text-anchor': anchor, fill: c, 'font-family': given ? 'monospace' : 'system-ui', 'font-weight': given ? 400 : 600, 'font-size': 15 }, m.label);
         if (!m.noBox) el('rect', { x: r.x - p, y: r.y - p, width: r.width + 2 * p, height: r.height + 2 * p, rx: 5, fill: 'none', stroke: c, 'stroke-width': 2, ...(given ? {} : { 'stroke-dasharray': '6 4' }) });
         if (m.side === 'top') {
-          const x = r.x + 26, y = r.y - 36;
+          const x = r.x + (m.dx ?? 26), y = r.y - 36;
           el('line', { x1: x, y1: r.y - p, x2: x, y2: y, stroke: c, 'stroke-width': 1.5 });
           badge(x, y, given, c, m.badge);
           text(x + 20, y + 5, 'start');
@@ -105,7 +106,7 @@ export async function pictures({ demo, part }) {
     const src = (s) => `<img style="width:${s.width}px" src="data:image/png;base64,${s.image}">`;
     await drawing(name, before.width + after.width + 120, Math.max(before.height, after.height) + 4, `<style>
       body{margin:0;display:flex;align-items:center;justify-content:space-between;font:600 15px system-ui;color:${ORANGE}}
-      img{border:1px solid #bbb;border-radius:8px;display:block}div{text-align:center;width:110px}</style>
+      img{border:1px solid #bbb;border-radius:8px;display:block}div{text-align:center;width:110px}div svg{display:block;margin:auto}</style>
       ${src(before)}<div>${action}<svg width="80" height="24" viewBox="0 0 80 24"><path d="M2 12H70M60 4L72 12L60 20" fill="none" stroke="${ORANGE}" stroke-width="3"/></svg></div>${src(after)}`);
   }
 

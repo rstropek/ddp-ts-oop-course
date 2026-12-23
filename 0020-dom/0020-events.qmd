@@ -89,9 +89,10 @@ helloButton.addEventListener('click', onHelloClick);
 ## The parentheses that break everything
 
 `addEventListener('click', onHelloClick())` runs your function immediately,
-once, and hands the browser whatever came back. TypeScript catches that one and
-reports that a value of type `void` is not a listener. Drop the parentheses,
-pass the plain name, and the error goes away.
+once, and hands the browser whatever came back. TypeScript catches that one
+twice: the call has no argument for `event`, and what comes back has the type
+`void`, which is not a listener. Drop the parentheses, pass the plain name, and
+both errors go away.
 :::
 
 ## What is inside the event {#sec-events-object}
@@ -182,109 +183,220 @@ use every week belong in your head.
 
 ## Exercise: a page that reacts {#sec-events-exercise}
 
-::: {.callout-note}
-## When a step does not make sense
+::: {.content-visible when-format="html"}
+This is the page you are going to build. Click the button, move the mouse over
+the line below it, and click that line a few times. Then press some keys.
 
-The exercises grow with every chapter, and sooner or later a step description
-will not make sense to you. Get as far as you can on your own first. In
-school, ask your teacher. At home, ask an AI: paste your code and the step
-you do not understand, and say what you tried. You can also ask the coding
-buddy you set up in Part 1, which knows this course. Asking well is not
-cheating. Describing a problem so precisely that
-an AI can help is a skill every developer needs today, and every stuck step
-is a chance to practice it.
+{{< demo events title="The finished page that reacts, running" height="11.5rem" >}}
 :::
 
-Build a page with a button that counts clicks, a box that reacts to the
-mouse, and a line that shows the last key you pressed. Work through the 
-steps in order and check the result of each one in the browser before you 
-go on.
+::: {.content-visible when-format="pdf"}
+This is the page you are going to build. The online book has a running version
+you can click.
+:::
 
-1. Create a new app from our template and open the
-   folder in VS Code.
+![The finished page. Blue parts are in the HTML you copy, orange parts are built by your code.](images/events-map.png){fig-alt="The finished page with badges. A is the button that reads Clicks: 3, B a green box with the text Hover me, click me, C the line You pressed: a. 1 marks counting on the button, 2 painting the box, 3 starting over with the colors, 4 swapping the text in the box, 5 showing the key."}
 
-2. In `index.html`, replace the `<h1>` line with this markup. Leave the
-   `<script>` tag underneath exactly as it is.
+**Letters mark the elements in this HTML.** Create a new app from our template. In
+`index.html`, replace the `<h1>` line with these four lines and leave the
+`<script>` tag underneath as it is:
 
-   ```html
-   <h1>A page that reacts</h1>
-   <button id="counterButton" type="button">Clicks: 0</button>
-   <div id="colorBox">Hover me, click me</div>
-   <p id="keyEcho">Press any key</p>
-   ```
+```html
+<h1>A page that reacts</h1>
+<button id="counterButton" type="button">Clicks: 0</button>
+<div id="colorBox">Hover me, click me</div>
+<p id="keyEcho">Press any key</p>
+```
 
-   Run `npm start`. The page shows a button, a line of text, and a second line
-   of text.
+**Numbers are your job.** Each orange number in the picture is one round, and the
+page works after every round.
 
-3. Delete the contents of `src/index.ts` and get the three elements:
+**Get connected.** Delete everything in `src/index.ts`, because the heading it
+looks for is gone. Then get the button [A]{.mark-given}, the box
+[B]{.mark-given}, and the paragraph [C]{.mark-given}:
 
-   ```ts
-   const counterButton = document.getElementById('counterButton') as HTMLButtonElement;
-   const colorBox = document.getElementById('colorBox') as HTMLDivElement;
-   const keyEcho = document.getElementById('keyEcho') as HTMLParagraphElement;
-   ```
+```ts
+const counterButton = document.getElementById('counterButton') as HTMLButtonElement;
+const colorBox = document.getElementById('colorBox') as HTMLDivElement;
+const keyEcho = document.getElementById('keyEcho') as HTMLParagraphElement;
+```
 
-   VS Code marks all three as unused. That warning disappears in the next
-   steps.
+Run `npm start`. You are ready when the page shows a button with two lines of
+text below it and the console shows no error from `index.ts`. VS Code marks the
+three variables as unused until a round uses them.
 
-4. Give `counterButton` a click listener that counts up and writes the count
-   into the button's own text, in the form `Clicks: 3`. Keep the counter
-   variable outside the listener. This is the counting button from the previous
-   chapter again, this time without the `onclick` attribute in the HTML.
-   Clicking now raises the number in the button by one.
+### [1]{.mark-todo} Count the clicks {#sec-events-round-count .unnumbered}
 
-5. Under the three `const` lines, declare an array named `colors` with at
-   least four CSS color names, and a `let` variable named `colorIndex` that
-   starts at `0`. Then add a click listener to `colorBox` that paints the box
-   with the color at `colorIndex` and adds one to `colorIndex`. Write the
-   painting as two lines, because TypeScript cannot prove that `colorIndex`
-   stays inside the array and refuses the direct assignment:
+![](images/events-round1.png){fig-alt="Before: the button reads Clicks: 2 and the mouse is on it. After: the button reads Clicks: 3."}
 
-   ```ts
-   const nextColor = colors[colorIndex];
-   if (nextColor) {
-     colorBox.style.backgroundColor = nextColor;
-   }
-   ```
+Every click on the button raises the number in its text by one. This is the
+button from the previous chapter, this time without `onclick` in the HTML.
 
-   The first click paints the whole stripe across the page, since a `div`
-   without a stylesheet takes the full width of the window. The fourth click
-   is the last one that changes anything: after that, `colorIndex` points past
-   the end of the array, `nextColor` is `undefined`, and the `if` skips the
-   assignment. The chapter on types for elements comes back to values that
-   might be missing.
+**Code you need.** A click listener on `counterButton`, `textContent`, and a
+`let` variable for the count, declared outside the listener.
 
-6. Make the colors wrap around. When `colorIndex` reaches the length of the
-   array, set it back to `0`. An `if` does it, and so does the `%` operator
-   from last year. Clicking now walks through your colors and starts over
-   after the last one.
+**Try it.** Click the button three times. It reads `Clicks: 3`.
 
-7. Give `colorBox` two more listeners, so that its text reads `Ready` while the
-   pointer is on the box and `Hover me, click me` again once the pointer has
-   left. Your research task has the two event names. Moving the mouse across
-   the box now swaps the text back and forth, and the background color stays
-   whatever your clicks made it.
+::: {.hint title="Round 1: I don't know where to start"}
+@sec-events-counter has a button that counts. Your button does the same, only
+under a different name.
+:::
 
-8. Add a listener to `document` that writes the key the user just pressed into
-   `keyEcho`, in the form `You pressed: a`. The paragraph must update while the
-   key is still down, not when it comes back up, and your research task says
-   which of the two events that is. Press `a` and the paragraph reads
-   `You pressed: a`. Every key fires the event, the modifier keys included, so
-   try a few and watch what comes out.
+::: {.hint title="Round 1: The button never gets past Clicks: 1"}
+Your count variable is inside the listener, so every click creates it again and
+starts at 0. Move the `let` line above the listener.
+:::
 
-9. Add one `if` to that listener: when the user presses the Enter key, write
-   `Press any key` into the paragraph instead. Your research task says what
-   `event.key` holds for that key. After Enter, the paragraph looks like it did
-   when the page loaded.
+### [2]{.mark-todo} Paint the box {#sec-events-round-paint .unnumbered}
 
-10. Run `npm run check` and fix what Biome reports.
+![](images/events-round2.png){fig-alt="Before: the text Hover me, click me without a background, the mouse on the same line. After: a red stripe across the whole page behind the text."}
+
+The first click on the box paints it in the first color of a list, the next
+click paints it in the second color, and so on. The color fills a whole stripe, because a
+`div` without a stylesheet is as wide as the window.
+
+**Code you need.** Two variables outside the listener: an array named `colors`
+with at least four CSS color names such as `'tomato'` or `'skyblue'`, and a
+`let` variable named `colorIndex` that starts at `0`. Then a click listener on
+`colorBox` that paints the box and after that adds one to `colorIndex`. This is
+how it paints:
+
+```ts
+const nextColor = colors[colorIndex];
+if (nextColor) {
+  colorBox.style.backgroundColor = nextColor;
+}
+```
+
+New: the `if` around the line that sets the color. If you read past the last color
+in the array, you get `undefined`. TypeScript knows that this can happen and
+refuses the line without the `if`. @sec-types-for-elements-union explains more
+about values that might be missing.
+
+**Try it.** Click the box once for every color in your array, and it changes
+every time. Click it again, and nothing happens: with four colors, `colorIndex`
+is now 4, so `nextColor` is `undefined` and the `if` skips the line that sets the
+color.
+
+::: {.hint title="Round 2: The box has a color before I click it"}
+The painting code is outside the listener, so it runs once when the page loads.
+Move it between the braces of the click listener.
+:::
+
+::: {.hint title="Round 2: The first click works, then the color never changes"}
+Check two places. `let colorIndex = 0;` has to be outside the listener, or it
+starts at 0 again with every click. And the line that adds one to `colorIndex`
+has to be inside the listener, below the `if` block.
+:::
+
+### [3]{.mark-todo} Start over {#sec-events-round-start-over .unnumbered}
+
+![](images/events-round3.png){fig-alt="Before: the box has the last color, sky blue, and the mouse is on it. After: the box has the first color, tomato red, again."}
+
+After the last color, the next click brings back the first one. When
+`colorIndex` reaches the length of the array, it goes back to `0`:
+
+![](images/events-colors.png){fig-alt="The colors array as four boxes: tomato at index 0, gold at 1, palegreen at 2, skyblue at 3. Index 4 is an empty box with the value undefined. An arrow leads from the last color back to index 0."}
+
+**Code you need.** `colors.length`, and an `if` in the click listener of the box,
+below the line that adds one. The `%` operator from last year works too. Keep
+the `if (nextColor)` from round 2, because TypeScript still asks for it.
+
+**Try it.** Click the box once for every color in your array, and then once
+more. The box has the first color again.
+
+::: {.hint title="Round 3: Show me a similar example"}
+This code counts the days of a week from 0 to 6 and then starts again:
+
+```ts
+let day = 0;
+
+function nextDay(): void {
+  day += 1;
+  if (day === 7) {
+    day = 0;
+  }
+}
+```
+:::
+
+::: {.hint title="Round 3: One click does nothing, or one color never shows up"}
+The last color sits at `colors.length - 1`, and `colors.length` is the first
+position without a color. Add one to `colorIndex` first. Then compare it with
+`colors.length` and set it to 0 when the two are equal.
+:::
+
+### [4]{.mark-todo} Swap the text {#sec-events-round-swap .unnumbered}
+
+![](images/events-round4.png){fig-alt="Before: the mouse is above the red box, which reads Hover me, click me. After: the mouse is on the box, which reads Ready and is still red."}
+
+While the mouse pointer is on the box, the text in the box is `Ready`. When the
+pointer leaves, the text is `Hover me, click me` again.
+
+**Code you need.** Two more listeners on `colorBox`, one for each of the two
+events from research question 1, and `textContent`.
+
+**Try it.** Click the box to give it a color. Move the mouse off the box and
+back onto it. The text changes both times and the color stays.
 
 ::: {.callout-tip}
 ## Stuck on an event name?
 
-Type the event as a string into `addEventListener` and let VS Code help. The
-editor knows the list and offers it while you type, which is faster than a
-search and works in the exam too.
+Type the event as a string into `addEventListener`, and VS Code offers you the
+list of names. That works in the exam too. Take the name from the list, because
+a typo in an event name gives you no error. The listener just never runs.
+:::
+
+::: {.hint title="Round 4: The text changes to Ready and stays that way"}
+The second listener, for the moment when the pointer leaves the box, is missing,
+or its event name has a typo. Put this second listener below the first one,
+outside its braces. The second listener writes the old text into the box again.
+:::
+
+### [5]{.mark-todo} Show the key {#sec-events-round-key .unnumbered}
+
+![](images/events-round5.png){fig-alt="Before: the last line reads Press any key. After pressing a, it reads You pressed: a."}
+
+The paragraph [C]{.mark-given} shows the last key the user pressed, for example
+`You pressed: a`. The text changes as soon as the key goes down, before the user
+releases it. The Enter key is special: when the user presses it, the paragraph
+shows `Press any key` again.
+
+**Code you need.** A listener on `document`, with the right one of the two events
+from research question 2 and an `event` parameter. The key is in `event.key`. An `if` handles
+the Enter key, and research question 3 says what `event.key` holds then.
+
+**Try it.** First click an empty spot next to the button. If you clicked
+the button last, pressing the Enter key clicks the button again and your counter
+goes up. Now
+press `a`, and the paragraph reads `You pressed: a`. Try a few more keys, Shift
+and Ctrl included. Then press Enter, and the paragraph reads `Press any key`.
+
+::: {.hint title="Round 5: Enter shows You pressed: Enter"}
+Your `if` may work, and the next line writes over its text right away. Put the
+`You pressed:` line into an `else`, so that only one of the two runs. If the
+paragraph still shows the wrong text, compare the spelling in your `if` with
+your answer to research question 3, capital letters included.
+:::
+
+::: {.hint title="Round 5: The paragraph says [object KeyboardEvent]"}
+You wrote the whole event into the text. Write only its `key` property.
+:::
+
+**Finish.** Run `npm run check` and fix what Biome reports. When it only wants
+different spaces and line breaks, `npm run format` does that for you.
+
+### Make it yours {#sec-events-yours .unnumbered}
+
+Your page works. Change one thing about it, with an idea from here or your own:
+
+* A key of your choice sets the counter back to `Clicks: 0`.
+* The text in the box gets bigger with every click. `style.fontSize` wants a
+  string with a unit, such as `'20px'`.
+* The box asks a question about your favorite game or band and shows the answer
+  while the mouse is on it.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-events-quiz}

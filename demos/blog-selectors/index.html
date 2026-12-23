@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base target="_blank">
+    <style>a[href^="/"] { pointer-events: none; }</style>
+    <title>Class blog</title>
+  <style>body{max-width:40rem;margin:2rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.5}article{border-top:1px solid #ddd;margin-top:1.5rem;padding-top:.5rem}.tags{padding:0;list-style:none}.tags li{background-color:#eee;border-radius:.5rem;margin-right:.25rem;padding:.1rem .5rem;display:inline-block}.meta{color:#555;font-size:.9rem}#controls p{font-weight:700}article h2{color:#1d3557}.highlight{background-color:#fff3b0}.post p:first-child{font-size:1.15rem}.tags li:nth-child(odd){background-color:#d8e2dc}a[href^="https://"]{color:#b5179e}.tags li:hover{background-color:#ffb703}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <header>
+      <h1>Class blog</h1>
+      <p>Three short posts from our web development lessons.</p>
+    </header>
+
+    <section id="controls">
+      <button id="countButton" type="button">Count highlights</button>
+      <button id="toggleButton" type="button">Toggle highlights</button>
+      <button id="shoutButton" type="button">Shout</button>
+      <button id="tagsButton" type="button">List tags</button>
+      <p id="status">Nothing counted yet.</p>
+    </section>
+
+    <article>
+      <h2>Our first web page</h2>
+      <div class="post">
+        <p>We wrote our first page today. It had one heading and one button.</p>
+        <p class="highlight">The browser reloads the page by itself every time a file is saved.</p>
+        <p>Half the class forgot a closing tag at least once.</p>
+      </div>
+      <ul class="tags">
+        <li>html</li>
+        <li>vite</li>
+        <li>starter</li>
+      </ul>
+      <p class="meta">
+        Posted by Lena. Sources: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML">the HTML pages on MDN</a> and
+        <a href="/notes/lesson-1.html">our lesson notes</a>.
+      </p>
+    </article>
+
+    <article>
+      <h2>Colors are harder than they look</h2>
+      <div class="post">
+        <p>We spent a whole lesson picking colors for the school page.</p>
+        <p>Everybody wanted a different green.</p>
+        <p class="highlight">In the end we wrote the six colors into the stylesheet and stopped arguing.</p>
+      </div>
+      <ul class="tags">
+        <li>css</li>
+        <li>colors</li>
+        <li>teamwork</li>
+      </ul>
+      <p class="meta">
+        Posted by Jonas. Sources: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value">the color page on MDN</a> and
+        <a href="/notes/lesson-2.html">our lesson notes</a>.
+      </p>
+    </article>
+
+    <article>
+      <h2>What we broke this week</h2>
+      <div class="post">
+        <p class="highlight">A missing quote in an attribute swallowed half the page.</p>
+        <p>The browser showed less of the page and said nothing about it.</p>
+        <p>We found it by reading the elements panel in the developer tools.</p>
+      </div>
+      <ul class="tags">
+        <li>debugging</li>
+        <li>devtools</li>
+        <li>html</li>
+      </ul>
+      <p class="meta">
+        Posted by Amina. Sources: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development">the learning area on MDN</a> and
+        <a href="/notes/lesson-3.html">our lesson notes</a>.
+      </p>
+    </article>
+
+    <footer>
+      <p>Written by class 2B. <a href="/imprint.html">Imprint</a></p>
+    </footer>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var e=`p.highlight`,t=`article p`,n=`article h2`,r=`.tags li`,i=document.querySelector(`#countButton`),a=document.querySelector(`#toggleButton`),o=document.querySelector(`#shoutButton`),s=document.querySelector(`#tagsButton`),c=document.querySelector(`#status`);if(!i||!a||!o||!s||!c)throw Error(`An element is missing`);i.addEventListener(`click`,()=>{c.textContent=`${document.querySelectorAll(e).length} highlighted paragraphs`}),a.addEventListener(`click`,()=>{for(let e of document.querySelectorAll(t))e.classList.toggle(`highlight`)}),o.addEventListener(`click`,()=>{for(let e of document.querySelectorAll(n))e.textContent=e.textContent.toUpperCase()}),s.addEventListener(`click`,()=>{c.textContent=Array.from(document.querySelectorAll(r)).map(e=>e.textContent).join(`, `)});</script></body>
+</html>

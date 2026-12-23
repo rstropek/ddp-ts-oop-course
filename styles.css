@@ -12,3 +12,20 @@ figure img {
   display: block;
   margin: 0.5rem auto;
 }
+
+/* Phones: inline code wraps instead of running out of the page, and the link
+   icon behind a heading, which only shows on hover, takes no space. */
+main :not(pre) > code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+  .anchorjs-link {
+    display: none;
+  }
+
+  main table code {
+    font-size: 0.7rem;
+  }
+}

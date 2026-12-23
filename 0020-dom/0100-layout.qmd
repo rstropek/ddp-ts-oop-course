@@ -181,91 +181,265 @@ that one has to work in the exam without looking it up.
 
 ## Exercise: a chessboard {#sec-layout-chessboard}
 
+::: {.content-visible when-format="html"}
+This is the page you are going to build. Click a few squares, then the one with
+the yellow ring.
+
+{{< demo chessboard title="The finished chessboard, running" height="37rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the page you are going to build. The online book has a running version
+you can click.
+:::
+
+![The finished chessboard. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/chessboard-map.png){fig-alt="The finished chessboard with badges. A is the board, B a light cell, C a dark cell. 1 marks the two colors, 2 the eight columns, 3 the square cells and the frame, 4 a square with a yellow ring, 5 the same square, labeled Clear it again."}
+
+**Letters are already there.** The `index.html` you copy brings the board
+[A]{.mark-given} `#board` with 64 empty `<div>`s. Each has two
+classes: `cell`, and either `light` [B]{.mark-given} or `dark` [C]{.mark-given},
+in the order of a real chessboard.
+
+**Numbers are your job.** Each orange number in the picture is one round.
+
 {{< exercise chessboard >}}
 
-The `index.html` you copied holds a `<div id="board">` with 64 `<div>`s inside
-it. Every one of them has the class `cell`, plus a second class, `light` or
-`dark`, that already alternates the way a real board does.
+**Get connected.** Replace everything in `src/index.ts` with
+`import './styles.css';` and run `npm start`. You are ready when you see a
+heading and no error from `index.ts` in the console. The cells are
+invisible, because they are empty and have no height yet.
 
-1. Replace everything in `src/index.ts` with `import './styles.css';` and run
-   `npm start`. You see the heading and nothing else, because the cells are
-   empty and have no height yet.
-2. In `src/styles.css`, give `.cell` a height of `3rem`, give `.cell.light`
-   the background color `#f0d9b5`, and give `.cell.dark` the background color
-   `#b58863`. The page fills with 64 wide stripes in alternating colors.
-3. Turn `#board` into a grid with eight equal columns. The stripes become an
-   8 by 8 board that spans the whole window.
-4. Give `#board` a width of `30rem` and center it in the window with
-   `margin: 0 auto`. The board shrinks and moves to the middle of the page.
-5. The cells are wide rectangles now: each column is an eighth of `30rem`,
-   but the height is still stuck at `3rem`. Replace that height with
-   `aspect-ratio: 1`, and every cell becomes exactly as tall as it is wide,
-   whatever width you give the board.
-6. Draw a frame around the board: a 4 pixel solid border on `#board`, in a
-   dark brown such as `#4a3728`.
-7. Now TypeScript. In `src/index.ts`, below the import, select every cell with
-   `document.querySelectorAll<HTMLDivElement>('#board .cell')` and loop over
-   the result with `for...of`. Give each cell a listener for the `click`
-   event.
-8. Inside the listener, remove the class `selected` from every cell first,
-   then add it to the cell that was clicked. `src/styles.css` already carries
-   a `.cell.selected` rule, so the clicked square gets a yellow ring. Click
-   around the board: exactly one square is ever selected.
-9. Clicking the selected square a second time should clear the selection.
-   `classList.contains` tells you whether the cell was already selected,
-   before your loop wipes the board.
+### [1]{.mark-todo} Color the cells {#sec-layout-chessboard-colors .unnumbered}
+
+![](images/chessboard-round1.png){fig-alt="Before: only the heading Chessboard. After: light and dark stripes across the whole window."}
+
+Every cell is `3rem` high. Light cells are `#f0d9b5`, dark ones `#b58863`. The
+page fills with 64 wide stripes.
+
+**Code you need.** Three rules in `src/styles.css`, for `.cell`, `.cell.light`,
+and `.cell.dark`, with `height` and `background-color`.
+
+**Try it.** Stripes 8 and 9 are both dark, because 9 starts the second row of
+the board.
+
+### [2]{.mark-todo} Make a board {#sec-layout-chessboard-columns .unnumbered}
+
+![](images/chessboard-round2.png){fig-alt="Before: stripes across the whole window. After: eight rows of eight wide rectangles in alternating colors, as wide as the window."}
+
+The stripes become an 8 by 8 board as wide as the window.
+
+**Code you need.** A rule for `#board` with `display: grid` and
+`grid-template-columns`, as in @sec-layout-experiment, but without `gap`.
+
+**Try it.** Make the window wider. The cells do not get higher.
+
+### [3]{.mark-todo} Make it square {#sec-layout-chessboard-squares .unnumbered}
+
+![](images/chessboard-round3.png){fig-alt="Before: a board of wide rectangles that fills the window. After: a smaller board in the middle of the window, with square cells and a dark brown frame."}
+
+The board is `30rem` wide, centered in the window, and has square cells. Its
+solid frame is 4 pixels thick, in a dark brown such as `#4a3728`.
+
+**Code you need.** On `.cell`, `aspect-ratio: 1` replaces the `height`. Set
+`width` and `border` on `#board`. Write the `border` like the `outline` in the
+given rule `.cell.selected`. New: `margin: 0 auto` on `#board` shares the free space
+equally between left and right.
+
+**Try it.** Change the width to `20rem` and back. The cells stay square.
+
+::: {.hint title="Round 3: There are gaps between the columns"}
+`height: 3rem` is still in your `.cell` rule. Together with `aspect-ratio: 1` it
+makes every cell `3rem` wide too, but a column of this board is wider than that.
+Delete the `height`, and the cells fill their columns.
+:::
+
+### [4]{.mark-todo} Select a square {#sec-layout-chessboard-select .unnumbered}
+
+![](images/chessboard-round4.png){fig-alt="Before: a square in row 3 has a yellow ring, the mouse is on a square in row 6. After: only the square in row 6 has the ring."}
+
+A click first removes the yellow ring from every square and then gives it to the
+clicked one. The rule `.cell.selected` in your stylesheet draws it, so your code
+only moves the class `selected`.
+
+**Code you need.** In `src/index.ts`,
+`document.querySelectorAll<HTMLDivElement>` with the selector `#board .cell`,
+`for...of`, a click listener on every cell, and inside it a second loop with
+`classList.remove`, followed by `classList.add`.
+
+**Try it.** Click five different squares. Only the last one has a ring.
+
+::: {.hint title="Round 4: The old rings stay"}
+You need a second loop, inside the click listener. It removes `selected` from
+every cell. Below this loop, but still inside the listener, add the class to the
+clicked cell.
+:::
+
+### [5]{.mark-todo} Clear the selection {#sec-layout-chessboard-clear .unnumbered}
+
+![](images/chessboard-round5.png){fig-alt="Before: the mouse is on the square with the yellow ring. After: no square has a ring."}
+
+A click on the selected square removes its ring.
+
+**Code you need.** `classList.contains`, which tells you whether a cell is
+selected. Call it above the loop that removes the class from every cell, and store
+the result in a `const`. Below the loop, an `if` uses that result.
+
+**Try it.** Click one square three times: ring, no ring, ring. Click another
+one, and the ring moves.
+
+::: {.hint title="Round 5: The ring never goes away"}
+Look at the order. When your loop is done, no cell has the class `selected`
+anymore, so `contains` always returns `false` after the loop. Call `contains` first
+and store the result in a `const`. Then run the loop, and add the class only if the
+result was `false`.
+:::
+
+::: {.print-hints}
+:::
 
 ## Exercise: a weather dashboard {#sec-layout-weather}
 
+::: {.content-visible when-format="html"}
+This is the page you are going to build. Move the mouse over the cards, and
+click **Next condition** a few times.
+
+{{< demo weather-dashboard title="The finished weather dashboard, running" height="29rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the page you are going to build. The online book has a running version
+you can click.
+:::
+
+![The finished weather dashboard in one possible look. Your colors can be different. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/weather-dashboard-map.png){fig-alt="The finished weather dashboard with badges. Six cards in two rows, yellow for sunny, blue for rainy, gray for cloudy, pale blue for snowy. A is the box around all cards, B the card of Vienna, C the word Sunny in it, D the button Next condition. 1 marks the row that wraps, 2 the card look, 3 the weather colors, 4 a card that lifts under the mouse, 5 the button as the bonus."}
+
+**Letters are already there.** The `index.html` you copy brings the box
+[A]{.mark-given} `#cards` with six city cards like [B]{.mark-given}. Each has the
+class `card` and one condition class: `sunny`, `rainy`, `cloudy`, or `snowy`.
+Inside are an `<h2>`, a `<p class="temperature">`, and a `<p class="condition">`
+[C]{.mark-given}. The button is [D]{.mark-given} `#nextConditionButton`.
+
+**Numbers are your job.** Each orange number in the picture is one round. Only the
+bonus needs TypeScript.
+
 {{< exercise weather-dashboard >}}
 
-The `index.html` you copied holds a `<div id="cards">` with six city cards.
-Each card is a `<div>` with the class `card` and one condition class:
-`sunny`, `rainy`, `cloudy`, or `snowy`. Inside a card sit an `<h2>` with the
-city name, a `<p class="temperature">`, and a `<p class="condition">`.
+**Get connected.** Replace everything in `src/index.ts` with
+`import './styles.css';` and run `npm start`. You are ready when the six cities
+stand under each other below a dark button and the console shows no error from
+`index.ts`.
 
-1. Replace everything in `src/index.ts` with `import './styles.css';` and run
-   `npm start`. The six cards stand under each other, one per line, with no
-   card look yet.
-2. Make `#cards` a flex row with a gap of `1rem`, and let the row wrap so the
-   cards drop to a second line when the window gets narrow. Try it: drag the
-   window edge and watch a card move down.
-3. Give `.card` a width of about `11rem`, `1rem` of padding, rounded corners
-   with `border-radius`, and a soft `box-shadow`.
-4. Center the content of a card horizontally and vertically. Make the card
-   itself a flex container with `flex-direction: column`, then use the two
-   properties from the research task.
-5. Write one rule per condition class that sets a `background-color` and a
-   text `color` you can read on it. Pick colors that fit the weather: warm for
-   `.sunny`, blue for `.rainy`, gray for `.cloudy`, pale blue for `.snowy`.
-   All six cards change with four rules, because two cities share a condition.
-6. Lift a card when the mouse is over it. Write a `.card:hover` rule that
-   moves the card up by 4 pixels with the `transform` property from the
-   research task, and add `transition: transform 0.15s;` to `.card` so the
-   move is animated instead of instant.
+### [1]{.mark-todo} Make a row {#sec-layout-weather-row .unnumbered}
 
-### Optional: cycle the conditions {#sec-layout-weather-cycle}
+![](images/weather-dashboard-round1.png){fig-alt="Before: the cities stand under each other. After: Vienna, Linz, Salzburg, and Innsbruck are in one row, Graz and Bregenz in a second one."}
 
-The page carries a button with the id `nextConditionButton`. Make it move
-every card one step through the four conditions: sunny to rainy, rainy to
-cloudy, cloudy to snowy, and snowy back to sunny.
+The cards stand next to each other, `1rem` apart. A card without room moves down
+to the next line, so in a wide window you see only one row.
 
-1. In `src/index.ts`, write an array with the four conditions in that order.
-   Each entry needs two pieces, the class name and the text for the card, for
-   example `{ className: 'sunny', label: 'Sunny' }`.
-2. Select the button with `document.querySelector<HTMLButtonElement>` and
-   throw an error when it is not there. Add a `click` listener to it.
-3. In the listener, select every card with
-   `document.querySelectorAll<HTMLDivElement>('.card')` and loop over them.
-4. For one card, find out which of the four class names it carries right now
-   with `classList.contains`. Add 1 to that position, use `%` so the last
-   condition wraps around to the first, remove all four class names from the
-   card, and add the new one.
-5. Set the text as well. `card.querySelector<HTMLParagraphElement>('.condition')`
-   finds the condition paragraph inside that one card, and its `textContent`
-   gets the new label.
+**Code you need.** In `src/styles.css`, a rule for `#cards` with
+`display: flex`, `gap`, and `flex-wrap`.
 
-Every click now moves all six cards one step, colors and text together.
+**Try it.** Make the window very narrow and watch the cards move down.
+
+### [2]{.mark-todo} Make them cards {#sec-layout-weather-look .unnumbered}
+
+![](images/weather-dashboard-round2.png){fig-alt="Before: plain text in rows. After: six cards of the same width with round corners, a soft shadow, and centered text."}
+
+Every card is about `11rem` wide, with `1rem` of space inside, rounded corners,
+and a soft shadow. Its content is centered horizontally and vertically.
+
+**Code you need.** A rule for `.card` with `width`, `padding`, `border-radius`,
+and `box-shadow`, whose values you find on MDN. For the centering, the card
+becomes a flex container itself, with `display: flex`, `flex-direction: column`,
+and the two properties from research question 1. You need both: in a column they
+swap directions.
+
+**Try it.** Give `.card` a `height` of `20rem`. The text stays in the middle.
+Then delete that line again.
+
+::: {.hint title="Round 2: The text is centered in one direction only"}
+Each of the two properties works in one direction, so you need both, in the
+`.card` rule. With `flex-direction: column`, the properties swap directions: the
+property that centers the content of a row horizontally now centers the text in
+the card vertically. If the text stays at the top, this property is missing or has
+a typo.
+:::
+
+### [3]{.mark-todo} Add the weather colors {#sec-layout-weather-colors .unnumbered}
+
+![](images/weather-dashboard-round3.png){fig-alt="Before: six cards without a color. After: sunny cards are yellow, rainy ones blue, the cloudy one gray, the snowy one pale blue."}
+
+Sunny cards get a warm color, rainy ones blue, cloudy ones gray, and snowy ones
+pale blue. You pick the exact colors, and the text must be easy to read on them.
+
+**Code you need.** One rule per condition class, each with `background-color`
+for the card and `color` for its text.
+
+**Try it.** Four rules color six cards: Vienna and Graz look the same, and so do
+Linz and Bregenz.
+
+### [4]{.mark-todo} Lift a card {#sec-layout-weather-lift .unnumbered}
+
+The card under the mouse lifts a little and comes back down when the mouse
+leaves, both in a smooth movement.
+
+**Code you need.** A `.card:hover` rule with the line from research question 4.
+Add `transition: transform 0.15s;` to the `.card` rule. In the hover rule, it
+would only make the way up smooth.
+
+**Try it.** Move the mouse slowly across a row. The cards lift one by one.
+
+### [5]{.mark-todo} Bonus: next weather {#sec-layout-weather-cycle .unnumbered}
+
+![](images/weather-dashboard-round5.png){fig-alt="Before: Vienna is sunny, Linz rainy, Salzburg cloudy, Innsbruck snowy, the mouse on Next condition. After: Vienna is rainy, Linz cloudy, Salzburg snowy, Innsbruck sunny, in the matching colors."}
+
+This round is optional. Each click on [D]{.mark-given} changes the weather on
+every card: sunny becomes rainy, rainy becomes cloudy, cloudy becomes snowy, and
+snowy becomes sunny again. The color of the card and the word [C]{.mark-given}
+change together.
+
+**Code you need.** In `src/index.ts`:
+
+* An array with the four conditions in this order. Each entry holds the class
+  name and the word, such as `{ className: 'sunny', label: 'Sunny' }`.
+* `querySelector<HTMLButtonElement>` with an error when the button is missing,
+  and a click listener.
+* Inside it, `querySelectorAll<HTMLDivElement>` with `.card` and `for...of`.
+* For each card, loop over the array and use `classList.contains` to find the
+  position of the condition that the card has now. After this loop, `remove` and
+  `add` change the class. The next condition is one position further, and `%` leads
+  from the last position back to the first.
+* `card.querySelector<HTMLParagraphElement>('.condition')`, which searches only
+  inside this one card, and `textContent`.
+
+An array entry you read by its position can be `undefined`, and the paragraph can
+be `null`. TypeScript reports both. Put each into a `const` and use it only inside
+an `if`, as with `nextColor` in @sec-events-exercise.
+
+**Try it.** Click once: Vienna is `Rainy`, Innsbruck is `Sunny`. After three more
+clicks, every card looks as it did at the start.
+
+::: {.hint title="Bonus: How do I find the next condition?"}
+Go through the array with a counting `for` loop and remember the position of the
+class that the card has now. After the loop, add 1 to that position. Divide the
+result by the length of the array and use the remainder. Snowy is at position 3:
+3 + 1 is 4, and 4 divided by 4 has the remainder 0, the position of sunny.
+:::
+
+::: {.hint title="Bonus: After one click, every card is sunny"}
+You change the class while you are still searching. The loop then finds the new
+class in its next step and moves the card on, until it ends at sunny. Inside the
+loop, only store the position. After the loop, remove the old class and add the
+new one.
+:::
+
+### Make it yours {#sec-layout-weather-yours .unnumbered}
+
+Change one thing on one of your two pages. Give the chessboard the colors of your
+favorite team, or show games or players on the cards.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-layout-quiz}
 

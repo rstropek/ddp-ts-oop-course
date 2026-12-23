@@ -124,8 +124,8 @@ what kind of element it is. Copy it for now, the chapter on types for elements
 explains it.
 :::
 
-The starter's original line used `innerText` instead of `textContent`. The two
-are cousins: `innerText` asks what a reader sees on screen, `textContent`
+In other people's code you will also meet `innerText`, a cousin of
+`textContent`. `innerText` asks what a reader sees on screen, `textContent`
 gives you the text as it stands in the tree. This course writes `textContent`
 everywhere, and you can leave the cousin alone.
 
@@ -163,79 +163,164 @@ chapters short.
 
 ## Exercise: hello again {#sec-elements-are-objects-exercise}
 
-Build a small page that greets you, prints today's date, and counts clicks.
+::: {.content-visible when-format="html"}
+This is the page you are going to build. Click the button a few times.
 
-1. Create a new app from the
-   [vite-ts-starter](https://github.com/Teaching-HTL-Leonding/vite-ts-starter)
-   template and run `npm install`. Start it with `npm start`. The page shows
-   `Hello World!`.
+{{< demo hello-again title="The finished hello again page, running" height="13rem" >}}
+:::
 
-2. Open `index.html` and add three lines below the `<h1>`:
+::: {.content-visible when-format="pdf"}
+This is the page you are going to build. The online book has a running version
+you can click.
+:::
 
-   ```html
-   <h2 id="myName">Your name</h2>
-   <p id="today">Today</p>
-   <button id="clickMe" type="button" onclick="count()">Click me</button>
-   ```
+![The finished page. Blue parts are in the HTML you copy, orange parts are built by your code.](images/hello-again-map.png){fig-alt="The finished page with badges. Below the heading Hello World, A is a second heading that reads Lena, B a paragraph that reads Today is 15.9.2026., C a button that reads Clicks: 3. 1 marks greeting by name on A, 2 showing the date in B, 3 counting the clicks on C."}
 
-   Reload the page. You see the placeholder texts and a button. Clicking it
-   does nothing yet and the console reports that `count` is not defined.
+**Create a new app** from the
+[vite-ts-starter](https://github.com/Teaching-HTL-Leonding/vite-ts-starter)
+template, run `npm install`, and start it with `npm start`. The page shows
+`Hello World!`.
 
-3. Open `src/index.ts`, delete what the starter wrote there, and put your own
-   name into the second heading. Use the same shape as in the experiment:
-   fetch the element by its `id` into a `const`, then set its `textContent`.
-   The element with the `id` `myName` is an `HTMLHeadingElement`, so the `as`
-   part stays the same as well. After the reload the page greets you by name.
+**Letters mark the elements in this HTML.** In `index.html`, add three lines below the
+`<h1>`:
 
-4. Below that, write today's date into the paragraph. The browser knows the
-   date, and this expression gives it to you as a string in the local format:
+```html
+<h2 id="myName">Your name</h2>
+<p id="today">Today</p>
+<button id="clickMe" type="button" onclick="count()">Click me</button>
+```
 
-   ```ts
-   new Date().toLocaleDateString()
-   ```
+**Numbers are your job.** Every orange number in the picture is one round. You
+build them one after the other, and the page works after every round.
 
-   Fetch the paragraph with the `id` `today` (its type is
-   `HTMLParagraphElement`) and set its `textContent` to a sentence that
-   contains that date. Reload and check that the date is right.
+**Get connected.** Delete everything in `src/index.ts`. The page now shows
+`Hello World` without the `!`, two placeholder texts, and a button. Click the
+button. The page stays the same, and the console reports `count is not defined`.
+Round 3 fixes that error.
 
-5. Now the button. The `onclick` attribute you typed in step 2 needs a
-   function named `count` that belongs to the whole page, and a function in
-   `src/index.ts` is not that. The `<script type="module">` tag at the bottom
-   of `index.html` loads your TypeScript as a **module**, and everything
-   declared in a module stays inside that module. So the counter goes into a
-   plain `<script>` tag instead. Add this block right above the
-   `<script type="module">` line in `index.html`:
+::: {.callout-note}
+## When a round does not make sense
 
-   ```html
-   <script>
-   let clicks = 0;
+Get as far as you can on your own, then open the hints of that round. In the
+printed book they are at the end of the exercise.
 
-   function count() {
-     clicks = clicks + 1;
-     const button = document.getElementById('clickMe');
-     button.textContent = `Clicks: ${clicks}`;
-   }
-   </script>
-   ```
+Still stuck? In school, ask your teacher. At home, ask an AI, for example the
+coding buddy you set up in Part 1, which knows this course. Paste your code and
+the round you do not understand, and say what you tried. Asking well is not
+cheating. Describing a problem precisely is a skill every developer needs.
+:::
 
-   Click the button three times. It reads `Clicks: 3`.
+### [1]{.mark-todo} Greet by name {#sec-elements-are-objects-round-name .unnumbered}
+
+![](images/hello-again-round1.png){fig-alt="Before: the second heading reads Your name. After your code runs, it reads Lena. The paragraph Today and the button Click me are unchanged."}
+
+The second heading [A]{.mark-given} shows your own name. Leave `index.html` as it
+is: your code in `src/index.ts` replaces the text when the page loads.
+
+**Code you need.** The same two steps as in @sec-elements-are-objects-experiment:
+get the element by its `id` into a `const`, then set its `textContent`. This
+element is a heading too, so `as HTMLHeadingElement` stays the same.
+
+**Try it.** Save the file. The page greets you by name.
+
+::: {.hint title="Round 1: The heading still says Your name"}
+Open the console. If you see a red error with the word `null`, your program found
+no element with that `id`. Compare the `id` in your code with the one in
+`index.html`, letter by letter. The `N` in `myName` is a capital letter.
+:::
+
+### [2]{.mark-todo} Show the date {#sec-elements-are-objects-round-date .unnumbered}
+
+![](images/hello-again-round2.png){fig-alt="Before: the paragraph reads Today. After your code runs, it reads Today is 15.9.2026."}
+
+The paragraph [B]{.mark-given} shows a sentence with today's date, for example
+`Today is 15.9.2026.`
+
+**Code you need.** `getElementById` and `textContent` again, below your code from
+round 1. The type of a paragraph is `HTMLParagraphElement`. Build the sentence
+with a template string or `+`. New: this expression gives you the date as a
+string:
+
+```ts
+new Date().toLocaleDateString()
+```
+
+**Try it.** Check that the date is right. It has the local format of your
+browser, so yours may look different, for example `9/15/2026`.
+
+::: {.hint title="Round 2: The page shows my code instead of the date"}
+The expression is inside normal quotes, so it is only text. In a template string,
+the quotes are backticks and the expression sits inside `${ }`:
+
+```ts
+const points = 12;
+console.log(`You have ${points + 1} points.`); // You have 13 points.
+```
+:::
+
+### [3]{.mark-todo} Count the clicks {#sec-elements-are-objects-round-count .unnumbered}
+
+![](images/hello-again-round3.png){fig-alt="Before: the button reads Clicks: 2 and the mouse is on it. After a click, it reads Clicks: 3."}
+
+The button [C]{.mark-given} counts your clicks: `Clicks: 1`, `Clicks: 2`, and so
+on.
+
+**Code you need.** New: the attribute `onclick="count()"` in your HTML calls a
+function named `count` on every click. That function must belong to the whole
+page, and a function in `src/index.ts` does not. The `<script>` tag with
+`type="module"` in `index.html` loads your TypeScript as a **module**, and
+everything declared in a module stays inside it.
+
+So the counter goes into a plain `<script>` tag. Add this block to `index.html`,
+right above the line with `type="module"`:
+
+```html
+<script>
+let clicks = 0;
+
+function count() {
+  clicks = clicks + 1;
+  const button = document.getElementById('clickMe');
+  button.textContent = `Clicks: ${clicks}`;
+}
+</script>
+```
+
+**Try it.** Click the button three times. It reads `Clicks: 3`.
+
+::: {.hint title="Round 3: The console still says count is not defined"}
+The block has to be in `index.html`, in a `<script>` tag of its own. The
+button cannot find a function that is in `src/index.ts` or in a tag with
+`type="module"`. Check the name too: `onclick` and the function both say `count`.
+:::
 
 ::: {.callout-warning}
 ## The script block is ugly on purpose
 
-That `<script>` block is JavaScript written straight into your HTML file,
-outside every tool you have. TypeScript never sees it, and VS Code may even
-underline `count` as unused, because the checker does not look inside HTML
-attributes. Keep it for one chapter anyway, because it gets your button
-working today. The next chapter builds the same button without any such
-block, from `src/index.ts` alone.
+The block is JavaScript written straight into your HTML file, outside every tool
+you have. TypeScript never sees it, and VS Code may even underline `count` as
+unused, because the checker does not look inside HTML attributes. Keep it for one
+chapter anyway, because it gets your button working today. The next chapter
+builds the same button from `src/index.ts` alone.
 :::
 
-Look at where the texts on your page come from. The `<h1>` shows what you
-typed into `index.html`. The second heading and the paragraph get their text
-from TypeScript while the page loads, and the button rewrites its own text on
-every click. Those last two do the same thing in the end, setting
+**Look back.** The `<h1>` shows what is written in `index.html`. TypeScript
+sets the text of the second heading and of the paragraph when the page loads. The
+text of the button changes on every click. In all three cases, the code sets
 `textContent` on an element object.
+
+### Make it yours {#sec-elements-are-objects-yours .unnumbered}
+
+Change one thing about your page, with an idea from here or your own:
+
+* Add the time to your sentence, with `new Date().toLocaleTimeString()`.
+* The button says something else, for example `You clicked 3 times`. Its text is
+  in the block you added in round 3.
+* Add a paragraph with its own `id`, and let your code write your favorite game
+  or band into it.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-elements-are-objects-quiz}
 
