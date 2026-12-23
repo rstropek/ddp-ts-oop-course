@@ -405,7 +405,7 @@ shape somewhere on the canvas.
    ```
 
 9. Write `src/index.ts`. Copy it from your own shape generator project in
-   `coursework/`, or build it again from steps 2 to 9 of
+   `coursework/`, or build it again with "Get connected" and rounds 1 to 5 of
    @sec-svg-dom-exercise. Then delete its local `randomBetween` and import that
    helper from `./random` instead. Run `npm start`. Expected result: the
    toolbar works as it did before, and **Surprise me** does nothing yet.

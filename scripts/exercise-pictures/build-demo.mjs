@@ -30,8 +30,9 @@ try {
   let html = read('index.html')
     .replace(/\s*<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g, (_, src) => { scripts.push(read(src).trim()); return ''; })
     .replace(/\s*<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (_, href) => { styles.push(read(href).trim()); return ''; });
-  // The frame in the book has no margin of its own.
-  styles.push('body{margin:1rem auto;padding:0 1rem}');
+  // The frame in the book has no margin of its own, and it is narrower than
+  // some drawings, above all on a phone.
+  styles.push('body{margin:1rem auto;padding:0 1rem}svg{max-width:100%;height:auto}');
   html = html
     .replace('</head>', () => `<style>${styles.join('\n')}</style></head>`)
     .replace('</body>', () => `<script type="module">${scripts.join('\n').replaceAll('</script', '<\\/script')}</script></body>`);

@@ -9,7 +9,7 @@
 % callouts and figures gets trimmed.
 %
 % This file is loaded through `include-in-header`, which lands in the preamble
-% AFTER pandoc's syntax-highlighting setup (fvextra) and after Quarto's own
+% AFTER pandoc's syntax-highlighting setup (fancyvrb) and after Quarto's own
 % tcolorbox definitions for code blocks and callouts — so `\fvset` and
 % `\tcbset` below can safely re-tune both.
 % ---------------------------------------------------------------------------
@@ -69,14 +69,16 @@
 % that value is left alone here and only the vertical padding shrinks.
 % \fvset controls the verbatim text inside a code block: one step smaller than
 % the body text, and without the extra leading the body text gets — code is
-% read line by line, so it does not need the same open spacing.
+% read line by line, so it does not need the same open spacing. A line that is
+% too long for the page wraps at a space, and a small arrow marks the rest.
+\usepackage{fvextra} % adds `breaklines` to the verbatim environments
 \AtBeginDocument{%
   \tcbset{%
     boxsep=0mm,
     top=1mm, bottom=1mm,
     before skip=1.2ex, after skip=1.2ex,
   }%
-  \fvset{fontsize=\small,baselinestretch=1}%
+  \fvset{fontsize=\small,baselinestretch=1,breaklines=true}%
 }
 
 % --- Figures ---------------------------------------------------------------

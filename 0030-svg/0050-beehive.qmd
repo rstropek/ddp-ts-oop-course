@@ -44,7 +44,7 @@ and a hexagon needs six corner points.
 Five yellow circles in a row, each one touching the next. `STEP` is the
 distance between two centers, and `col * STEP` turns the loop counter into a
 position. Now wrap a loop over rows around the loop over columns, and let the
-row decide `cy`:
+row decide `cy`. This replaces the old loop:
 
 ```ts
 for (let row = 0; row < 5; row++) {
@@ -199,118 +199,248 @@ internet and no AI next to you.
 
 ## Exercise: the beehive {#sec-beehive-exercise}
 
-A hive of 25 cells, and a bee that leaves a honey pot wherever you send it.
+::: {.content-visible when-format="html"}
+This is the game you are going to build. Try the buttons first, then the arrow keys.
+
+{{< demo beehive title="The finished beehive, running" height="37rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the game you are going to build. The online book has a running version
+you can click.
+:::
+
+![The finished beehive. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/beehive-map.png){fig-alt="The finished beehive with badges. A is the hive, a drawing of five rows with five hexagons each, B the bee, C the status line below it with the position of the bee and the number of pots, D the pad with four arrow buttons around a honey button. 1 marks one hexagon, 2 the 25 cells, 3 the bee in its cell, 4 an arrow button, labeled Click to move, 5 an orange cell, labeled Leave honey, 6 the pad, labeled Move with the arrow keys, 7 the orange cell, labeled Only one pot per cell."}
+
+**Letters are already there.** The `index.html` you copy brings the drawing
+[A]{.mark-given} `#hive` with the bee [B]{.mark-given} `#bee`, the status line
+[C]{.mark-given} `#status`, and the pad [D]{.mark-given} `#pad` with the buttons
+`#up`, `#down`, `#left`, `#right`, and `#drop`. The symbol `#hex` and the groups
+`#cells` and `#pots` inside [A]{.mark-given} are still empty.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
 {{< exercise beehive >}}
 
-1. Create a new app from our template inside `coursework/` (or `homework/`).
-   Read
-   `index.html`: an `<svg id="hive">` with an empty `<symbol id="hex">` inside
-   `<defs>`, two empty groups `#cells` and `#pots`, a `<text id="bee">`, a
-   status paragraph, and five buttons inside `#pad`.
-2. In `src/index.ts`, replace everything with `import './styles.css';`, the
-   namespace constant `const SVG_NS = 'http://www.w3.org/2000/svg';`, and the
-   layout constants:
+**Get connected.** Create the app inside `coursework/` or `homework/`. Replace
+everything in `src/index.ts` with this:
 
-   ```ts
-   const COLUMNS = 5;
-   const ROWS = 5;
-   const RADIUS = 30;
-   const STEP_X = Math.sqrt(3) * RADIUS;
-   const STEP_Y = 1.5 * RADIUS;
-   ```
+```ts
+import './styles.css';
 
-   `RADIUS` is the distance from a cell's center to one of its corners,
-   `STEP_X` the horizontal distance between two centers in one row, `STEP_Y` the
-   distance between two rows. The last two follow from the hexagon's shape; take
-   them as given. Run `npm start`. Expected result: pad and status line show
-   up, the hive area is empty, and half a bee sticks out of the top left
-   corner.
-3. Look up the elements with `querySelector<...>` and cover them with one `if`
-   that throws: `#hex` (`SVGSymbolElement`), `#cells` and `#pots`
-   (`SVGGElement`), `#bee` (`SVGTextElement`), `#status`
-   (`HTMLParagraphElement`), and the buttons `#up`, `#down`, `#left`, `#right`,
-   `#drop` (`HTMLButtonElement`). Write every helper below as
-   `const drawBee = () => { ... };` so the null check keeps holding inside it.
-4. Add the position helpers. The box around the cell in column `col` and row
-   `row` has its top left corner here:
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
-   ```ts
-   const rowOffset = (row: number) => {
-     if (row % 2 === 1) {
-       return STEP_X / 2;
-     }
+const COLUMNS = 5;
+const ROWS = 5;
+const RADIUS = 30;
+const STEP_X = Math.sqrt(3) * RADIUS;
+const STEP_Y = 1.5 * RADIUS;
+```
 
-     return 0;
-   };
+`RADIUS` is the distance from the center of a cell to each corner, `STEP_X` the
+distance between two centers in a row, and `STEP_Y` the distance between two rows.
+Take the last two as given.
 
-   const cellLeft = (col: number, row: number) => col * STEP_X + rowOffset(row);
-   const cellTop = (row: number) => row * STEP_Y;
-   ```
+Below, look up `#hex` (`SVGSymbolElement`), `#cells` and `#pots` (`SVGGElement`),
+`#bee` (`SVGTextElement`), `#status` (`HTMLParagraphElement`), and the five buttons
+(`HTMLButtonElement`). One `if` that throws an error covers all ten. Write every
+helper as an arrow function, `const drawBee = () => { ... };`. Then TypeScript
+remembers the `null` check inside the helper.
 
-   The center of that cell is `cellLeft(col, row) + STEP_X / 2` across and
-   `cellTop(row) + RADIUS` down. Cells are placed by the corner, the bee by the
-   center.
-5. Fill the symbol. Write a helper that creates one `<polygon>`, sets its
-   `points` attribute to the six corners of a hexagon, and appends it to `#hex`.
-   Put that hexagon's center at `STEP_X / 2` across and `RADIUS` down, never at
-   `(0, 0)`: a symbol draws nothing above or to the left of its own origin, so
-   negative corners vanish. Put the first corner straight above the center, at
-   an angle of -90 degrees, and go on in steps of 60 degrees: that pointed top
-   is what lets the rows interlock. Build the attribute in a loop that runs six
-   times, pushing strings such as `'25.98,0'` into an array and joining them
-   with a space. Expected result: the page still shows no hive, and your answer to
-   research question 2 says why.
-6. Place the cells. Write a helper that takes a group, a class name, a column,
-   and a row, creates a `<use>` element pointing at the hexagon symbol, sets its
-   `x` and `y` from `cellLeft` and `cellTop`, adds the class, and appends it to
-   the group. Call it from a nested loop over `ROWS` and `COLUMNS` with the
-   class `cell` and the group `#cells`. Expected result: 25 golden hexagons in
-   five offset rows with no gaps, and a cell that brightens under the mouse.
-7. Give the bee a home. Add `const beePosition = { col: 0, row: 0 };` and
-   `let potCount = 0;`. Write `drawBee`, which sets the `x` and `y` attributes
-   of the bee element to the center of `beePosition`'s cell, and `showStatus`,
-   which puts a line such as `Bee at column 0, row 0. 0 honey pots.` into the
-   status paragraph. Call both once after the cells are placed. Expected result:
-   the bee sits in the middle of the top left cell.
-8. Make it move. Write `moveBee(deltaCol, deltaRow)`: compute the new column and
-   row, `return` without changing anything when either one falls outside 0 to 4,
-   otherwise store them and call `drawBee` and `showStatus`. Wire the four arrow
-   buttons with one `click` listener each: up is `(0, -1)`, down `(0, 1)`, left
-   `(-1, 0)`, right `(1, 0)`. Expected result: the bee walks and stops at the
-   border. It zig-zags going up and down, which is right, because the cell above
-   cell `(2, 3)` does sit half a step to the left.
-9. Drop honey. Write `dropHoney`, which places a hexagon with the class `honey`
-   in the `#pots` group at the bee's cell, counts the pot, and refreshes the
-   status line. That is the helper from step 6 again with two other arguments.
-   Wire it to `#drop`. Expected result: the cell under the bee turns orange, the
-   counter grows, and the bee stays visible on top of the pot.
-10. Add the keyboard. Listen for `keydown` on `document`, `switch` on
-    `event.key`, call `moveBee` in one `case` per arrow key, and end the switch
-    with `default: return;`. Call `event.preventDefault()` after the switch.
-    Expected result: the arrow keys move the bee. Make the window short enough
-    to scroll, comment the `preventDefault` line out, and press an arrow key to
-    see what that line does for you.
-11. Bonus: refuse a second pot on a cell that already holds one. Keep the pots
-    in an array of `{ col: number; row: number }` objects and search it in
-    `dropHoney`. Second bonus: let the space bar drop honey too.
-12. Run `npm run check` and `npx tsc --noEmit`, and fix what they report.
+Run `npm start`. You are ready when you see the status line, the pad, and a part of
+the bee in the top left corner, and no error from `index.ts` in the console. VS Code
+reports names that nothing uses yet, until a round uses them.
+
+### [1]{.mark-todo} Draw one hexagon {#sec-beehive-hexagon .unnumbered}
+
+![](images/beehive-round1.png){fig-alt="Before: an empty hive with a part of the bee in the top left corner. After: one golden hexagon in the top left corner, in front of the bee."}
+
+The first cell appears in the top left corner. Its shape is a `<polygon>` inside the
+symbol `#hex`, and a `<use>` element places it in the hive. This is the symbol:
+
+![](images/beehive-cell.png){fig-alt="A hexagon with a corner at the top and one at the bottom, in a dashed box. The top left corner of the box is (0, 0) of the symbol. The center of the hexagon is STEP_X / 2 to the right of the left edge and RADIUS below the top edge. Every corner is RADIUS away from the center. Clockwise from the top, the corners are at -90, -30, 30, 90, 150, and 210 degrees, always 60 degrees apart."}
+
+The center is `STEP_X / 2` to the right of `(0, 0)` and `RADIUS` below it. It must not
+be at `(0, 0)`, because a symbol draws nothing above or to the left of its own
+`(0, 0)`. The first corner is straight above the center, at -90 degrees, so that the
+rows fit into each other later. Each next corner is 60 degrees further, clockwise.
+
+**Code you need.**
+
+* For the polygon: `createElementNS`, a loop that runs six times, and your answer to
+  research question 1. `push` every corner into an array as a string such as
+  `'25.98,0'`. After the loop, `join(' ')` makes one string for the attribute `points`.
+  Append the polygon to `#hex`.
+* For the cell: `createElementNS` with `'use'`, the class `cell`, and the attribute
+  from research question 2 with the value `'#hex'`. Append the `use` element to
+  `#cells`.
+
+**Try it.** You see one golden hexagon, and it gets brighter under the mouse.
+
+::: {.hint title="Round 1: I see no hexagon"}
+Look into the **Elements** tab. A polygon inside `#hex` shows nothing by itself, and
+your answer to research question 2 says why. You also need the `use` element inside
+`#cells`. Create both with `createElementNS`, and check that the value `'#hex'`
+starts with `#`.
+:::
+
+::: {.hint title="Round 1: The shape is not a hexagon"}
+If the corners are in strange places, look at the unit in your answer to research
+question 1 and convert the angle before you use it. If a part of the hexagon is cut
+off, add the center to every corner: `STEP_X / 2` to the x and `RADIUS` to the y.
+:::
+
+### [2]{.mark-todo} Fill the hive {#sec-beehive-cells .unnumbered}
+
+![](images/beehive-round2.png){fig-alt="Before: one hexagon in the top left corner. After: five rows of five hexagons without gaps. The second and the fourth row are half a hexagon further to the right."}
+
+The hive has 25 cells in five rows, with no gaps. Copy these helpers, which compute
+the top left corner of the box around a cell:
+
+```ts
+const rowOffset = (row: number) => {
+  if (row % 2 === 1) {
+    return STEP_X / 2;
+  }
+
+  return 0;
+};
+
+const cellLeft = (col: number, row: number) => col * STEP_X + rowOffset(row);
+const cellTop = (row: number) => row * STEP_Y;
+```
+
+![](images/beehive-grid.png){fig-alt="Four hexagons in two rows. STEP_X is the distance between the centers of two cells in row 0, STEP_Y the vertical distance between the centers of row 0 and row 1. rowOffset(1) is the distance from the left edge of the hive to the left edge of the cell in column 0, row 1. The cell in column 1, row 1 has a dashed box. cellLeft(1, 1) is the distance from the left edge of the hive to the left edge of this box, cellTop(1) the distance from the top edge of the hive to the top edge of this box."}
+
+**Code you need.** Move your code for the `use` element into a helper `placeHex` with
+four parameters: a group (`SVGGElement`), a class name, a column, and a row. `placeHex`
+also sets `x` and `y`, with `cellLeft` and `cellTop`. Below this helper, write a loop
+over `ROWS`, and inside it a loop over `COLUMNS`. The inner loop calls `placeHex` with
+the group `#cells` and the class `cell`.
+
+**Try it.** Move the mouse over the hive, and one cell after the other gets brighter.
+
+::: {.hint title="Round 2: I still see only one hexagon"}
+Probably all 25 cells are in the same place. Set `x` and `y` on the `use` element
+inside the helper, each with `String()` around the number, and pass `col` and `row`
+from the two loops to the helper.
+:::
+
+### [3]{.mark-todo} Give the bee a home {#sec-beehive-bee .unnumbered}
+
+![](images/beehive-round3.png){fig-alt="Before: a part of the bee in the top left corner, behind the cells. After: the whole bee in the middle of the top left cell."}
+
+The bee sits in the middle of its cell, and the status line says where it is. The
+words are always `honey pots`, even for one.
+
+**Code you need.** `const beePosition = { col: 0, row: 0 };`, `let potCount = 0;`, and
+two helpers. Call both once at the end of the file.
+
+* `drawBee` puts the bee into the center of its cell. Its `x` is
+  `cellLeft(col, row) + STEP_X / 2`, and its `y` is `cellTop(row) + RADIUS`.
+* `showStatus` writes a line such as `Bee at column 0, row 0. 0 honey pots.` into
+  `#status`.
+
+**Try it.** Start with `col: 3` and `row: 1`, and the line says
+`Bee at column 3, row 1. 0 honey pots.` Then set both back to 0.
+
+### [4]{.mark-todo} Move with the buttons {#sec-beehive-move .unnumbered}
+
+![](images/beehive-round4.png){fig-alt="Before: the bee at column 2, row 3, the mouse on the up button. After: the bee at column 2, row 2. A small arrow shows that it moved up and half a cell to the left."}
+
+Each arrow button moves the bee by one cell. If this step would take the bee out of
+the hive, the bee stays where it is.
+
+**Code you need.** The helper `moveBee(deltaCol, deltaRow)`. First, compute the new column
+and row. If one of them is below 0 or above 4, `return`. Then store both in
+`beePosition`, and call `drawBee` and `showStatus`. Each arrow button also needs a click
+listener: up is `moveBee(0, -1)`, down `(0, 1)`, left `(-1, 0)`, and right `(1, 0)`.
+
+**Try it.** Click the right arrow button twice:
+`Bee at column 2, row 0. 0 honey pots.` Click the left arrow button three times, and
+the bee stops at column 0. On the way up or down, it also moves half a cell to the
+side, which is correct: every second row starts half a cell further to the right.
+
+::: {.hint title="Round 4: The bee leaves the hive"}
+Check the new column and the new row before you change `beePosition`. The `if` needs
+four comparisons joined with `||`: two for the column and two for the row. The
+`return` is inside this `if`.
+:::
+
+### [5]{.mark-todo} Leave honey {#sec-beehive-honey .unnumbered}
+
+![](images/beehive-round5.png){fig-alt="Before: the bee at column 2, row 2 and 0 honey pots, the mouse on the honey button. After a click on it and one on the down button: the cell at column 2, row 2 is orange, the bee is one row lower, and the line says 1 honey pots."}
+
+A click on the honey button turns the cell under the bee orange.
+
+**Code you need.** A helper `dropHoney` and a click listener on `#drop`. `dropHoney`
+calls `placeHex` with the group `#pots`, the class `honey`, and the cell of the bee,
+adds 1 to `potCount`, and calls `showStatus`.
+
+**Try it.** Reload the page and click the honey button. The bee sits on an orange cell,
+and the line says `Bee at column 0, row 0. 1 honey pots.` The cell stays orange when
+the bee moves away.
+
+### [6]{.mark-todo} Move with the arrow keys {#sec-beehive-keys .unnumbered}
+
+The four arrow keys move the bee like the buttons do.
+
+**Code you need.** A `keydown` listener on `document` and a `switch` on `event.key`,
+both from @sec-beehive-controls. Write one `case` per arrow key, with the values from
+research question 3. Each calls `moveBee` and ends with `break`. The `switch` ends with
+`default: return;`, so any other key ends the listener at this point. Call
+`event.preventDefault()` below the `switch`. There the call runs only for the arrow keys.
+
+**Try it.** Reload the page and press the right arrow key twice. Do not click before
+that. You see `Bee at column 2, row 0. 0 honey pots.` Now make the window so short
+that the page scrolls, turn the `preventDefault` line into a comment, and press the
+down arrow key. Compare the result with your answer to research question 4. Then
+remove the comment characters again.
+
+### [7]{.mark-todo} Bonus: one pot per cell {#sec-beehive-one-pot .unnumbered}
+
+A cell takes only one pot. The space bar leaves honey too.
+
+**Code you need.**
+
+* An array for the cells with honey:
+  `const potCells: { col: number; row: number }[] = [];`. At the top of `dropHoney`,
+  use `for...of` to check `potCells`, and `return` when the array contains the cell of
+  the bee. Otherwise, `push` a new object with the column and the row. Do not push
+  `beePosition` itself, because that object changes with every move.
+* One more `case` in your `switch`. For the space bar, `event.key` is a string with
+  one space, `' '`.
+
+**Try it.** Reload the page and click the honey button twice: `1 honey pots`. Move to
+the next cell and press the space bar: `2 honey pots`. Go back and press it again. The
+number stays 2.
+
+**Finish.** Run `npm run check` and `npx tsc --noEmit`, and fix what they report.
 
 ::: {.callout-note}
 ## What has to work
 
-* The app starts with `npm start`, the console stays free of errors, and
-  `npm run check` and `npx tsc --noEmit` pass.
-* The hive shows 25 hexagons in five offset rows, with no gaps between them.
-* The five buttons sit in a pad, with the four arrows around the honey button.
-* The bee moves left and right with the buttons and never leaves the hive.
-* The honey button leaves a pot on the cell the bee stands on.
-
-Movement up and down, and the arrow keys, are what lift this above passing.
+To pass, you need rounds 1, 2, 3, and 5, and the left and right buttons of round 4.
+The bee never leaves the hive, the console shows no error from `index.ts`, and the two
+commands above report no errors. For a better grade, add movement up and
+down and the arrow keys.
 :::
 
-Keep the project. The next chapter looks at the project itself: where images
-and `.svg` files live, and what `npm run build` writes into `dist/`.
+### Make it yours {#sec-beehive-yours .unnumbered}
+
+Change one thing, with an idea from here or your own. Keep the text of the status line:
+a later chapter tests it.
+
+* One cell is a stone in its own color, and the bee cannot enter it.
+* It becomes a game about something you care about, with another emoji and your own
+  colors in `src/styles.css`.
+
+Keep the project. The next chapter looks at where its images live and what
+`npm run build` writes into `dist/`.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-beehive-quiz}
 

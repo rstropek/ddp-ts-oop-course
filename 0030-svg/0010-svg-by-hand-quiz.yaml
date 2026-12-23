@@ -53,7 +53,7 @@ questions:
     title: "The seven numbers of A"
     question: |
       A `path` can curve with the `A` command, as in
-      `A 55 45 0 0 0 145 115`. The command takes seven numbers. What does each
+      `A 30 20 0 1 1 90 60`. The command takes seven numbers. What does each
       of them mean? Name at least the two radii, the large-arc flag, the sweep
       flag, and the end point.
     evaluation: |

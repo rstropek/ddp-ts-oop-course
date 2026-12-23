@@ -78,9 +78,13 @@ so the browser hands back an object of the type `HTMLUnknownElement`. That is a
 real element which keeps its attributes and sits in the tree, and which the
 browser never draws.
 
-`document.createElementNS` takes the dictionary as its first argument. Put
-`const SVG_NS = 'http://www.w3.org/2000/svg';` at the top of every file that
-builds SVG, and use it for every shape you create.
+`document.createElementNS` takes the dictionary as its first argument. Put this
+line at the top of every file that builds SVG, and use it for every shape you
+create:
+
+```ts
+const SVG_NS = 'http://www.w3.org/2000/svg';
+```
 
 ::: {.callout-warning}
 ## Shapes in DevTools all look right
@@ -213,56 +217,182 @@ drawing task, and the exam has no internet and no AI.
 
 ## Exercise: shape generator {#sec-svg-dom-exercise}
 
-A toolbar picks a kind of shape and a color, a button drops one onto the
-canvas at a random spot, and clicking a shape takes it away again.
+::: {.content-visible when-format="html"}
+This is the app you are going to build. Add shapes, then click on one of them.
+
+{{< demo shape-generator title="The finished shape generator, running" height="35rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build. The online book has a running version.
+:::
+
+![The finished shape generator. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/shape-generator-map.png){fig-alt="The finished shape generator with badges. A is the select for the shape, B the color input, C the Add shape button, D the Clear all button, E the canvas, F the line that reads 3 shapes on the canvas. 1 marks a circle, 2 a rectangle, 3 a shape to remove, 4 the Clear all button, 5 the line with the count, 6 an empty place on the canvas, labeled Bonus: add by click."}
+
+**Letters are already there.** The `index.html` you copy brings the `<select>`
+[A]{.mark-given} `#shapeKind`, the color input [B]{.mark-given} `#shapeColor`, the
+buttons [C]{.mark-given} `#addShape` and [D]{.mark-given} `#clearAll`, the
+`<svg>` [E]{.mark-given} `#canvas` (`viewBox="0 0 600 400"`), and the empty
+paragraph [F]{.mark-given} `#shapeStatus`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
 {{< exercise shape-generator >}}
 
-1. Open `index.html` and read it: a toolbar with a `<select id="shapeKind">`,
-   an `<input type="color" id="shapeColor">`, an **Add shape** button, a
-   **Clear all** button, then the `<svg id="canvas">` with a `viewBox` of
-   `0 0 600 400`, and a paragraph `<p id="shapeStatus">` under it.
-2. In `src/index.ts`, import the stylesheet with `import './styles.css';` and
-   put `const SVG_NS = 'http://www.w3.org/2000/svg';` under it. Look up the six
-   elements with `querySelector<...>` and cover them with one `if` that throws.
-   The steps below call them `canvas`, `shapeKind`, `shapeColor`, `addButton`,
-   `clearButton`, and `shapeStatus`.
-3. Write a helper `const randomBetween = (min: number, max: number) => { ... };`
-   that returns a whole number from `min` to `max`, both included. The research
-   box above has the expression.
-4. Write a helper that adds one shape. When `shapeKind.value` is `'circle'`,
-   create a `circle` with `createElementNS` and set `cx`, `cy`, and a random
-   `r` between 10 and 50. Otherwise create a `rect` and set `x`, `y`, a random
-   `width` between 20 and 100, and a random `height` between 20 and 80. Set
-   `fill` to `shapeColor.value` in both cases. Remember `String()` around every
-   number.
-5. Give every new shape the class `shape` with `classList.add`, then append it
-   to `canvas`. Expected result: nothing on screen yet, because no button calls
-   your helper.
-6. Listen for a click on `addButton` and call the helper with a random position
-   inside the canvas, such as an `x` between 60 and 540 and a `y` between 60
-   and 340. Expected result: every click drops a new shape of the chosen kind
-   and color somewhere in the drawing.
-7. Give each shape its own click listener that calls `remove()` on it. Expected
-   result: clicking a shape takes it off the canvas, and the shapes around it
-   stay where they are.
-8. Listen for a click on `clearButton` and empty the drawing with the method
-   from the research box. Expected result: one click, and every shape is gone.
-9. Keep the status line honest. Write a helper that reads
-   `canvas.querySelectorAll('.shape').length` and writes a line such as
-   `4 shapes on the canvas` into `shapeStatus`. Call it after adding, after
-   removing, after clearing, and once at the end of the file so the page starts
-   with `0 shapes on the canvas`.
-10. Run `npm run check` and fix what Biome reports.
-11. Bonus: make a click on empty canvas space add a shape right there. Put a
-    click listener on `canvas`, leave the handler at once when
-    `event.target !== canvas`, and otherwise turn `event.clientX` and
-    `event.clientY` into a position with the subtraction from this chapter.
-    Expected result: shapes appear under the mouse pointer, and clicking an
-    existing shape still only removes it.
+**Get connected.** Delete the starter's code in `src/index.ts`, because the heading it
+looks for is not on this page. Write `import './styles.css';` in the first line. Look
+up [A]{.mark-given} to [F]{.mark-given}, each with its element type. Name the
+variables, in this order, `shapeKind`, `shapeColor`, `addButton`, `clearButton`,
+`canvas`, and `shapeStatus`. One `if` throws an error if any of the six is missing.
+Run `npm start`. You are ready when the page shows the empty canvas and the console
+shows no error from `index.ts`.
 
-Test the whole thing once with both kinds and two colors, then clear the
-canvas and watch the status line go back to zero.
+### [1]{.mark-todo} Add a circle {#sec-svg-dom-add-circle .unnumbered}
+
+![](images/shape-generator-round1.png){fig-alt="Before: a blue and a red circle on the canvas, the color input is green, the mouse on Add shape. After: a green circle has appeared at another place."}
+
+A click on **Add shape** puts a circle in the chosen color at a random place.
+
+![](images/shape-generator-position.png){fig-alt="The canvas, 600 wide and 400 high. A dashed area from x = 60 to x = 540 and from y = 60 to y = 340 is labeled: The center lands in this area. A circle with the radius 50 around the upper left or the lower right corner of the area still fits on the canvas. The smallest circle has the radius 10."}
+
+Leave an empty line below the import and put the constant `SVG_NS` from
+@sec-svg-dom-namespace there. Then write two helpers below your `null` check:
+
+```ts
+const randomBetween = (min: number, max: number) => { ... };
+const addShape = (x: number, y: number) => { ... };
+```
+
+`randomBetween` returns a random whole number from `min` to `max`, both included.
+`addShape` adds one circle with its center at `x` and `y` and a random radius from 10
+to 50. The click listener on `addButton` calls `addShape` with a random `x` from 60 to
+540 and a random `y` from 60 to 340.
+
+**Code you need.** The expression from research question 3, `createElementNS`,
+`setAttribute` for `cx`, `cy`, `r`, and `fill`, `String()` around every number, and
+`append` on `canvas`. The color is `shapeColor.value`. Every shape gets the class
+`shape` with `classList.add`, because the stylesheet and round 5 need it.
+
+**Try it.** Click **Add shape** ten times. Ten circles of different sizes appear, none
+of them cut off. Pick another color, and only new circles have it.
+
+::: {.hint title="Round 1: I don't know where to start"}
+Start with `addShape` and a fixed radius, and let the click listener call
+`addShape(300, 200)`. Every click then puts a circle into the middle of the canvas.
+When that works, write `randomBetween` and replace the fixed numbers one at a time.
+:::
+
+::: {.hint title="Round 1: I click, and no circle appears"}
+Look into the console first. If there is no error, log `circle.constructor.name`
+as in @sec-svg-dom-experiment. `HTMLUnknownElement` means that you called
+`createElement`. If the name is `SVGCircleElement`, open the **Elements** tab and
+check that the circle is inside the `<svg>` and has all its attributes.
+:::
+
+### [2]{.mark-todo} Add a rectangle {#sec-svg-dom-add-rect .unnumbered}
+
+![](images/shape-generator-round2.png){fig-alt="Before: three circles, Rectangle is selected, the color input is yellow, the mouse on Add shape. After: a yellow rectangle has appeared next to the circles."}
+
+The `<select>` [A]{.mark-given} decides which kind of shape a click adds. A rectangle
+gets a random `width` from 20 to 100 and a random `height` from 20 to 80.
+
+![](images/shape-generator-corner.png){fig-alt="Left: a circle, where x, y is the center and r goes from there to the edge. Right: a rectangle, where x, y is the upper left corner, with a width of 20 to 100 and a height of 20 to 80."}
+
+**Code you need.** Inside `addShape`, an `if` checks whether `shapeKind.value` is
+`'circle'`, and its `else` creates a `rect` with `x`, `y`, `width`, and `height`. Write
+`let shape: SVGElement;` above the `if` and set this variable in both branches. Write the
+lines for `fill`, the class, and `append` only once, below the `if`.
+
+**Try it.** Add three circles and three rectangles. A rectangle may be cut off at the
+right or the lower edge.
+
+::: {.hint title="Round 2: I still get only circles"}
+Compare `shapeKind.value` with the `value` of the option, not with the text the user
+sees. The user sees `Circle`, but the value is `'circle'`. Read `shapeKind.value`
+inside `addShape`, so that your code checks the selection on every click.
+:::
+
+### [3]{.mark-todo} Remove one shape {#sec-svg-dom-remove-one .unnumbered}
+
+![](images/shape-generator-round3.png){fig-alt="Before: three circles and a rectangle, the mouse on the red circle. After: the red circle is gone, the other three are unchanged."}
+
+A click on a shape removes it, and the others stay where they are.
+
+**Code you need.** In `addShape`, a click listener on the new shape, and `remove()`.
+
+**Try it.** Add five shapes and click on two. Three are left.
+
+::: {.hint title="Round 3: Where does the click listener go?"}
+Into `addShape`, below the `if`. There the variable `shape` holds the new shape, no
+matter which kind it is, and every shape gets its own listener at the moment you
+create it.
+:::
+
+### [4]{.mark-todo} Remove all shapes {#sec-svg-dom-clear .unnumbered}
+
+A click on **Clear all** empties the canvas.
+
+**Code you need.** A click listener on `clearButton`, and the method from research
+question 2.
+
+**Try it.** Add a few shapes. One click on **Clear all**, and every shape is gone.
+
+### [5]{.mark-todo} Count the shapes {#sec-svg-dom-count .unnumbered}
+
+![](images/shape-generator-round5.png){fig-alt="Before: four shapes and the line 4 shapes on the canvas, the mouse on the red circle. After: three shapes and the line 3 shapes on the canvas."}
+
+The paragraph [F]{.mark-given} always says how many shapes there are. Write a helper
+`const showShapeCount = () => { ... };` and call it in four places:
+
+* in `addShape`, after `append`
+* in the click listener of a shape, after `remove()`
+* in the click listener of `clearButton`, at the end
+* at the end of the file, so that the number is there when the page loads
+
+**Code you need.** `canvas.querySelectorAll('.shape').length` and `textContent`.
+
+**Try it.** Reload the page, and it says `0 shapes on the canvas`. Add two circles and
+two rectangles in two colors, and it says `4 shapes on the canvas`. Remove one, and the
+number is 3. Click **Clear all**, and it is 0 again.
+
+::: {.hint title="Round 5: The page still shows the number from before the click"}
+You count before the canvas has changed. Call the helper after `append`, after
+`remove()`, and after the line that empties the canvas.
+:::
+
+### [6]{.mark-todo} Bonus: add by click {#sec-svg-dom-add-by-click .unnumbered}
+
+![](images/shape-generator-round6.png){fig-alt="Before: three shapes, the mouse on an empty place on the canvas, the line 3 shapes on the canvas. After: a purple circle has appeared under the mouse, and the line says 4 shapes on the canvas."}
+
+A click on an empty place on the canvas adds a shape right there.
+
+**Code you need.** A click listener on `canvas` with the parameter `event`. A click on a
+shape reaches this listener too, so `return` at once when `event.target !== canvas`.
+Use the subtraction from @sec-svg-dom-mouse to turn `event.clientX` and
+`event.clientY` into a position on the canvas, and call `addShape` with this position.
+Research question 1 is about the properties in that subtraction.
+
+**Try it.** Click on an empty place. The mouse pointer is at the center of the new circle
+or at the upper left corner of the new rectangle, and the number goes up by one. A click
+on a shape still only removes it.
+
+::: {.hint title="Bonus: The number of shapes does not change"}
+Call `showShapeCount` inside `addShape`, not in the click listener of the **Add shape**
+button. Then every shape is counted, no matter which listener added it.
+:::
+
+**Finish.** Run `npm run check` and fix what Biome reports.
+
+### Make it yours {#sec-svg-dom-yours .unnumbered}
+
+Change one thing, with an idea from here or your own:
+
+* The page says `1 shape on the canvas` when there is only one.
+* The canvas becomes a night sky with small yellow stars, or something else you like.
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-svg-dom-quiz}
 

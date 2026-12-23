@@ -106,8 +106,8 @@ Multiplying by `CHART_HEIGHT` turns that share into pixels. Subtracting from
 `BASELINE` does the flip you just did by hand. Try 250: half the range, so 110
 pixels, so 260 - 110 = 150, halfway up the plot.
 
-Now let the loop use it. Change the array to
-`const values = [120, 400, 250, 480];` and replace the body of the loop:
+Now let the loop use it. Change the array to `const values = [120, 400, 250, 480];`
+and replace the loop with this:
 
 ```ts
 const BAR_WIDTH = 40;
@@ -198,7 +198,8 @@ every letter. And the numbers land wrong twice over: each one starts at its own
 x and runs right across the axis, and it rests its bottom edge on the tick
 instead of straddling it. `text-anchor`, which you already used when writing
 SVG by hand, takes care of the horizontal half, a second attribute takes the
-vertical one, and the research box below sends you after the exact values.
+vertical one. Leave the numbers as they are for now. The research box below sends
+you after the exact values, and the exercise uses them.
 
 ## Redraw means clear and rebuild {#sec-charts-redraw}
 
@@ -247,148 +248,375 @@ a chart you have to repair without internet and without AI.
 
 ## Exercise A: a year of energy {#sec-charts-bar-exercise}
 
-Twelve monthly readings, twelve bars, and a dashed line where the budget ends.
-Every bar above that line turns red.
+This chart shows a year of energy use. The dashed line is the
+threshold, the limit for one month. Every bar that is higher than this line is red.
+
+::: {.content-visible when-format="html"}
+Rest the mouse on a bar for a second.
+
+{{< demo bar-chart title="The finished bar chart, running" height="36rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+The online book has a running version.
+:::
+
+![The finished bar chart. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/bar-chart-map.png){fig-alt="The finished bar chart with badges. A is the frame of the chart, B the line below it that reads 4 of 12 months are above 50 kWh. 1 marks the axes with the numbers 0 to 80, 2 the bars, four of them red and eight green, 3 the dashed threshold line at 50, 4 the month names under the bars, 5 the sentence in B."}
+
+**Letters are already there.** The `index.html` you copy brings the empty
+drawing [A]{.mark-given} `#chart`, an `<svg>` of 640 by 400, and the empty
+paragraph [B]{.mark-given} `#legend`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
 {{< exercise bar-chart >}}
 
-1. Create the app inside `coursework/` of your course repository as the box
-   above says, then read `index.html`: it holds an `<svg id="chart">` of 640
-   by 400 and an empty `<p id="legend">` under it.
-2. In `src/index.ts`, replace everything with `import './styles.css';` and
-   `const SVG_NS = 'http://www.w3.org/2000/svg';`, then look up `#chart` as
-   `SVGSVGElement` and `#legend` as `HTMLParagraphElement` and throw if either
-   is missing. Run `npm start`. You get a heading and an empty frame, and a
-   clean console.
-3. Take over the data and the layout:
+**Get connected.** Replace everything in `src/index.ts` with `import './styles.css';`
+and `const SVG_NS = 'http://www.w3.org/2000/svg';`. Look up [A]{.mark-given} as
+`SVGSVGElement` and [B]{.mark-given} as `HTMLParagraphElement`, and throw an error if
+one is missing. Then copy the layout and the data, in kilowatt hours (kWh) per month:
 
-   ```ts
-   const MARGIN_LEFT = 60;
-   const MARGIN_TOP = 30;
-   const CHART_WIDTH = 540;
-   const CHART_HEIGHT = 300;
-   const BASELINE = MARGIN_TOP + CHART_HEIGHT;
-   const BAR_WIDTH = 30;
-   const MIN_VALUE = 0;
-   const MAX_VALUE = 80;
-   const TICK_STEP = 20;
-   const THRESHOLD = 50;
+```ts
+const MARGIN_LEFT = 60;
+const MARGIN_TOP = 30;
+const CHART_WIDTH = 540;
+const CHART_HEIGHT = 300;
+const BASELINE = MARGIN_TOP + CHART_HEIGHT;
+const BAR_WIDTH = 30;
+const MIN_VALUE = 0;
+const MAX_VALUE = 80;
+const TICK_STEP = 20;
+const THRESHOLD = 50;
 
-   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-   const values = [62, 58, 47, 39, 28, 21, 18, 20, 27, 41, 55, 68];
-   ```
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const values = [62, 58, 47, 39, 28, 21, 18, 20, 27, 41, 55, 68];
+```
 
-   The numbers are kilowatt hours, one per month.
-4. Write `scaleY` for these constants, the same shape as the one in this
-   chapter. Check it before you run it: `scaleY(0)` must be 330 and `scaleY(80)`
-   must be 30.
-5. Draw the axes into a `g` element with the CSS class `axis`, which the
-   stylesheet already colors. The y axis runs from `MARGIN_TOP` down to
-   `BASELINE` at x `MARGIN_LEFT`, the x axis from `MARGIN_LEFT` to
-   `MARGIN_LEFT + CHART_WIDTH` at y `BASELINE`. Expected result: a large L in
-   the frame.
-6. Loop from `MIN_VALUE` to `MAX_VALUE` in steps of `TICK_STEP`. Give every
-   value a short tick left of the y axis and a `text` with the number and the
-   class `label`, ending just before the tick and centered on it. The research
-   box names the two attributes. Expected result: 0, 20, 40, 60, and 80 stand
-   in a tidy column.
-7. Draw the twelve bars. Each bar gets the class `bar`, its slot is
-   `CHART_WIDTH / values.length` wide, and the bar sits centered in its slot
-   with the width `BAR_WIDTH`. A bar whose value is greater than `THRESHOLD`
-   gets the extra class `over`. Expected result: eight green bars and four red
-   ones for January, February, November, and December.
-8. Draw the threshold line: one dashed `line` with the class `threshold`,
-   running the full width of the plot at `scaleY(THRESHOLD)`. The research box
-   names the attribute for the dashes.
-9. Write the month name under each bar as a `text` with the class `label`,
-   centered on the same slot middle as the bar, about 18 pixels below
-   `BASELINE`.
-10. Let every bar say its own number. Append a `title` element to the `rect`
-    itself, with text such as `Nov: 55 kWh`. Expected result: rest the mouse on
-    a bar for a second and a small box shows that text.
-11. Fill the legend. Count the months above `THRESHOLD` with a loop and write
-    a sentence such as `4 of 12 months are above 50 kWh.` into `#legend`.
-12. Run `npm run check` and fix what Biome reports.
+![The constants, and one bar in its slot.](images/bar-chart-layout.png){fig-alt="The frame with the plot inside it. MARGIN_LEFT is the 60 units left of the plot, MARGIN_TOP the 30 units above it. The plot is CHART_WIDTH, 540, wide and CHART_HEIGHT, 300, high. Its bottom edge is BASELINE at y 330 and belongs to MIN_VALUE, its top edge belongs to MAX_VALUE. One slot is 540 divided by 12, so 45 units wide. A bar with BAR_WIDTH 30 stands in the middle of the slot."}
 
-Change one number in `values` to 200 and reload: the bar shoots out of the top.
-Raise `MAX_VALUE` to 200 and the chart is right again, tick labels and all,
-because every pixel in it came out of `scaleY`.
+Below that, write `scaleY` as in @sec-charts-scale, add
+`console.log(scaleY(0), scaleY(80));`, and run `npm start`. You are ready when the
+page shows an empty frame and the console shows `330 30` and no error from `index.ts`.
+Delete the `console.log`. VS Code reports an error for every constant that nothing
+uses yet. Each error disappears when a round uses the constant.
+
+### [1]{.mark-todo} Draw the axes {#sec-charts-bar-axes .unnumbered}
+
+![](images/bar-chart-round1.png){fig-alt="Before: an empty frame. After: a vertical and a horizontal line form a large L. Left of the vertical line are five short ticks with the numbers 0, 20, 40, 60, and 80."}
+
+The y axis runs from `MARGIN_TOP` down to `BASELINE` at x `MARGIN_LEFT`. The
+x axis runs from `MARGIN_LEFT` to `MARGIN_LEFT + CHART_WIDTH` at y `BASELINE`.
+From `MIN_VALUE` to `MAX_VALUE`, there is a short tick left of the y axis every
+`TICK_STEP` units. Each tick has a number, which ends just before the tick and is
+at the same height.
+
+**Code you need.** The code from @sec-charts-axes with the new constants. Classes from
+the stylesheet replace the attributes for color and size: `axis` for the `g`, `label`
+for every `text`. A `text` also needs the two attributes from research question 1.
+
+**Try it.** The two axes form a large L, and 0, 20, 40, 60, and 80 stand in a tidy
+column.
+
+::: {.hint title="Round 1: The frame stays empty"}
+The lines must be appended to the `g`, and the `g` to the chart. If they are, look
+for a `createElement` that should be `createElementNS`. The browser never draws a
+`line` from `createElement`.
+:::
+
+::: {.hint title="Round 1: The numbers run into the axis or sit too high"}
+Each problem belongs to one half of research question 1. The first attribute moves
+a text left or right of its `x`, the second one moves it up or down on its `y`.
+Check that every `text` has both, with the values you found.
+:::
+
+### [2]{.mark-todo} Draw the bars {#sec-charts-bar-bars .unnumbered}
+
+![](images/bar-chart-round2.png){fig-alt="Before: the axes with their numbers. After: twelve bars stand on the x axis. The first two and the last two are red, the other eight are green."}
+
+Every value gets a bar in the middle of its slot, which is
+`CHART_WIDTH / values.length` wide. A bar whose value is greater than `THRESHOLD` is
+red.
+
+**Code you need.** Put the loop from @sec-charts-scale below the code for your axes.
+Leave out the `BAR_WIDTH` line, because you already have one, and keep the `slotWidth`
+line. Write `MARGIN_LEFT` instead of `MARGIN`. Instead of a `fill`, every bar gets the
+class `bar`. A red bar also gets the class `over`.
+
+**Try it.** Eight bars are green, four are red: January, February, November, and
+December.
+
+::: {.hint title="Round 2: How do I find the middle of a slot?"}
+Slot number `i` starts `i * slotWidth` to the right of the y axis, and its middle is
+half a slot further. The `x` of a `rect` is its left edge, so the bar starts half a
+`BAR_WIDTH` before the middle.
+:::
+
+### [3]{.mark-todo} Draw the threshold line {#sec-charts-bar-threshold .unnumbered}
+
+![](images/bar-chart-round3.png){fig-alt="Before: the chart with its bars. After: a dashed red line runs across the plot at 50, in front of the bars."}
+
+A dashed line runs across the full width of the plot at `scaleY(THRESHOLD)`, on top of
+the bars. SVG paints in document order, so append it after the loop.
+
+**Code you need.** A `line` with the class `threshold` and the attribute from
+research question 3.
+
+**Try it.** The line crosses the four red bars and passes above the green ones.
+
+### [4]{.mark-todo} Label the bars {#sec-charts-bar-labels .unnumbered}
+
+![](images/bar-chart-round4.png){fig-alt="A closer look at the last four bars. Before: bars without names, the mouse on the November bar. After: Sep, Oct, Nov, and Dec stand under the bars, and a small box at the mouse says Nov: 55 kWh."}
+
+The month stands under each bar, centered on the middle of the slot, 18 units below
+`BASELINE`. When the mouse rests on a bar for a second, a small box from the browser
+shows month and value.
+
+**Code you need.** Both parts go into the loop from round 2:
+
+* A `text` with the class `label` and `text-anchor="middle"`. For TypeScript,
+  `MONTHS[i]` can be `undefined`, so check it like `values[i]`.
+* The `title` element from research question 2, appended to the `rect` itself. Create
+  it with `createElementNS`, because HTML has a different `title`.
+
+**Try it.** Rest the mouse on the November bar. The box says `Nov: 55 kWh`.
+
+::: {.hint title="Round 4: The box never appears"}
+Keep the mouse still for a second. If nothing comes, find the bar in the
+**Elements** tab. The `title` must be inside the `rect`. If it is next to the
+`rect`, you appended it to the chart.
+:::
+
+### [5]{.mark-todo} Write the sentence {#sec-charts-bar-legend .unnumbered}
+
+The paragraph [B]{.mark-given} says how many months are above the threshold:
+`4 of 12 months are above 50 kWh.` All three numbers come from your code.
+
+**Code you need.** A counter, a loop over `values` with an `if`, and `textContent`.
+A `for...of` loop gives you each value directly, so you need no check for
+`undefined`.
+
+**Try it.** Change the `20` in `values` to 200. The page says
+`5 of 12 months are above 50 kWh.`, and the August bar is cut off at the top edge.
+Raise `MAX_VALUE` to 200, and the bars and the numbers on the y axis are correct
+again, because every height came out of `scaleY`.
+
+**Finish.** Run `npm run check` and fix what Biome reports.
+
+### Make it yours {#sec-charts-bar-yours .unnumbered}
+
+Change one thing, with an idea from here or your own:
+
+* The chart shows something you care about, such as your hours of sleep.
+* The highest bar gets a color of its own.
+
+::: {.print-hints}
+:::
 
 ## Exercise B: the bubble chart {#sec-charts-bubble-exercise}
 
-Now the data comes from the user. A form with a color picker, two number
-fields, and a slider adds one bubble at a time to a coordinate system that runs
-from 0 to 100 in both directions. This is a rebuilt version of a real exam, and
-steps 3 to 9 are the must-have set: read the form, refuse values outside the
-range with a visible message, put the circle in the right place, and clear the
-chart on demand. Step 10 is the finishing touch.
+This is the app you are going to build: a chart that gets its data from the user.
+
+::: {.content-visible when-format="html"}
+Add two bubbles, then try an x of 150.
+
+{{< demo bubble-chart title="The finished bubble chart, running" height="46rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+The online book has a running version.
+:::
+
+![The finished bubble chart. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/bubble-chart-map.png){fig-alt="The finished bubble chart with badges. A is the form with the color picker B, the number fields C for x and D for y, the number E next to the word Size, the slider F, and the button G, Clear. H is the error line, I the layer for the bubbles inside the square chart area. 1 marks a bubble, 2 the button Add bubble, 3 the red message Please enter an x and a y between 0 and 100, 4 the Clear button, 5 the number next to Size, 6 a bubble that touches the right edge of the chart area from the inside."}
+
+This exercise is based on a real exam. In the exam, rounds 1 to 4 were required, and
+round 5 was a small extra.
+
+**Letters are already there.** The `index.html` you copy contains the form
+[A]{.mark-given} `#bubbleForm`. Its inputs are [B]{.mark-given} `#bubbleColor`,
+[C]{.mark-given} `#bubbleX`, [D]{.mark-given} `#bubbleY`, and [F]{.mark-given}
+`#bubbleSize`. The form also has the `span` [E]{.mark-given} `#sizeValue` and the
+button [G]{.mark-given} `#clearBubbles`. Below the form are the empty error paragraph
+[H]{.mark-given} `#bubbleError` and the chart, a finished square with a tick every 10
+units. In the chart, your code changes only the empty `g` element [I]{.mark-given}
+`#bubbleLayer`.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
 
 {{< exercise bubble-chart >}}
 
-1. Create the app inside `coursework/` of your course repository as the box
-   above says, then read `index.html`. The chart area is drawn by hand inside
-   a `<g class="axis">`: a square from (50, 50) to (450, 450) in SVG pixels,
-   with nine ticks per axis. Below it sits an empty `<g id="bubbleLayer">`,
-   the layer your code owns.
-2. In `src/index.ts`, replace everything with the stylesheet import and
-   `SVG_NS`, then look up `#bubbleForm`, `#bubbleColor`, `#bubbleX`,
-   `#bubbleY`, `#bubbleSize`, `#sizeValue`, `#bubbleError`, `#clearBubbles`,
-   and `#bubbleLayer` as an `SVGGElement`. One `if` that throws covers all
-   nine. Run `npm start`: the form and the empty chart area appear.
-3. Add the layout constants `MARGIN` 50, `AXIS_LENGTH` 400, `BASELINE`
-   `MARGIN + AXIS_LENGTH`, `MIN_VALUE` 0, and `MAX_VALUE` 100. Write `scaleX`,
-   which maps a value to a pixel from left to right, and `scaleY`, which maps
-   it from bottom to top. Check: `scaleX(0)` is 50, `scaleX(100)` is 450,
-   `scaleY(0)` is 450, and `scaleY(100)` is 50.
-4. Describe one bubble with a compound type and keep a list of them:
+**Get connected.** Create the app inside `coursework/`. Replace everything in
+`src/index.ts` with `import './styles.css';` and the `SVG_NS` line from
+@sec-charts-hanging, which round 1 needs. Look up [A]{.mark-given} to
+[I]{.mark-given}, each with its element type. A `g` is an `SVGGElement`. One `if` that
+throws an error covers all nine. Run `npm start`. You are ready when the page shows
+the form and the empty chart, and the console shows no error from `index.ts`.
 
-   ```ts
-   type Bubble = {
-     x: number;
-     y: number;
-     size: number;
-     color: string;
-   };
+### [1]{.mark-todo} Draw the array {#sec-charts-bubble-draw .unnumbered}
 
-   let bubbles: Bubble[] = [];
-   ```
+![](images/bubble-chart-round1.png){fig-alt="Before: the empty chart area. After: a small blue bubble in the lower left corner, a bigger orange one in the upper right corner, and a big green one in the middle."}
 
-5. Write `const drawBubbles = () => { ... };`. It clears the bubble layer with
-   `replaceChildren()` and loops over `bubbles` with `for...of`, creating one
-   `circle` per entry: `cx` from `scaleX`, `cy` from `scaleY`, `r` from the
-   size, and `fill` from the color.
-6. Listen for `submit` on the form with `event.preventDefault()` as the first
-   line. Read x, y, and the size with `valueAsNumber`, the color with `value`.
-7. Refuse bad coordinates. When x or y is `NaN`, below `MIN_VALUE`, or above
-   `MAX_VALUE`, write a message such as `Please enter an x and a y between 0 and
-   100.` into `#bubbleError`, put the cursor back with `focus()`, and `return`.
-   Expected result: typing 150 into the x field and pressing Enter shows the
-   message and draws nothing.
-8. In the good case, clear the error text, `push` a new object
-   `{ x, y, size, color }` onto `bubbles`, and call `drawBubbles()`. Expected
-   result: x 0 and y 0 puts a circle in the lower left corner, x 100 and y 100
-   in the upper right, and x 50 with y 50 in the middle.
-9. Make the **Clear** button empty the array, clear the error text, and redraw.
-   Assigning a fresh `[]` to `bubbles` is the shortest way to empty it.
-   Expected result: the circles are gone and the hand-drawn axes are still
-   there, because your code only ever clears the `#bubbleLayer` group.
-10. Show the slider's number: listen for `input` on the range field and write
-    its `value` into the `#sizeValue` span, so the label counts along as you
-    drag.
-11. Run `npm run check` and fix what Biome reports.
+The chart shows three bubbles from an array. Copy this below your `null` check:
 
-Add half a dozen bubbles and look at what your code did. No circle was ever
-edited after it was created. The array holds the truth and the picture is a
-copy of it, so every change goes to the array first and the drawing follows. A
-chart that later has to remove a bubble costs you two more lines that way.
+```ts
+const MARGIN = 50;
+const AXIS_LENGTH = 400;
+const BASELINE = MARGIN + AXIS_LENGTH;
+const MIN_VALUE = 0;
+const MAX_VALUE = 100;
 
-::: {.callout-tip}
-## Bonus: keep the bubble inside the box
+type Bubble = {
+  x: number;
+  y: number;
+  size: number;
+  color: string;
+};
 
-A bubble at x 100 with size 50 sticks half out of the chart area. Refuse it:
-the circle fits when `scaleX(x) - size` is at least `MARGIN` and
-`scaleX(x) + size` is at most `MARGIN + AXIS_LENGTH`, and the same check with
-`scaleY(y)` for the vertical direction.
+let bubbles: Bubble[] = [
+  { x: 0, y: 0, size: 20, color: 'royalblue' },
+  { x: 100, y: 100, size: 30, color: 'darkorange' },
+  { x: 50, y: 50, size: 40, color: 'seagreen' },
+];
+```
+
+Every value from 0 to 100 (green) belongs to an SVG pixel from 50 to 450 (gray):
+
+![](images/bubble-chart-scales.png){fig-alt="The square chart area with two scales on each axis. From left to right, the x values 0, 20, and 100 belong to the SVG pixels 50, 130, and 450. From bottom to top, the y values 0, 75, and 100 belong to the SVG pixels 450, 150, and 50, so y values grow upward and y pixels grow downward. The center of the example bubble with x 20 and y 75 is at the pixels 130 and 150."}
+
+**Code you need.** Three arrow functions:
+
+* `scaleY` works as in @sec-charts-scale, with `AXIS_LENGTH` as the height.
+* `scaleX` needs no flip, because x values and x pixels both grow to the right.
+* `const drawBubbles = () => { ... };` empties [I]{.mark-given} with
+  `replaceChildren()`. Then a `for...of` loop creates one `circle` per bubble with
+  `createElementNS`, sets `cx`, `cy`, `r`, and `fill`, and appends it to
+  [I]{.mark-given}. The size is the radius in SVG pixels, without a scale
+  function. Call `drawBubbles()` at the end of the file.
+
+**Try it.** Put `console.log(scaleX(0), scaleX(100), scaleY(0), scaleY(100));` at the
+end of the file. The console shows `50 450 450 50`. Delete the line again, and compare
+your bubbles with the picture. Then change the `x` of the green bubble to 20 in the
+array. It moves to the left.
+
+::: {.hint title="Round 1: How do I write scaleX?"}
+Start like `scaleY`: the same division tells you how far the value is between
+`MIN_VALUE` and `MAX_VALUE`, and `AXIS_LENGTH` turns this share into a distance in
+pixels. `scaleY` goes up from the bottom edge, so it subtracts the distance from
+`BASELINE`. `scaleX` goes to the right from the left edge, so it adds the distance to
+`MARGIN`.
+:::
+
+::: {.hint title="Round 1: No bubble appears"}
+Read the console first. If it shows no error, open the **Elements** tab and look into
+`#bubbleLayer`. If it is empty, `drawBubbles()` is never called, or the `append` is
+missing in the loop. If there are circles in it, check that you created them with
+`createElementNS`, because the browser never draws a `circle` from `createElement`.
+:::
+
+### [2]{.mark-todo} Add a bubble {#sec-charts-bubble-add .unnumbered}
+
+![](images/bubble-chart-round2.png){fig-alt="Before: a blue bubble in the middle of the chart, the form holds the color orange, x 20, y 80, and size 20, the mouse on Add bubble. After: an orange bubble is in the upper left part of the chart as well."}
+
+Now the array starts empty: `let bubbles: Bubble[] = [];`. When the user clicks
+**Add bubble** or presses the Enter key, the app adds one bubble with the values from
+the form. The form keeps its values.
+
+Your listener does not create or change a circle. The array contains the data of all
+bubbles, and the picture shows this data. So change the array first, then draw all
+bubbles again.
+
+**Code you need.** A `submit` listener on the form with `event.preventDefault()` as
+its first line, `valueAsNumber` for x, y, and the size, and `value` for the color.
+Then `push` the object `{ x, y, size, color }` and call `drawBubbles()`.
+
+**Try it.** A bubble with x 0 and y 0 appears in the lower left corner, and x 100 with
+y 100 appears in the upper right. Pick another color, enter 50 and 50, and press the
+Enter key. This bubble is in the middle.
+
+::: {.hint title="Round 2: Only the newest bubble is there"}
+`drawBubbles()` empties the layer and then draws what is in the array. Check that the
+listener puts the bubble into the array with `push`. An assignment such as
+`bubbles = [...]` replaces all bubbles that were there before.
+:::
+
+### [3]{.mark-todo} Refuse bad values {#sec-charts-bubble-refuse .unnumbered}
+
+![](images/bubble-chart-round3.png){fig-alt="Before: two bubbles in the chart, the form holds x 150 and y 80, the mouse on Add bubble. After: the red message Please enter an x and a y between 0 and 100. appears, and the chart is unchanged."}
+
+When x or y is missing, below 0, or above 100, no new bubble appears. The
+paragraph [H]{.mark-given} shows `Please enter an x and a y between 0 and 100.`, and the
+cursor goes to the field with the problem. When both values are valid, the message
+disappears.
+
+**Code you need.** Put one `if` for x and one for y above the `push`. In each condition,
+`||` joins `Number.isNaN` and the comparisons with `MIN_VALUE` and `MAX_VALUE`. Each
+`if` writes the message, calls `focus()`, and ends with `return`. Below both, set
+`textContent` to `''` to clear the message.
+
+**Try it.** Type 150 into the x field and press the Enter key. You see the message.
+The same happens with -1 and with an empty field. With 20 and 80, the bubble appears
+and the message is gone.
+
+::: {.hint title="Round 3: An empty field adds a bubble"}
+The value of an empty number field is `NaN`. It is not smaller than 0 and not bigger
+than 100, so both comparisons let it pass. Only `Number.isNaN` finds `NaN`. Put this
+check into the same `if` as the comparisons.
+:::
+
+### [4]{.mark-todo} Clear the chart {#sec-charts-bubble-clear .unnumbered}
+
+![](images/bubble-chart-round4.png){fig-alt="Before: two bubbles in the chart, the mouse on Clear. After: the bubbles are gone, the square and its ticks are still there."}
+
+A click on **Clear** removes all bubbles and the error message.
+
+**Code you need.** A click listener on [G]{.mark-given}, `bubbles = [];` for a new
+array, `textContent`, and `drawBubbles()`.
+
+**Try it.** Add three bubbles, try an x of 150, and click **Clear**. Only the square and
+its ticks are left, because `drawBubbles()` empties nothing but `#bubbleLayer`.
+
+### [5]{.mark-todo} Show the size {#sec-charts-bubble-size .unnumbered}
+
+![](images/bubble-chart-round5.png){fig-alt="Before: the slider is at 20 and the text says Size: 20. After: the slider is further to the right and the text says Size: 42."}
+
+The number [E]{.mark-given} changes while the user drags the slider [F]{.mark-given}.
+
+**Code you need.** An `input` listener on the slider, `value`, and `textContent`.
+
+**Try it.** Drag the slider from left to right. The number counts from 5 to 50.
+
+### [6]{.mark-todo} Bonus: keep the bubble inside {#sec-charts-bubble-inside .unnumbered}
+
+![](images/bubble-chart-round6.png){fig-alt="Before: two bubbles in the chart, the form holds x 100, y 50, and size 50, the mouse on Add bubble. After: the red message This bubble does not fit into the chart. appears, and the chart is unchanged."}
+
+Half of a bubble at x 100 is outside the square. Refuse such a bubble with the message
+`This bubble does not fit into the chart.` A bubble fits when `scaleX(x) - size` is at
+least `MARGIN` and `scaleX(x) + size` is at most `MARGIN + AXIS_LENGTH`. The same two
+rules with `scaleY(y)` hold for the vertical direction.
+
+**Code you need.** One more `if` with a `return`, below the two from round 3.
+
+**Try it.** With size 20, the app accepts x 5 with y 5. It refuses x 4 with y 5, and
+x 50 with y 96.
+
+::: {.hint title="Bonus: Good bubbles are refused, or bad ones get in"}
+The rules say when a bubble fits, but your `if` asks when it does not fit. So turn every
+comparison around: "at least" becomes `<`, and "at most" becomes `>`. One broken rule is
+enough to refuse the bubble, so join the four comparisons with `||`.
+:::
+
+**Finish.** Run `npm run check` and fix what Biome reports.
+
+### Make it yours {#sec-charts-bubble-yours .unnumbered}
+
+Change one thing about your chart, with an idea from here or your own:
+
+* A click on a bubble removes it: build a new array with all the other bubbles, then
+  call `drawBubbles()` again.
+* The chart compares things you care about, such as games by price and fun.
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-charts-quiz}

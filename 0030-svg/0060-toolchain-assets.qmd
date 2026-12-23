@@ -38,10 +38,9 @@ badgeImage.src = badgeUrl;
 console.log(badgeUrl);
 ```
 
-Run `npm start`. The badge appears next to the heading. Open the browser
-console with F12 and read what `badgeUrl` holds. It is not the text
-`/assets/badge.svg` but a long string starting with
-`data:image/svg+xml;base64,`.
+Run `npm start`. The badge appears below the heading. Open the browser console with
+F12 and read what `badgeUrl` holds. It is not the text `/assets/badge.svg` but a long
+string starting with `data:image/svg+xml;base64,`.
 
 ## What an asset import gives you {#sec-toolchain-assets-import}
 
@@ -152,7 +151,7 @@ without a search engine.
 The `scripts` list in `package.json` takes entries of your own. Add this one,
 right after `check:fix`:
 
-```json
+```js
 "verify": "tsc --noEmit && biome check ."
 ```
 
@@ -195,57 +194,161 @@ its memory, and a later part has you write a skill of your own.
 
 ## Exercise: get a project ready to hand in {#sec-toolchain-assets-exercise}
 
-Open your bubble chart or your beehive game in `coursework/`, whichever you
-would rather keep. For a clean start instead, create a new app from our
+Take your bubble chart or your beehive game in `coursework/`, whichever you
+would rather keep. For a clean start instead, create a new app `hand-in` from our
 template inside `coursework/` and use the badge from this chapter.
 
-1. **Give the project a picture.** Move an `.svg` file into the project's
-   `assets/` folder, add an `<img>` with an id to `index.html`, and set its
-   `src` from `src/index.ts` with an import, the way the experiment above did.
-   Expected result: the picture shows up in the browser.
+![Your project folder at the end, here with the bubble chart. Blue names were there before, orange names are new.](images/hand-in-project.png){fig-alt="Two boxes with the files of the project bubble-chart. The first box goes to GitHub in step 7. Step 1 adds assets/badge.svg, imports the picture in src/index.ts, and puts an img for it into index.html. Step 2 adds the script verify to package.json, and step 6 adds the script clean. Step 4 creates README.md, which explains the project, and step 6 adds clean to it. Step 5 creates AGENTS.md with your three rules. The second box stays on your computer, because .gitignore lists it: dist, the finished build from step 3, and node_modules."}
 
-2. **Add the verify script.** Put `"verify": "tsc --noEmit && biome check ."`
-   into the `scripts` list in `package.json` and run `npm run verify`. Fix
-   every finding and run it again until nothing is reported. An `.svg` without
-   `role="img"` and `aria-label` is one finding you may have to fix.
+Each orange number in the picture is one step.
 
-3. **Build it and look at the result.** Run `npm run build`, then list `dist`
-   and look at every file name, hashes included. Run `npm run preview` and
-   use the page at `http://localhost:4173/`. Expected result: it behaves as it
-   does under `npm start`, and `git status` does not mention `dist`.
+### [1]{.mark-todo} Give the project a picture {#sec-toolchain-assets-hand-in-picture .unnumbered}
 
-4. **Let the buddy write the README.** Start `pi` in the project and ask it:
-   *Write a README.md for this project. Say what it does, how to run it, and
-   what each script in package.json is for.* Then read the file line by line
-   and correct it by hand. Expected result: every command in the README is one
-   you have run, and nothing is claimed that the project does not do.
+Copy an `.svg` file into the project's `assets/` folder: the badge, the rings from
+@sec-svg-by-hand-file, or a drawing of your own. Add an `<img>` with an id of
+your choice and an `alt` text to `index.html`. In `src/index.ts`, keep your code. Import
+the `.svg` file at the top, and set the `src` of the `<img>`, as in
+@sec-toolchain-assets-experiment.
 
-5. **Write the house rules.** Create `AGENTS.md` in the project root with three
-   rules in your own words:
+**Try it.** Run `npm start`. The picture is on the page, and the rest of the app
+works as before.
 
-   * When a script in `package.json` changes, update `README.md` in the same
-     change.
-   * Run `npm run verify` before reporting that you are done, and say what it
-     printed.
-   * Course style: single quotes, semicolons, `querySelector<T>` with a null
-     check that throws, and no classes yet.
+::: {.hint title="Step 1: The picture does not show up"}
+* The browser shows "Failed to resolve import": the path in the `import` is wrong. The
+  correct path starts with `/assets/`, and the file name has to match exactly.
+  `npm run verify` does not find this mistake, because TypeScript accepts every path
+  that ends in `.svg`.
+* The console shows the text of your own `throw`: the id in `querySelector` and
+  the id in `index.html` are different.
+* There is no error: open the `.svg` file and check that its `<svg>` tag has the
+  `xmlns` attribute.
+:::
 
-6. **Test the rules.** Ask the buddy for one small change, for example a button
-   that clears the drawing or a script `"clean"` that deletes `dist`. Expected
-   result: it runs `npm run verify`, and it edits `README.md` if it touched a
-   script. If it skipped one, point it at `AGENTS.md` and name the rule it
-   missed.
+### [2]{.mark-todo} Add the verify script {#sec-toolchain-assets-hand-in-verify .unnumbered}
 
-7. **Commit.** Run `npm run verify` one last time, then `git add .` and
-   `git commit` with a message in the convention you picked in the git chapter.
-   Expected result: `git status` prints "nothing to commit, working tree
-   clean".
+Put this line at the end of the `scripts` list in `package.json`, and a comma after
+the line above it:
+
+```js
+"verify": "tsc --noEmit && biome check ."
+```
+
+Run `npm run verify`, fix every problem it reports, and run it again until it reports no
+problems. One possible problem is an `.svg` file without `role="img"` and
+`aria-label`.
+
+**Try it.** No line of the output starts with the word `Found`, and the output ends with
+a line like this:
+
+```
+Checked 11 files in 4ms. No fixes applied.
+```
+
+::: {.hint title="Step 2: verify reports something, and I don't know what to do"}
+Start with the first problem. Its message begins with the file name. If the word `format`
+stands next to it, only spaces, quotes, or line breaks are different, and
+`npm run check:fix` repairs them. For everything else, go to the line and change
+it yourself. Then run `npm run verify` again. New problems can appear now. Your
+answer to research question 3 says why.
+:::
+
+::: {.hint title="Step 2: npm says Invalid package.json"}
+A comma is missing or there is one too many. Every line in the `scripts` list
+ends with a comma, except the last one.
+:::
+
+### [3]{.mark-todo} Build it and look at the result {#sec-toolchain-assets-hand-in-build .unnumbered}
+
+Stop the dev server and run `npm run build`. Open the new `dist` folder in VS Code
+and look at every file name, hashes included. Then run `npm run preview` and use
+the app at `http://localhost:4173/`.
+
+**Try it.** The app behaves as it does under `npm start`. Stop the preview and
+run `git status`: it does not mention `dist`.
+
+::: {.hint title="Step 3: The page on port 4173 is old"}
+The preview shows what is in `dist`, and only `npm run build` changes that
+folder. Build again and reload the page. Read the address in the terminal too:
+if an older preview still uses port 4173, the new one starts on 4174.
+:::
+
+::: {.hint title="Step 3: My picture is not in dist"}
+A small picture has no file of its own there. @sec-toolchain-assets-import says
+where Vite puts it.
+:::
+
+### [4]{.mark-todo} Let the buddy write the README {#sec-toolchain-assets-hand-in-readme .unnumbered}
+
+Start `pi` in the project folder and ask it:
+
+> Write a README.md for this project. Say what it does, how to run it, and what
+> each script in package.json is for.
+
+Then read the file line by line. Run every command it names, look for every
+feature in your app, and correct by hand what is not true.
+
+**Try it.** You have run every command in the README, and everything the README says
+about the project is true.
+
+### [5]{.mark-todo} Write the house rules {#sec-toolchain-assets-hand-in-rules .unnumbered}
+
+Create `AGENTS.md` in the project root with these three rules in your own words:
+
+* When a script in `package.json` changes, update `README.md` in the same change.
+* Run `npm run verify` before reporting that you are done, and say what it
+  printed.
+* Course style: single quotes, semicolons, `querySelector<T>` with a null check
+  that throws, and no classes yet.
+
+**Try it.** Biome also checks the format of `.md` files. Run
+`npm run check:fix`, then `npm run verify`. The second command reports no problems.
+
+### [6]{.mark-todo} Test the rules {#sec-toolchain-assets-hand-in-test .unnumbered}
+
+Close `pi` with `Ctrl+D` and start it again, because it reads `AGENTS.md` when it
+starts. Ask for one small change:
+
+> Add a script "clean" to package.json that deletes the dist folder.
+
+**Try it.** The buddy ran `npm run verify` and says what it printed, and
+`README.md` now explains `clean`. Test the script yourself: `npm run clean` deletes
+`dist`, and `npm run build` creates it again.
+
+If the buddy skipped a rule, point it at `AGENTS.md` and name the rule:
+
+> Read AGENTS.md again. You changed a script and did not update README.md.
+
+A second change tests the course style: ask for a button that hides the picture,
+and read the new code.
+
+::: {.hint title="Step 6: npm run clean prints an error"}
+Copy the whole error message into the prompt and say which operating system you
+use. Some commands that delete a folder exist on macOS and Linux, but not on
+Windows.
+:::
+
+### [7]{.mark-todo} Commit {#sec-toolchain-assets-hand-in-commit .unnumbered}
+
+Run `npm run verify` one last time. Then run `git add .` and `git commit` with a
+message in the convention you picked in the git chapter, and send the commit to
+GitHub with `git push`.
+
+**Try it.** `git status` prints `nothing to commit, working tree clean`.
+
+::: {.hint title="Step 7: git status still lists files"}
+Names that start with `../` are outside this project folder. They belong to
+another project, because all your projects share one repository. Open that
+project's folder in the terminal and run `git add .` and `git commit` there.
+:::
 
 ::: {.callout-tip}
 ## You review the agent, not the other way around
 
 `AGENTS.md` makes the agent's work easier to check, and it never makes the
 check unnecessary. You read the README and decide whether it is true.
+:::
+
+::: {.print-hints}
 :::
 
 ## Check your understanding {#sec-toolchain-assets-quiz}

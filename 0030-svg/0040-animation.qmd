@@ -48,15 +48,15 @@ function.
 The circle glides to the right. It reaches the edge of the stage and keeps
 going, and because the SVG cuts off everything outside its box, you watch the
 ball slip out of the picture. Nothing has stopped, though. `tick` is still
-running 60 times a second, and `x` is somewhere past 4000 by the time you read
-this sentence.
+running about 60 times a second, and `x` gets bigger every time.
 
 ## The bounce {#sec-animation-bounce}
 
 Year one's ball turned around at the wall by flipping the sign of its
 direction, and that idea moves over unchanged. Give the direction its own
 variable and name the two numbers that describe the stage. Then check the wall
-before you write the attribute:
+before you write the attribute. This block replaces `let x` and the old `tick`,
+and the last line of the file stays:
 
 ```ts
 const WIDTH = 400;
@@ -85,13 +85,12 @@ p5.js hid the loop from you. You wrote a function called `draw` and p5.js
 called it about 60 times a second, and the machinery that did the calling was
 never on your screen.
 
-`requestAnimationFrame` turns that around. You hand it a function, and the
-browser calls that function exactly once, right before it paints the next
-frame. Once, and then it forgets you. Another frame means another request,
-which is why the last line inside `tick` is another
-`requestAnimationFrame(tick)`. Every frame books the next one. Delete that
-line and the ball moves two pixels and stops, with no error and no warning,
-because a single frame is a perfectly legal thing to ask for.
+`requestAnimationFrame` turns that around. You hand it a function, and the browser
+calls that function exactly once, right before it paints the next frame. Once, and
+then it forgets you. Another frame means another request, which is why the last line
+inside `tick` is another `requestAnimationFrame(tick)`. Every frame requests the next
+one. Delete that line and the ball moves two pixels and stops, with no error and no
+warning, because a single frame is a perfectly legal thing to ask for.
 
 The values that survive between frames live in `let` variables outside the
 function. `x` and `dx` work exactly like the count in a click counter: the
@@ -111,11 +110,14 @@ predict.
 The browser passes your function one number, a reading from its own clock.
 Keep the previous reading in a variable and subtract, and you know how long
 the last frame really took. Then you can name the speed in pixels per second
-and let the arithmetic handle the frame rate:
+and let the arithmetic handle the frame rate. The check for the wall is left out
+here to keep the code short:
 
 ```ts
 const SPEED = 150;
 
+let x = 20;
+let dx = 1;
 let lastTime = 0;
 
 const tick = (timestamp: number) => {
@@ -138,7 +140,7 @@ current reading and that frame moves the ball by nothing.
 
 ## Stopping the animation {#sec-animation-stop}
 
-The simplest way to stop the chain is a flag the loop checks before it books
+The simplest way to stop the chain is a flag the loop checks before it requests
 the next frame:
 
 ```ts
@@ -152,12 +154,12 @@ const tick = () => {
 };
 ```
 
-Set `running` to `false` and the animation ends after the current frame,
-because nothing asks for another one. Starting again means calling
-`requestAnimationFrame(tick)` once, and once only: two chains running side by
-side move the ball twice per frame.
+When a click listener sets `running` to `false`, the animation ends after the current
+frame, because nothing asks for another one. Starting again means calling
+`requestAnimationFrame(tick)` once, and once only: two chains running side by side
+move the ball twice per frame.
 
-The browser also lets you call off a frame you have already booked, with
+The browser also lets you cancel a frame you have already requested, with
 `cancelAnimationFrame`. What that function needs to know is research question
 2 below.
 
@@ -238,122 +240,300 @@ that one has to work without looking it up.
 
 ## Exercise: a bouncing ball {#sec-animation-ball}
 
-Year one's diagonal ball, rebuilt in SVG and with a Start/Stop button.
+::: {.content-visible when-format="html"}
+This is the app you are going to build: the ball from year one that moves diagonally,
+now in SVG. Start the ball, and drag the slider while the ball flies.
 
-1. Create a new app from our template inside `coursework/`.
-2. In `index.html`, replace everything between `<body>` and `</body>` with
-   this:
+{{< demo bouncing-ball title="The finished bouncing ball, running" height="32rem" >}}
+:::
 
-   ```html
-   <h1>Bouncing ball</h1>
+::: {.content-visible when-format="pdf"}
+This is the app you are going to build: the ball from year one that moves diagonally,
+now in SVG. The online book has a running version.
+:::
 
-   <svg id="stage" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="A bouncing ball">
-     <circle id="ball" cx="60" cy="60" r="20" fill="tomato" />
-   </svg>
+![The finished app. The dashed line shows the path of the ball. Blue parts are in the HTML you copy, orange parts are built by your code.](images/bouncing-ball-map.png){fig-alt="The finished app with badges. A is the box with a border, B the ball, C the button, which says Stop. A dashed line runs from the top left down to the bottom wall, from there to the right wall, and on to the ball, which flies up to the left. 1 marks the line, 2 the corner of the line at the right wall, 3 the button, labeled Stop and go on, 4 the ball, labeled Pulse, 5 a speed slider as the bonus."}
 
-   <p>
-     <button id="toggleButton" type="button">Start</button>
-   </p>
+**Letters are already there.** Create a new app from our template inside
+`coursework/`, and replace everything between `<body>` and `</body>` in
+`index.html`:
 
-   <script src="./src/index.ts" type="module"></script>
-   ```
+```html
+<h1>Bouncing ball</h1>
 
-3. Create `src/styles.css` and give `#stage` a white background and a solid
-   border, so you can see the walls. Replace everything in `src/index.ts` with
-   `import './styles.css';`. Run `npm start`: one red ball sits in the corner
-   of a bordered box.
-4. Select the circle with `document.querySelector<SVGCircleElement>` and the
-   button with `document.querySelector<HTMLButtonElement>`, and throw an error
-   when either one is missing.
-5. Add the constants `WIDTH`, `HEIGHT`, and `R`, one more for the speed in
-   pixels per second, and the `let` variables `x`, `y`, `dx`, `dy`, and
-   `lastTime`. Give `dx` and `dy` the value 1, so they carry only the
-   direction.
-6. Write `const tick = (timestamp: number) => { ... };` that computes
-   `deltaSeconds` the way this chapter shows, moves `x` and `y`, and writes
-   both `cx` and `cy` with `setAttribute`. End it with
-   `requestAnimationFrame(tick)`.
-7. Bounce off all four walls with two separate `if` statements: one for the
-   side walls that flips `dx`, one for the top and bottom that flips `dy`.
-   Merged into one condition, a touch of the side wall would flip the vertical
-   direction too, and the ball would stagger along the edge.
-8. Start the animation with one `requestAnimationFrame(tick)` at the end of
-   the file. The ball travels diagonally and leaves every wall at the mirrored
-   angle.
-9. Now the button takes over, so delete that start call again. Keep the id of
-   the booked frame in a `let` variable that begins at 0, and let 0 mean "not
-   running", because the browser never hands out 0 as a frame id. The button's
-   `click` listener starts the chain when the variable is 0 and calls
-   `cancelAnimationFrame` otherwise, and it swaps the button's `textContent`
-   between `Start` and `Stop`.
-10. Test the restart. The ball jumps right across the box on the first frame
-    after a pause, because the browser's clock kept running while your
-    animation did not. Set `lastTime` back to 0 on every start.
-11. While the ball moves it should breathe. In `src/styles.css`, write a
-    `@keyframes` rule named `pulse` with two steps, from full opacity to about
-    `0.4`, and a rule `#ball.moving` that plays it with
-    `animation: pulse 0.8s infinite alternate;`. The click listener adds the
-    class `moving` on start and removes it on stop.
+<svg id="stage" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="A bouncing ball">
+  <circle id="ball" cx="60" cy="60" r="20" fill="tomato" />
+</svg>
 
-### Optional: a speed slider {#sec-animation-ball-slider}
+<p>
+  <button id="toggleButton" type="button">Start</button>
+</p>
 
-1. Add a slider under the button in `index.html`:
+<script src="./src/index.ts" type="module"></script>
+```
 
-   ```html
-   <p>
-     <label for="speedRange">Speed</label>
-     <input id="speedRange" type="range" min="20" max="600" step="10" value="150">
-   </p>
-   ```
+You now have the box [A]{.mark-given} `#stage`, the ball [B]{.mark-given} `#ball`,
+and the button [C]{.mark-given} `#toggleButton`.
 
-2. Turn your speed constant into a `let` variable and give it the slider's
-   `valueAsNumber` as its starting value.
-3. Give the slider an `input` listener that writes `speedRange.valueAsNumber`
-   into that variable. Drag the slider while the ball flies: the ball speeds
-   up and slows down under your finger, and it never changes direction,
-   because the sign lives in `dx` and `dy`.
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
+
+**Get connected.** Create `src/styles.css` and give `#stage` a white background and a
+solid border. Replace everything in `src/index.ts` with `import './styles.css';`. Look
+up [B]{.mark-given} with `querySelector<SVGCircleElement>` and [C]{.mark-given} with
+`querySelector<HTMLButtonElement>`, and throw an error if one is missing. Run
+`npm start`. You are ready when you see a red ball in a box and no error from
+`index.ts` in the console.
+
+### [1]{.mark-todo} Let it fly {#sec-animation-ball-fly .unnumbered}
+
+![](images/bouncing-ball-round1.png){fig-alt="Before: the ball in the top left corner of the box, the mouse on Start. After: a dashed line runs diagonally down to the right, and the ball at its end is half outside the box."}
+
+A click on **Start** sends the ball diagonally down to the right and out of the
+box.
+
+**Code you need.** Below your check:
+
+* A constant `SPEED` with 150, in pixels per second.
+* `let` variables: `x` and `y` start at 60, `lastTime` at 0, and the directions `dx`
+  and `dy` at 1.
+* `const tick = (timestamp: number) => { ... };`, which computes `deltaSeconds` as
+  in @sec-animation-delta, moves `x` and `y`, writes `cx` and `cy` with
+  `setAttribute`, and ends with `requestAnimationFrame(tick);`.
+* A click listener on [C]{.mark-given} that calls `requestAnimationFrame(tick)`.
+
+**Try it.** Click **Start** once. After about two seconds the ball is gone, until
+you reload the page.
+
+::: {.hint title="Round 1: The ball moves a tiny bit or not at all"}
+Every frame has to request the next one. Check that `requestAnimationFrame(tick)` is
+in two places: in the click listener, and in the last line inside `tick`. Then
+check that `tick` writes the new `x` into `cx` and the new `y` into `cy`.
+:::
+
+::: {.hint title="Round 1: The ball is gone right after the click"}
+The first frame has no frame before it. Without the `if` that sets `lastTime` to
+the current reading, the first `deltaSeconds` is all the time since the page was
+loaded, and the ball flies that far in one step.
+:::
+
+### [2]{.mark-todo} Bounce {#sec-animation-ball-bounce .unnumbered}
+
+![](images/bouncing-ball-round2.png){fig-alt="Before: the ball leaves the box through the bottom wall. After: the dashed line turns around at the bottom wall and at the right wall, one ball radius before each wall, and the ball flies up to the left."}
+
+The ball bounces off every wall at the same angle at which it hits the wall.
+
+**Code you need.** The constants `WIDTH` (400), `HEIGHT` (300), and `R` (20), and
+two separate `if` statements in `tick`, between the lines that move `x` and `y` and
+the lines that write `cx` and `cy`. One flips `dx` at the side walls, as in
+@sec-animation-bounce, the other one flips `dy` at the top and the bottom. A single
+`if` would flip both and send the ball back on the same line.
+
+A long frame, for example after a visit to another browser tab, moves the ball far
+outside the box. There the ball would change its direction in every frame and never
+come back. So each `if` also puts the ball back at the wall. For the side walls, use
+`x = Math.max(R, Math.min(x, WIDTH - R));`. The top and the bottom need the same
+line for `y` with `HEIGHT`. New: `Math.min` returns the smaller of
+two numbers, and `Math.max` returns the larger one.
+
+**Try it.** Watch the ball touch all four walls. Then open another browser tab for
+five seconds. When you come back, the ball jumps into a corner and bounces on.
+
+::: {.hint title="Round 2: Half of the ball disappears in the wall"}
+`x` and `y` are the center of the ball. The center has to turn around one radius
+before the wall, so compare with `R` on the left and at the top, and subtract `R`
+from the width or the height on the other two sides.
+:::
+
+### [3]{.mark-todo} Stop and go on {#sec-animation-ball-stop .unnumbered}
+
+![](images/bouncing-ball-round3.png){fig-alt="Before: the ball flies up to the left, the mouse on the button, which says Stop. After: the ball stands still in the same place and the button says Start."}
+
+While the ball flies, the button says `Stop`, and a click stops the ball.
+
+**Code you need.** A `let` variable `frameId` next to the others, for the id of the
+requested frame. It starts at 0, which means "not running", because the browser never
+hands out 0 as a frame id. An `if` in the click listener checks it:
+
+* If it is 0, set `lastTime` to 0, request the first frame, and set the button's
+  `textContent` to `Stop`.
+* Otherwise, call `cancelAnimationFrame` (research question 2), set `frameId` to
+  0, and set `textContent` to `Start`.
+
+Every requested frame has a new id. Store the id in `frameId` in both places that
+request a frame: in the click listener and in the last line of `tick`.
+
+**Try it.** Stop the ball, wait five seconds, and start it. It flies on from the
+same place. Without `lastTime = 0;` it would jump into a corner, because the
+browser's clock kept running while your animation did not.
+
+::: {.hint title="Round 3: The button says Start, but the ball keeps flying"}
+You cancel a frame that the browser has already drawn. `frameId` still holds the id
+from the click, but since then `tick` has requested many new frames. Store the new id in
+`frameId` in the last line of `tick` too.
+:::
+
+### [4]{.mark-todo} Pulse {#sec-animation-ball-pulse .unnumbered}
+
+![](images/bouncing-ball-round4.png){fig-alt="Before: the ball has the same red along the whole dashed line. After: five positions of the ball along the line, from full red to pale and back to full red."}
+
+While the ball flies, its color fades and comes back again and again.
+
+**Code you need.** In `src/styles.css`, a `@keyframes` rule named `pulse` with two
+steps, `opacity` 1 and `opacity` 0.4 (research question 4), and a rule for
+`#ball.moving` with `animation: pulse 0.8s infinite alternate;`. New: `alternate` plays
+every second repetition of the animation backward. In the click listener, use
+`classList` to add the class `moving` when the ball starts and to remove the class when
+the ball stops.
+
+**Try it.** Stop the ball while it is pale. It is fully red at once.
+
+### [5]{.mark-todo} Bonus: change the speed {#sec-animation-ball-slider .unnumbered}
+
+![](images/bouncing-ball-round5.png){fig-alt="Before: the slider is at 150, and the ball has flown a short way. After: the slider is at its right end, and in the same time the ball has flown four times as far."}
+
+This round is optional. Add a slider in `index.html`, below the button's paragraph:
+
+```html
+<p>
+  <label for="speedRange">Speed</label>
+  <input id="speedRange" type="range" min="20" max="600" step="10" value="150">
+</p>
+```
+
+**Code you need.** Look up the slider with `querySelector<HTMLInputElement>` and
+check it too. Below the check, a `let` variable `speed` replaces `SPEED` and starts
+with the slider's `valueAsNumber`. An `input` listener on the slider writes the new
+`valueAsNumber` into `speed`.
+
+**Try it.** Drag the slider while the ball flies. The slider changes only the
+speed. It does not change the direction, because the direction is in `dx` and `dy`.
+
+### Make it yours {#sec-animation-ball-yours .unnumbered}
+
+Change one thing about your ball:
+
+* Give it a new color at every wall.
+* Use the colors of your favorite team or game.
+
+::: {.print-hints}
+:::
 
 ## Exercise: a clock {#sec-animation-clock}
 
+::: {.content-visible when-format="html"}
+This is the clock you are going to build. Compare it with your computer's clock.
+
+{{< demo svg-clock title="The finished clock, running" height="19rem" >}}
+:::
+
+::: {.content-visible when-format="pdf"}
+This is the clock you are going to build. The online book has a running version.
+:::
+
+![The finished clock at 15:30:45. Blue parts are in the `index.html` you copy, orange parts are built by your code.](images/svg-clock-map.png){fig-alt="The finished clock at 15:30:45 with badges. A is the thin red second hand, B the long minute hand, C the short hour hand, D the middle of the face at x 100, y 100. 1 marks the second hand, labeled Show the seconds, 2 an arrow around the face, labeled Keep it running, 3 the minute hand and the hour hand, labeled Minutes and hours, 4 the same arrow as 2, labeled Bonus: glide."}
+
+**Letters are already there.** The `index.html` you copy contains a clock face
+with 12 marks. Three clock hands point at 12: [A]{.mark-given} `#secondHand`,
+[B]{.mark-given} `#minuteHand`, and [C]{.mark-given} `#hourHand`. The center of the
+clock face [D]{.mark-given} is at `x` 100, `y` 100.
+
+**Numbers are your job.** Each orange number in the picture is one round, and the
+app runs after every round.
+
 {{< exercise svg-clock >}}
 
-The `index.html` you copied holds a 200 by 200 SVG with a face, 12 marks
-around it, and three hands drawn as `<line>` elements with the ids `hourHand`,
-`minuteHand`, and `secondHand`. All three point straight up at 12, and the
-middle of the face sits at 100, 100 in the SVG's coordinate system.
+**Get connected.** Replace everything in `src/index.ts` with
+`import './styles.css';`. Below it, look up the three hands with
+`querySelector<SVGLineElement>` and throw an error if one is missing. Run
+`npm start`. You are ready when all hands point at 12, with no error from
+`index.ts` in the console.
 
-1. Replace everything in `src/index.ts` with `import './styles.css';` and run
-   `npm start`. You see a clock face whose three hands all point at 12.
-2. Select the three hands with `document.querySelector<SVGLineElement>` and
-   throw an error when one of them is missing.
-3. Write `const update = () => { ... };`. Inside it, read the current time
-   with `const now = new Date();` and pull the three numbers you need out of
-   it with `now.getHours()`, `now.getMinutes()`, and `now.getSeconds()`.
-4. Turn each number into an angle in degrees, measured clockwise from 12:
+### [1]{.mark-todo} Show the seconds {#sec-animation-clock-seconds .unnumbered}
 
-   * the second hand: `seconds * 6`, because a full turn is 360 degrees and a
-     minute has 60 seconds;
-   * the minute hand: `minutes * 6 + seconds * 0.1`, so the hand creeps
-     forward during the minute instead of jumping;
-   * the hour hand: `(hours % 12) * 30 + minutes * 0.5`. The `% 12` folds
-     afternoon hours back onto the face, and the minutes carry the hand from
-     one hour mark towards the next.
-5. Give each hand a `transform` attribute that rotates it by its angle around
-   the middle of the face. Question 3 of the research task tells you how to
-   name that point. Reload the page: the clock shows the current time.
-6. Call `update` from a `requestAnimationFrame` loop, the same shape as the
-   ball's `tick`. The second hand still jumps once per second, even though
-   your code now recomputes the angles 60 times a second. Three `setAttribute`
-   calls per frame with values the browser already has cost almost nothing,
-   and the next step pays them back.
+![](images/svg-clock-round1.png){fig-alt="Before: all three hands point at 12. After: the second hand points straight to the left, at 9. The other two hands still point at 12."}
 
-### Optional: a smooth second hand {#sec-animation-clock-smooth}
+When the page loads, the second hand turns to the current second. Angles are in
+degrees, clockwise from 12:
 
-`now.getMilliseconds()` gives you the part of the second that has passed. Add
-it to your seconds value as a fraction of a second before you compute the
-angle, and the second hand sweeps instead of ticking. That sweep is what the
-loop bought you, because one update per second leaves nothing to glide
-between.
+![](images/svg-clock-angles.png){fig-alt="A clock face with the angles around it, clockwise: 0 degrees at 12, 30 at 1, 60 at 2, 90 at 3, 180 at 6, 270 at 9, 330 at 11. One hour is 30 degrees, because 12 hours are 360 degrees. One minute or one second is 6 degrees, because 60 of them are 360 degrees."}
+
+The second hand has the angle `seconds * 6`, because a full turn has 360 degrees
+and a minute has 60 seconds.
+
+**Code you need.** Below your check, write `const update = () => { ... };`. Call it
+once at the end of the file. Inside `update`:
+
+* New: `const now = new Date();` creates an object with the current time.
+* New: `now.getSeconds()` returns the seconds of this time, from 0 to 59.
+* `setAttribute` for the `transform` of the hand, with `rotate` from research
+  question 3. The hand turns around [D]{.mark-given}.
+
+**Try it.** Test a fixed time, 15:30:45 on January 1 (month 0 is January):
+`const now = new Date(2026, 0, 1, 15, 30, 45);`. The hand points at 9. Then change
+the line back.
+
+::: {.hint title="Round 1: The second hand leaves its place or disappears"}
+The hand turns around the wrong point. Your `rotate` needs the angle and also the
+point [D]{.mark-given}. Research question 3 asks how to write this.
+:::
+
+### [2]{.mark-todo} Keep it running {#sec-animation-clock-running .unnumbered}
+
+![](images/svg-clock-round2.png){fig-alt="Before: the second hand points at 9. After, 5 seconds later: it points at 10. Five pale hands show where it stood in between, one for each second."}
+
+The second hand moves by itself, with one jump per second.
+
+**Code you need.** A function `tick` that calls `update` and requests the next frame,
+as in @sec-animation-slide. At the end of the file, one `requestAnimationFrame(tick)`
+replaces your `update()` call.
+
+**Try it.** The hand passes 12 when a new minute starts on your computer's clock.
+Your code sets the angle about 60 times a second, but `getSeconds()` changes only
+once a second. The extra calls cost almost nothing.
+
+::: {.hint title="Round 2: The second hand does not move"}
+Check two places. `new Date()` belongs inside `update`, with empty parentheses, so
+that every call reads the time again. And `requestAnimationFrame(tick)` is needed
+twice: as the last line inside `tick`, and once at the end of the file.
+:::
+
+### [3]{.mark-todo} Show minutes and hours {#sec-animation-clock-hours .unnumbered}
+
+![](images/svg-clock-round3.png){fig-alt="Before: the minute hand and the hour hand point at 12. After: the minute hand points a little past 6, the hour hand halfway between 3 and 4. The second hand points at 9 in both pictures."}
+
+* Angle of the minute hand: `minutes * 6 + seconds * 0.1`. The seconds move the hand
+  forward a little, so it does not jump once a minute.
+* Angle of the hour hand: `(hours % 12) * 30 + minutes * 0.5`. The `% 12` gives the
+  remainder after a division by 12, so 15 becomes 3, and the minutes move the hand
+  towards the next hour mark.
+
+**Code you need.** In `update`, `now.getMinutes()`, `now.getHours()`, and a
+`transform` for each hand.
+
+**Try it.** With the fixed time from round 1, the minute hand points a little past
+6, and the hour hand exactly halfway between 3 and 4. With `new Date()`, you see
+your computer's time.
+
+### [4]{.mark-todo} Bonus: let it glide {#sec-animation-clock-smooth .unnumbered}
+
+![](images/svg-clock-round4.png){fig-alt="Before: pale second hands between 9 and 10, one for each second, with gaps between them. After: one filled area between 9 and 10, because the hand moved through every position."}
+
+The second hand moves without jumps, because your loop updates it in every frame.
+
+**Code you need.** New: `now.getMilliseconds()` returns the milliseconds, from 0 to 999.
+Turn this number into a fraction of a second. Add the fraction to your seconds before
+you calculate the angle.
+
+**Try it.** The hand never stops, and it passes 12 at the same time as before.
+
+::: {.hint title="Bonus: The second hand turns much too fast"}
+You added the milliseconds as they are. One second has 1000 milliseconds, so 500
+milliseconds must add 0.5 to your seconds.
+:::
+
+::: {.print-hints}
+:::
 
 ## Check your understanding {#sec-animation-quiz}
 

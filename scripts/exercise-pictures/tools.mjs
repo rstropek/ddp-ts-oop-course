@@ -4,19 +4,22 @@
 //   const { open, annotate, state, pair, drawing, save, close } =
 //     await pictures({ demo: 'todo-list', part: '0020-dom' });
 //
-// All pictures land in <part>/images/<demo>-<name>.png.
+// All pictures land in <part>/images/<demo>-<name>.png. An exercise without a
+// demo, because the demo would show the solution, passes the built page itself:
+// pictures({ demo: 'smiley-domino', part: '0030-svg', page: '<path>/index.html' }).
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const BLUE = '#1f5fa8'; // given: already in the files the student copies
 export const ORANGE = '#c2410c'; // todo: built by the student's code
 const CURSOR = 'M0 0 L0 17 L4 13 L7 20 L10 19 L7 12 L13 12 Z';
 
-export async function pictures({ demo, part }) {
+export async function pictures({ demo, part, page: file }) {
   const workspace = process.env.EXERCISE_TEST_WORKSPACE ?? `${homedir()}/.cache/creative-coding-2-exercise-tests`;
   const { chromium } = createRequire(`${workspace}/tooling/node_modules/`)('playwright-core');
-  const url = new URL(`../../demos/${demo}/index.html`, import.meta.url).href;
+  const url = file ? pathToFileURL(resolve(file)).href : new URL(`../../demos/${demo}/index.html`, import.meta.url).href;
   const out = fileURLToPath(new URL(`../../${part}/images/${demo}-`, import.meta.url));
   const browser = await chromium.launch({ channel: 'chrome' });
 

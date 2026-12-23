@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beehive</title>
+  <style>body{color:#222;flex-direction:column;align-items:center;gap:.5rem;font-family:system-ui,sans-serif;display:flex}h1{font-size:1.5rem}.cell{fill:#f7d774;stroke:#8a6d1a;stroke-width:2px}.cell:hover{fill:#ffe9a3}.honey{fill:orange;stroke:#8a6d1a;stroke-width:2px}.bee{text-anchor:middle;dominant-baseline:central;font-size:26px}#status{font-weight:700}#pad{grid-template-rows:repeat(3,3rem);grid-template-columns:repeat(3,3rem);gap:.4rem;display:grid}#pad button{cursor:pointer;background-color:#fdf3d0;border:1px solid #8a6d1a;border-radius:.5rem;font-size:1.4rem}#pad button:hover{background-color:#f7d774}#up{grid-area:1/2}#left{grid-area:2/1}#drop{grid-area:2/2}#right{grid-area:2/3}#down{grid-area:3/2}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>Beehive</h1>
+
+    <svg id="hive" viewBox="0 0 290 245" width="290" height="245" role="img" aria-label="A beehive with a bee and honey pots">
+      <defs>
+        <!-- The exercise puts one polygon into this symbol. -->
+        <symbol id="hex"></symbol>
+      </defs>
+      <g id="cells"></g>
+      <g id="pots"></g>
+      <text id="bee" class="bee" x="0" y="0">🐝</text>
+    </svg>
+
+    <p id="status">Bee at column 0, row 0. 0 honey pots.</p>
+
+    <div id="pad">
+      <button type="button" id="up">↑</button>
+      <button type="button" id="left">←</button>
+      <button type="button" id="drop">🍯</button>
+      <button type="button" id="right">→</button>
+      <button type="button" id="down">↓</button>
+    </div>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=`http://www.w3.org/2000/svg`,t=5,n=5,r=30,i=Math.sqrt(3)*r,a=1.5*r,o=document.querySelector(`#hex`),s=document.querySelector(`#cells`),c=document.querySelector(`#pots`),l=document.querySelector(`#bee`),u=document.querySelector(`#status`),d=document.querySelector(`#up`),f=document.querySelector(`#down`),p=document.querySelector(`#left`),m=document.querySelector(`#right`),h=document.querySelector(`#drop`);if(!o||!s||!c||!l||!u||!d||!f||!p||!m||!h)throw Error(`An element is missing`);var g=[];for(let e=0;e<6;e++){let t=(-90+e*60)*Math.PI/180,n=i/2+r*Math.cos(t),a=r+r*Math.sin(t);g.push(`${n},${a}`)}var _=document.createElementNS(e,`polygon`);_.setAttribute(`points`,g.join(` `)),o.append(_);var v=e=>e%2==1?i/2:0,y=(e,t)=>e*i+v(t),b=e=>e*a,x=(t,n,r,i)=>{let a=document.createElementNS(e,`use`);a.setAttribute(`href`,`#hex`),a.setAttribute(`x`,String(y(r,i))),a.setAttribute(`y`,String(b(i))),a.classList.add(n),t.append(a)};for(let e=0;e<n;e++)for(let n=0;n<t;n++)x(s,`cell`,n,e);var S={col:0,row:0},C=0,w=[],T=()=>{l.setAttribute(`x`,String(y(S.col,S.row)+i/2)),l.setAttribute(`y`,String(b(S.row)+r))},E=()=>{u.textContent=`Bee at column ${S.col}, row ${S.row}. ${C} honey pots.`};T(),E();var D=(e,r)=>{let i=S.col+e,a=S.row+r;i<0||i>=t||a<0||a>=n||(S.col=i,S.row=a,T(),E())};d.addEventListener(`click`,()=>D(0,-1)),f.addEventListener(`click`,()=>D(0,1)),p.addEventListener(`click`,()=>D(-1,0)),m.addEventListener(`click`,()=>D(1,0));var O=()=>{for(let e of w)if(e.col===S.col&&e.row===S.row)return;w.push({col:S.col,row:S.row}),x(c,`honey`,S.col,S.row),C++,E()};h.addEventListener(`click`,O),document.addEventListener(`keydown`,e=>{switch(e.key){case`ArrowUp`:D(0,-1);break;case`ArrowDown`:D(0,1);break;case`ArrowLeft`:D(-1,0);break;case`ArrowRight`:D(1,0);break;case` `:O();break;default:return}e.preventDefault()});</script></body>
+</html>

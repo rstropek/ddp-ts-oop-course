@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock</title>
+  <style>body{color:#222;text-align:center;background-color:#f4f4f4;font-family:system-ui,sans-serif}h1{font-size:1.5rem}.face{fill:#fdfdfd;stroke:#4a4a4a;stroke-width:3px}.tick{stroke:#4a4a4a;stroke-width:3px}.hand{stroke:#222;stroke-linecap:round}.hour{stroke-width:7px}.minute{stroke-width:5px}.second{stroke:tomato;stroke-width:2px}.pivot{fill:#222}
+body{margin:1rem auto;padding:0 1rem}</style></head>
+  <body>
+    <h1>Clock</h1>
+
+    <svg id="clock" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="An analog clock showing the current time">
+      <circle class="face" cx="100" cy="100" r="94" />
+
+      <line class="tick" x1="100" y1="22" x2="100" y2="12" />
+      <line class="tick" x1="139" y1="32.5" x2="144" y2="23.8" />
+      <line class="tick" x1="167.5" y1="61" x2="176.2" y2="56" />
+      <line class="tick" x1="178" y1="100" x2="188" y2="100" />
+      <line class="tick" x1="167.5" y1="139" x2="176.2" y2="144" />
+      <line class="tick" x1="139" y1="167.5" x2="144" y2="176.2" />
+      <line class="tick" x1="100" y1="178" x2="100" y2="188" />
+      <line class="tick" x1="61" y1="167.5" x2="56" y2="176.2" />
+      <line class="tick" x1="32.5" y1="139" x2="23.8" y2="144" />
+      <line class="tick" x1="22" y1="100" x2="12" y2="100" />
+      <line class="tick" x1="32.5" y1="61" x2="23.8" y2="56" />
+      <line class="tick" x1="61" y1="32.5" x2="56" y2="23.8" />
+
+      <line id="hourHand" class="hand hour" x1="100" y1="100" x2="100" y2="55" />
+      <line id="minuteHand" class="hand minute" x1="100" y1="100" x2="100" y2="30" />
+      <line id="secondHand" class="hand second" x1="100" y1="112" x2="100" y2="26" />
+
+      <circle class="pivot" cx="100" cy="100" r="4" />
+    </svg>
+
+  <script type="module">(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))t(e);new MutationObserver(e=>{for(let n of e)if(n.type===`childList`)for(let e of n.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&t(e)}).observe(document,{childList:!0,subtree:!0});function t(e){var t;if(e.ep)return;e.ep=!0;let n=(t={},e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),t.credentials=e.crossOrigin===`use-credentials`?`include`:e.crossOrigin===`anonymous`?`omit`:`same-origin`,t);fetch(e.href,n)}})();var e=document.querySelector(`#hourHand`),t=document.querySelector(`#minuteHand`),n=document.querySelector(`#secondHand`);if(!e||!t||!n)throw Error(`A clock hand is missing`);var r=()=>{let r=new Date,i=r.getHours(),a=r.getMinutes(),o=r.getSeconds()+r.getMilliseconds()/1e3;n.setAttribute(`transform`,`rotate(${o*6} 100 100)`),t.setAttribute(`transform`,`rotate(${a*6+o*.1} 100 100)`),e.setAttribute(`transform`,`rotate(${i%12*30+a*.5} 100 100)`)},i=()=>{r(),requestAnimationFrame(i)};requestAnimationFrame(i);</script></body>
+</html>

@@ -32,7 +32,9 @@ the audience and the research-box contract, and this guide owns the form.
 
 1. **The demo.** `{{< demo <name> title="..." >}}` in an HTML-only div, with one
    sentence that says what to try. The PDF-only div next to it says that the
-   online book has a running version.
+   online book has a running version. When the page's source is the solution
+   (hand-written SVG), there is no demo: the map comes first, and `pictures()`
+   takes the built page through its `page` option.
 2. **The map.** One annotated picture. Blue letters `[A]{.mark-given}` mark what
    the student gets, orange numbers `[1]{.mark-todo}` what they build. The
    number of a mark is the number of its round.
@@ -46,7 +48,9 @@ the audience and the research-box contract, and this guide owns the form.
    lines crash on a page without `#helloWorldHeader`), imports and lookups,
    `npm start`, and how the student knows that it worked. A fresh page always
    logs a missing `favicon.ico`, so ask for "no error from `index.ts`", not for
-   an empty console.
+   an empty console. Print the stylesheet import as a line to copy. When the
+   student copies constants here that a later round uses, say that VS Code
+   reports them as unused until then.
 6. **The rounds.** Per round: a heading with its badge (`.unnumbered`, with an
    id), a before/after picture, what the app does now, **Code you need.**,
    **Try it.**, and hints.
@@ -68,7 +72,8 @@ what they see.
 * **Code you need names everything.** Known constructs as a list. Whatever the
   book has not used before gets "New:", its name, and one sentence on what it
   does. A construct that belongs to a research question is named by the
-  question's number, never by its answer. A tool from an earlier chapter that
+  question's number, never by its answer, and the example in that question
+  is a different one from the solution. A tool from an earlier chapter that
   the solution needs is named even when it is close to an answer
   (`Number.isNaN`): say which tools a round takes and leave open what each is for.
 * **Shorter than it wants to be.** The parts add up, and the students read in a
